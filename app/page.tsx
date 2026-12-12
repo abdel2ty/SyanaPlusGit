@@ -45,13 +45,16 @@ export default function Home() {
     </>}
   </div>;
 
-  return <>{intro && <Intro leaving={leaving} onEnter={enter}/>}<div className="page">
+  return <>{intro && <Intro leaving={leaving} onEnter={enter}/>}<div className="home">
+    <div className="stage"><PhoneLab ask={ask} device={device} fallback={<Mat onPick={setPart} active={part} title="اختار الجزء البايظ">{part && <a className="pick" data-snd href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/></div>
+    <div className="dock"><i className="grip" aria-hidden="true"/>
     {track}
-    <nav className="short" data-rv>{SHORT.map(([h,t,Ic]) => <Link key={h} href={h}><span><Ic aria-hidden="true"/></span>{t}</Link>)}</nav>
-    <div data-rv><PhoneLab ask={ask} device={device} fallback={<Mat onPick={setPart} active={part} title="اختار الجزء البايظ">{part && <a className="pick" data-snd href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/></div>
-    <label className="card devcard" data-rv><span>نوع جهازك <small>(اختياري)</small></span><input value={device} onChange={e => saveDevice(e.target.value)} placeholder="مثال: آيفون 13" maxLength={40} dir={dirOf(device)}/></label>
+    <div className="short">{SHORT.map(([h,t,Ic]) => <Link key={h} href={h}><span><Ic aria-hidden="true"/></span>{t}</Link>)}</div>
+    {rows && <Link href="/queue" className="live"><i/>في الطابور دلوقتي<b>{rows.length}</b></Link>}
+    <label className="dev"><span>نوع جهازك (اختياري)</span><input value={device} onChange={e => saveDevice(e.target.value)} placeholder="مثال: آيفون 13" maxLength={40} dir={dirOf(device)}/></label>
     <Tip/>
     {install && <button className="install" data-snd onClick={() => { install.prompt(); setInstall(null); }}>تثبيت التطبيق</button>}
     {!rows && !failed && <Loader/>}
+    </div>
   </div></>; }}</Client>;
 }

@@ -7,6 +7,7 @@ import { db } from '@/lib/db';
 import { sound } from '@/lib/fx';
 import Decisions from './Decisions';
 import Logo from './Logo';
+import NavBar from './NavBar';
 import { Loader } from './ui';
 // Admin uses the same navigation as the customer page; extra pages live in the launcher sheet.
 const more = [['/parts','المخزن',LuPackage],['/customers','العملاء',LuUsers],['/reports','التقارير',LuChartColumn],['/settings','الإعدادات',LuSlidersHorizontal]] as const;
@@ -44,7 +45,7 @@ export default function Shell({children}:{children:React.ReactNode}) {
     document.addEventListener('click', go, true); return () => document.removeEventListener('click', go, true);
   }, [router, open]);
   if (splash && path !== '/') return <Loader/>;
-  if (open) return <main key={path} className={path==='/' ? 'site-main' : undefined}>{children}</main>;
+  if (open) return <><main key={path} className={path==='/' ? 'site-main' : 'pg'}>{children}</main><NavBar/></>;
   if (!ok) return <Loader/>;
   const MuteIcon = mute ? LuVolumeX : LuVolume2;
   const isOn = (h:string) => h==='/tickets' ? path==='/tickets' || (path.startsWith('/tickets/') && path!=='/tickets/new') : path===h;

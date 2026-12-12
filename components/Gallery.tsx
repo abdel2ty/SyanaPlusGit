@@ -5,6 +5,7 @@ import { db, when } from '@/lib/db';
 import { cld } from '@/lib/cloud';
 import { BEFORE_AFTER, getPref, setPref, unlock } from '@/lib/voice';
 import { useVoice, Caption } from './useVoice';
+import SoundBtn from './SoundBtn';
 import { Loader, PageHero } from './ui';
 
 const steps = (w?: string | null) => (w || '').split(/[،,+\n/]+/).map(s => s.trim()).filter(Boolean);
@@ -86,7 +87,7 @@ export default function Gallery({ active }: { active: boolean }) {
   return <div className="ba" ref={top}>
     <PageHero icon={LuImages} title="قبل وبعد" sub="شغل حقيقي طلع من عندنا. حرّك الخط وشوف الفرق بنفسك.">
       {rows.length > 0 && <span className="phero-stat"><b>{rows.length}</b>جهاز اتصلح</span>}
-      {has && <button type="button" className="ba-snd" onClick={toggle} aria-pressed={snd} aria-label={snd ? 'اقفل الصوت' : 'شغّل الصوت'}>{snd ? <LuVolume2 aria-hidden="true" /> : <LuVolumeX aria-hidden="true" />}</button>}
+      {has && <SoundBtn on={snd} toggle={toggle}/>}
     </PageHero>
     <Caption v={voice} className="ba-cap" />
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}

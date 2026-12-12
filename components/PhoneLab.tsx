@@ -10,6 +10,7 @@ import { INFO } from './phone3d/info';
 import { partMsg } from '@/lib/msgs';
 import { LAB, getPref, setPref, unlock, whoosh, thud } from '@/lib/voice';
 import { useVoice, Caption } from './useVoice';
+import SoundBtn from './SoundBtn';
 
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 type Ask = (text: string) => string;
@@ -92,9 +93,8 @@ function Widget({ ask, device, origin, onClose }: { ask: Ask; device: string; or
       <canvas ref={cvs} className="pl-canvas" aria-label="موبايل ثري دي، لُفّه بصباعك" />
       <div className="pl-dots">{PARTS.map(p => <button key={p.id} type="button" ref={el => { dots.current[p.id] = el; }} className={'pl-dot' + (sel === p.id ? ' on' : '')} aria-label={p.name} aria-pressed={sel === p.id}
         onClick={() => setSel(sel === p.id ? null : p.id)}>{sel === p.id && <span className="pl-dl">{p.name}</span>}</button>)}</div>
-      <div className="pl-top"><button type="button" className="pl-x" onClick={close} aria-label="إغلاق"><LuX aria-hidden="true" /></button><b>الموبايل من جوه</b></div>
+      <div className="pl-top"><button type="button" className="pl-x" onClick={close} aria-label="إغلاق"><LuX aria-hidden="true" /></button><b>الموبايل من جوه</b><SoundBtn on={snd} toggle={toggleSnd}/></div>
       <div className="pl-tools">
-        <button type="button" className="pl-x" onClick={toggleSnd} aria-pressed={snd} aria-label={snd ? 'اقفل الصوت' : 'شغّل الصوت'} title={snd ? 'الصوت شغال' : 'الصوت مقفول'}>{snd ? <LuVolume2 aria-hidden="true" /> : <LuVolumeX aria-hidden="true" />}</button>
         <button type="button" className="pl-x" onClick={() => { sc.current?.goHome(); setSel(null); }} aria-label="ارجع للمنظر الأول" title="ارجع للمنظر الأول"><LuRefreshCw aria-hidden="true" /></button>
         <button type="button" className="pl-x" onClick={() => { sc.current?.setAuto(!auto); setAuto(!auto); }} aria-label={auto ? 'وقّف الدوران' : 'لفّه لوحده'} aria-pressed={auto} title={auto ? 'وقّف الدوران' : 'لفّه لوحده'}>{auto ? <LuPause aria-hidden="true" /> : <LuRotateCw aria-hidden="true" />}</button>
       </div>
