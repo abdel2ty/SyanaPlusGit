@@ -1,0 +1,48 @@
+/* Premium layer: white surfaces, black text, a light blue; the strong blue stays on the repair mat. */
+:root{--bg:#fff;--ink:#0a0a0b;--mute:#62676d;--line:#eceef1;--soft:#eef8fe;--accent:#1272a8;--deep:#0a0a0b;--night:#0a0a0b;--night2:#1c1f23;--sh:0 10px 30px -18px #0a0a0b33;--shadow:var(--sh);--spring:cubic-bezier(.22,1.2,.36,1)}
+html body,body .site,body .appshell,body .intro,body .opening{background:#fff;color:var(--ink)}
+body h1,body h2,body h3{color:var(--ink);letter-spacing:0}
+body .site,body .appshell{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+body .topbar{position:sticky;top:0;z-index:9;background:#ffffffeb;backdrop-filter:blur(16px);justify-content:flex-start}
+body :is(.card,.panel,.kpi,.grp,.fold,.next,.oitem,.trk-main,.trk-log,.todo a,section.card,.login>div){background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh)}
+body .oitem{padding:14px;margin-bottom:10px}
+body :is(input,select,textarea){min-height:52px;border:1.5px solid transparent;border-radius:16px;background:#f4f5f7;color:var(--ink);transition:border-color .2s,background .2s}
+body :is(input,select,textarea):focus{background:#fff;border-color:var(--ink);outline:0}
+body :is(form button:not([type=button]),.op-btn:not(.ghost),.actions a.primary,.wa-cta,.pick){min-height:52px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-weight:600}
+body .wa-cta :is(b,small,svg){color:#fff}
+body :is(button,a){transition:transform .35s var(--spring),background-color .2s}
+body :is(button,a):active{transform:scale(.96)}
+body .seg{border:0;background:#f4f5f7;border-radius:999px}
+body .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px #0002}
+body :is(.kpi .ic,.num){background:var(--soft);color:var(--accent)}
+body .bar i.on{background:#55b7e8}
+body table{border-radius:20px;border-color:var(--line);overflow:hidden}
+body .page{display:flex;flex-direction:column;gap:16px;padding:8px 16px 24px}
+/* shortcut row, wallet-app style */
+.short{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.short a{display:grid;justify-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:12px}
+.short span{display:grid;place-items:center;width:62px;height:62px;border-radius:22px;background:var(--soft)}
+.short svg{width:26px;height:26px}
+/* customer bottom bar */
+.pnav,body .appshell .tabs{position:fixed;z-index:12;background:#ffffffee!important;backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:26px;box-shadow:0 14px 40px -14px #0005}
+.pnav{inset:auto 12px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);padding:6px}
+.pnav a{display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);text-decoration:none}
+.pnav span{display:grid;place-items:center;width:48px;height:32px;border-radius:999px;transition:background .25s,transform .35s var(--spring)}
+.pnav svg{width:21px;height:21px}
+.pnav [aria-current]{color:var(--ink)}.pnav [aria-current] span{background:var(--ink);color:#fff;transform:translateY(-2px)}
+body .appshell .tab-ind{background:var(--soft)!important}
+body .appshell .tabs [aria-current=true]{color:var(--ink)!important}
+/* sheets rise from the bottom */
+body .sheet{background:#0a0a0b55;backdrop-filter:blur(4px)}
+body .sheet-in{background:#fff;border-radius:32px 32px 0 0;animation:rise .45s var(--spring)}
+body .launch-grid span{background:var(--soft);color:var(--ink);border-radius:20px}
+body .toast{background:var(--ink);border:0;border-radius:18px;inset-inline:12px;animation:drop .45s var(--spring)}
+@keyframes rise{from{transform:translateY(100%)}}@keyframes drop{from{transform:translateY(-140%)}}
+body .appshell main{animation:fade .3s ease}@keyframes fade{from{opacity:0}}
+/* big screens */
+.gate{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;padding:32px;background:#fff}
+.gate .logo{width:170px}.gate p{max-width:420px;margin:0;color:var(--mute);font-size:16px}.gate h1{font-size:30px;margin:0}
+.gate-mat{display:grid;place-items:center;width:300px;height:220px;border-radius:30px;background:#2fa5e1;box-shadow:inset 0 0 0 10px #55b7e8,0 30px 60px -30px #1a7bb0}
+.gate-mat svg{width:110px;height:110px;color:#fff;stroke-width:1}
+.gate button{min-height:52px;padding:0 26px;border:0;border-radius:16px;background:var(--ink);color:#fff}
+@media(prefers-reduced-motion:reduce){body *{transition:none!important;animation:none!important}}

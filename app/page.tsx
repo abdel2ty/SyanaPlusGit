@@ -1,73 +1,36 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { FaWhatsapp } from 'react-icons/fa6';
-import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuChevronLeft, LuChevronsUp, LuImages } from 'react-icons/lu';
-import { db, AR, money, wa, iso, num } from '@/lib/db';
-import { toast, notify } from '@/lib/fx';
-import { useQueue } from '@/lib/useQueue';
-import { Loader, PageHero } from '@/components/ui';
-import { useReveal } from '@/components/useReveal';
-import { useShop } from '@/lib/shop';
-import { GROUPS, groupOf } from '@/lib/stages';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import Mat from '@/components/Mat';
-import Logo from '@/components/Logo';
-import { partMsg, quick, hello } from '@/lib/msgs';
-import Anatomy, { Tip } from '@/components/Anatomy';
-import Queue from '@/components/Queue';
-import Gallery from '@/components/Gallery';
-import Intro from '@/components/Intro';
+import { LuCircleCheck, LuListOrdered, LuWrench, LuImages, LuPhone } from 'react-icons/lu';
+import { AR, money, num } from '@/lib/db';
+import { partMsg } from '@/lib/msgs';
 import { unlock } from '@/lib/voice';
+import { Loader } from '@/components/ui';
+import Mat from '@/components/Mat';
+import Intro from '@/components/Intro';
+import { Tip } from '@/components/Anatomy';
+import Client from '@/components/Client';
 
 const STAGES = [['received','diagnosing'],['awaiting_approval','queued','awaiting_parts'],['in_progress'],['testing'],['ready']];
-const FAULTS: [string, string, string][] = [
-  ['الشاشة', 'M7 2h10v20H7zM9 6l4 5-3 3 4 4', 'screen'],
-  ['البطارية', 'M7 5h10v17H7zM10 2h4v3M13 9l-3 5h4l-3 5', 'battery'],
-  ['الشحن', 'M9 2v6M15 2v6M6 8h12v3a6 6 0 01-12 0zM12 17v5', 'charging'],
-  ['وقع في المية', 'M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z', 'water'],
-  ['الصوت', 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 010 6', 'sound'],
-  ['مش بيفتح', 'M12 3v9M7 6a8 8 0 1010 0', 'power'],
-];
-const TABS = [['home','الرئيسية',LuHouse],['queue','الطابور',LuListOrdered],['work','قبل وبعد',LuImages],['help','التواصل',LuPhone]] as const;
 const PhoneLab = dynamic(() => import('@/components/PhoneLab'), { ssr: false, loading: () => <div className="pl-card pl-wait" aria-hidden="true"/> });
 const T = ({children}:{children:React.ReactNode}) => <bdi>{children}</bdi>;
-const Icon = ({d}:{d:string}) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} pathLength="1"/></svg>;
 const dirOf = (v:string) => { const m = v.match(/[A-Za-z\u0590-\u08FF]/); return !m || /[\u0590-\u08FF]/.test(m[0]) ? 'rtl' : 'ltr'; };
 const toNum = (v:string) => Number(v.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g,''));
-
-// Resets on every full load, so the intro always waits for "ادخل"; in-app trips back home skip it.
+const SHORT = [['/queue','الطابور',LuListOrdered],['/services','الأعطال',LuWrench],['/works','قبل وبعد',LuImages],['/contact','واتساب',LuPhone]] as const;
 let entered = false;
-
 export default function Home() {
-  const { rows, failed, at, busy, refresh } = useQueue(), [mine,setMine] = useState('');
-  const [tab,setTab] = useState<'home'|'queue'|'work'|'help'>('home'), [install,setInstall] = useState<any>(null);
-  const before = useRef('');
-  const tabsRef = useRef<HTMLDivElement>(null), [ind,setInd] = useState({x:0,w:0}), [scrolled,setScrolled] = useState(false);
-  const [miss,setMiss] = useState(''), [leaving,setLeaving] = useState(false);
-  const shop = useShop(), [part,setPart] = useState(''), [device,setDevice] = useState('');
-  const ask = (text:string) => wa(shop.whatsapp, text);
-  const [intro,setIntro] = useState(!entered);
-  // The intro stays until the visitor taps, then lifts up and away.
+  const router = useRouter(), [install,setInstall] = useState<any>(null), [miss,setMiss] = useState(''), [part,setPart] = useState('');
+  const [intro,setIntro] = useState(!entered), [leaving,setLeaving] = useState(false);
   const enter = (sound = false) => { if (leaving) return; if (sound) unlock(); setLeaving(true); entered = true; setTimeout(() => setIntro(false), 1100); };
-  useEffect(() => { const q = new URLSearchParams(location.search).get('tab'); if (q==='queue'||q==='help'||q==='work') setTab(q);
-    try { setMine(localStorage.getItem('myRef') || ''); setDevice(localStorage.getItem('myDevice') || ''); } catch {}
-    const offer = (e:any) => { e.preventDefault(); setInstall(e); };
-    addEventListener('beforeinstallprompt', offer);
+  useEffect(() => { const t = new URLSearchParams(location.search).get('tab'); if (t) router.replace(t==='help' ? '/contact' : t==='work' ? '/works' : '/queue');
+    const offer = (e:any) => { e.preventDefault(); setInstall(e); }; addEventListener('beforeinstallprompt', offer);
     return () => removeEventListener('beforeinstallprompt', offer); }, []);
-  const me = rows?.find(r => r.ref === mine);
-  useEffect(() => { const fit = () => { const b = tabsRef.current?.querySelector<HTMLElement>('[aria-current=true]'); if (b) setInd({x:b.offsetLeft,w:b.offsetWidth}); };
-    fit(); addEventListener('resize',fit); (document as any).fonts?.ready.then(fit); return () => removeEventListener('resize',fit); }, [tab, intro]);
-  useEffect(() => { const on = () => setScrolled(scrollY > 6); on(); addEventListener('scroll',on,{passive:true}); return () => removeEventListener('scroll',on); }, []);
-  useReveal([tab, rows?.length, intro && !leaving, !!me]);
-  useEffect(() => { const now = me ? me.ref+me.status : ''; if (me && before.current.startsWith(me.ref) && before.current !== now) { toast('حالة جهازك اتغيرت: '+AR[me.status]); notify('جهازك: '+AR[me.status], me.device); } before.current = now; }, [me?.ref, me?.status]);
-  useEffect(() => { if (rows && mine && !rows.some(r => r.ref === mine)) { setMine(''); try { localStorage.removeItem('myRef'); } catch {} } }, [rows, mine]);
-  const save = (ref:string) => { setMine(ref); try { localStorage.setItem('myRef', ref); } catch {} };
-  const saveDevice = (v:string) => { setDevice(v); try { localStorage.setItem('myDevice', v); } catch {} };
+  return <Client hold={intro && !leaving}>{({rows,failed,mine,save,me,device,saveDevice,ask}) => {
+  const stage = me ? STAGES.findIndex(x => x.includes(me.status)) : -1;
   const find = (e:React.FormEvent<HTMLFormElement>) => { e.preventDefault(); const n = toNum(new FormData(e.currentTarget).get('n') as string); if (!n || !rows) return;
     const hit = rows.find(r => num(r) === n); if (hit) { setMiss(''); save(hit.ref); } else setMiss(String(n)); };
-  const stage = me ? STAGES.findIndex(s => s.includes(me.status)) : -1;
-
   const track = <div className="card hero" aria-live="polite" data-rv>
     {me ? <>
       <small><T>{me.device}</T></small><h1>{AR[me.status]}</h1>
@@ -82,46 +45,13 @@ export default function Home() {
     </>}
   </div>;
 
-  return <div className="site">
-    {intro && <Intro leaving={leaving} onEnter={enter}/>}
-
-    <header className={'topbar' + (scrolled ? ' scrolled' : '')}><Logo/><span className="grow"/>
-      {install && <button className="install" data-snd onClick={() => { install.prompt(); setInstall(null); }}>تثبيت التطبيق</button>}
-      <div className="tabs" ref={tabsRef}><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>{TABS.map(([k,n,Ic]) => <button key={k} aria-current={tab===k} onClick={() => { setTab(k); scrollTo(0,0); }}><Ic aria-hidden="true"/>{n}</button>)}</div></header>
-
-    {failed && <p role="alert" className="fail">مقدرناش نحدّث، هنجرب تاني لوحدنا.</p>}
-
-    {tab==='home' && <div className="page">
-      <div className="colA">
-        <label className="card devcard c-dev" data-rv><span>نوع جهازك <small>(اختياري، بيتكتب في رسالة الواتساب)</small></span>
-          <input value={device} onChange={e => saveDevice(e.target.value)} placeholder="مثال: آيفون 13 أو سامسونج A54" maxLength={40} autoComplete="off" dir={dirOf(device)} enterKeyHint="done"/></label>
-        <div className="o1 c-mat" data-rv><PhoneLab ask={ask} device={device} fallback={<Mat onPick={setPart} active={part} title="اختار الجزء البايظ">
-          {part && <a className="pick" data-snd href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/></div>
-        <div className="card o3 c-tiles" data-rv><h2>نوع العطل</h2><p className="sub">دوس على العطل وشوف إيه اللي بيحصل جوّه جهازك.</p><div className="tiles">
-          {FAULTS.map(([n,d,slug]) => <Link key={n} data-snd href={'/fault/'+slug}><span><Icon d={d}/></span>{n}</Link>)}</div></div>
-        <div className="o3 c-anat"><Anatomy ask={ask} device={device}/></div>
-      </div>
-      <div className="colB">
-        <div className="o2">{track}<Tip/></div>
-        <div className="o4">{!rows ? (!failed && <Loader/>) : <div className="card" data-rv>
-          <h2>الأجهزة في الطابور</h2>
-          {!rows.length && <p>مفيش أجهزة دلوقتي.</p>}
-          {rows.slice(0,5).map(r => <button key={r.ref} className={r.ref===mine?'item mine':'item'} onClick={() => { save(r.ref); scrollTo(0,0); }}>
-            <span className="num">{r.turn ?? <LuCircleCheck aria-label="جاهز"/>}</span><span><b><T>{r.device}</T></b><small><T>{r.work || AR[r.status]}</T></small></span><small>{AR[r.status]}<br/>{r.price==null ? '' : <T>{money(r.price)}</T>}</small></button>)}
-          {rows.length > 5 && <button className="link more" onClick={() => setTab('queue')}>شوف الطابور كله ({rows.length})</button>}
-        </div>}</div>
-      </div>
-    </div>}
-
-    {tab==='queue' && (!rows ? (!failed && <Loader/>) : <Queue rows={rows} mine={mine} save={save} at={at} busy={busy} refresh={refresh} find={find} miss={miss} clearMiss={() => setMiss('')} ask={ask}/>)}
-
-    {tab==='work' && <Gallery active/>}
-
-    {tab==='help' && (() => { const Q = quick(me ? me.device : device, me ? num(me) : null);
-      return <div className="cpage">
-        <PageHero icon={LuPhone} title={'كلّم ' + shop.contact_name} sub="بنرد عليك في أقرب وقت."/>
-        <a className="wa-cta" data-rv data-snd href={ask(hello)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/><span><b>ابدأ محادثة على واتساب</b><small dir="ltr">{shop.whatsapp}</small></span></a>
-        <div className="card quick" data-rv><h2>رسايل جاهزة</h2>{Q.map(q => <a key={q.label} data-snd href={ask(q.text)} target="_blank" rel="noreferrer">{q.label}<LuChevronLeft aria-hidden="true"/></a>)}</div>
-        <div className="branch" data-rv><Link href="/admin" prefetch={false} className="hid" tabIndex={-1} aria-hidden="true"><LuStore/></Link><p>لو عايز تفاصيل أكتر عن جهازك، عدّي علينا في الفرع.</p></div></div>; })()}
-  </div>;
+  return <>{intro && <Intro leaving={leaving} onEnter={enter}/>}<div className="page">
+    {track}
+    <nav className="short" data-rv>{SHORT.map(([h,t,Ic]) => <Link key={h} href={h}><span><Ic aria-hidden="true"/></span>{t}</Link>)}</nav>
+    <div data-rv><PhoneLab ask={ask} device={device} fallback={<Mat onPick={setPart} active={part} title="اختار الجزء البايظ">{part && <a className="pick" data-snd href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/></div>
+    <label className="card devcard" data-rv><span>نوع جهازك <small>(اختياري)</small></span><input value={device} onChange={e => saveDevice(e.target.value)} placeholder="مثال: آيفون 13" maxLength={40} dir={dirOf(device)}/></label>
+    <Tip/>
+    {install && <button className="install" data-snd onClick={() => { install.prompt(); setInstall(null); }}>تثبيت التطبيق</button>}
+    {!rows && !failed && <Loader/>}
+  </div></>; }}</Client>;
 }

@@ -13,7 +13,7 @@ const more = [['/parts','المخزن',LuPackage],['/customers','العملاء'
 const nested = (p:string) => p==='/tickets/new' || (p.startsWith('/tickets/') && p!=='/tickets/new');
 export default function Shell({children}:{children:React.ReactNode}) {
   const path = usePathname(), router = useRouter();
-  const open = ['/','/login','/track'].includes(path) || path.startsWith('/fault');
+  const open = ['/','/login','/track','/queue','/contact','/services','/works'].includes(path) || path.startsWith('/fault');
   const [splash,setSplash] = useState(true);
   useEffect(() => { const id = setTimeout(()=>setSplash(false),1400); return () => clearTimeout(id); }, []);
   const [ok,setOk] = useState(false), [mute,setMute] = useState(false), [sheet,setSheet] = useState(false);
