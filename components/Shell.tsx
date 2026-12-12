@@ -7,7 +7,6 @@ import { db } from '@/lib/db';
 import { sound } from '@/lib/fx';
 import Decisions from './Decisions';
 import Logo from './Logo';
-import NavBar from './NavBar';
 import Install from './Install';
 import { Loader } from './ui';
 // Admin uses the same navigation as the customer page; extra pages live in the launcher sheet.
@@ -15,7 +14,7 @@ const more = [['/parts','المخزن',LuPackage],['/customers','العملاء'
 const nested = (p:string) => p==='/tickets/new' || (p.startsWith('/tickets/') && p!=='/tickets/new');
 export default function Shell({children}:{children:React.ReactNode}) {
   const path = usePathname(), router = useRouter();
-  const open = ['/','/login','/track','/queue','/contact','/services','/works'].includes(path) || path.startsWith('/fault');
+  const open = ['/','/login','/track'].includes(path) || path.startsWith('/fault');
   const [splash,setSplash] = useState(true);
   useEffect(() => { const id = setTimeout(()=>setSplash(false),1400); return () => clearTimeout(id); }, []);
   const [ok,setOk] = useState(false), [mute,setMute] = useState(false), [sheet,setSheet] = useState(false);
@@ -46,7 +45,7 @@ export default function Shell({children}:{children:React.ReactNode}) {
     document.addEventListener('click', go, true); return () => document.removeEventListener('click', go, true);
   }, [router, open]);
   if (splash && path !== '/') return <Loader/>;
-  if (open) return <><main key={path} className={path==='/' ? 'site-main' : 'pg'}>{children}</main><NavBar/></>;
+  if (open) return <main key={path} className={path==='/' ? 'site-main' : undefined}>{path!=='/' && <div className="inst-row"><Install/></div>}{children}</main>;
   if (!ok) return <Loader/>;
   const MuteIcon = mute ? LuVolumeX : LuVolume2;
   const isOn = (h:string) => h==='/tickets' ? path==='/tickets' || (path.startsWith('/tickets/') && path!=='/tickets/new') : path===h;
