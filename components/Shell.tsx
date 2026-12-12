@@ -8,6 +8,7 @@ import { sound } from '@/lib/fx';
 import Decisions from './Decisions';
 import Logo from './Logo';
 import NavBar from './NavBar';
+import Install from './Install';
 import { Loader } from './ui';
 // Admin uses the same navigation as the customer page; extra pages live in the launcher sheet.
 const more = [['/parts','المخزن',LuPackage],['/customers','العملاء',LuUsers],['/reports','التقارير',LuChartColumn],['/settings','الإعدادات',LuSlidersHorizontal]] as const;
@@ -56,7 +57,7 @@ export default function Shell({children}:{children:React.ReactNode}) {
   return <div className="app appshell site">
     <header className="topbar">
       {nested(path) && <button type="button" className="adm-tool" aria-label="رجوع" onClick={() => router.back()}><LuChevronRight aria-hidden="true"/></button>}
-      <Link href="/admin" aria-label="اللوحة"><Logo/></Link><span className="grow"/>
+      <Link href="/admin" aria-label="اللوحة"><Logo/></Link><span className="grow"/><Install/>
       <button type="button" className="adm-tool" aria-label={mute?'تشغيل الصوت':'كتم الصوت'} onClick={toggleMute}><MuteIcon aria-hidden="true"/></button>
       <div className="tabs" ref={tabsRef} role="navigation" aria-label="القائمة الرئيسية"><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>
         {tabs.map(([h,t,Ic]) => <button type="button" className="tab" key={h} aria-current={isOn(h)} onClick={() => router.push(h)}><Ic aria-hidden="true"/><span className="tab-t">{t}</span></button>)}

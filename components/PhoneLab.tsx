@@ -48,7 +48,7 @@ export default function PhoneLab({ ask, device, fallback }: { ask: Ask; device: 
 }
 
 // The widget: the phone stands up from the mat, then it can be turned 360 degrees, pulled apart and explored part by part.
-function Widget({ ask, device, origin, onClose }: { ask: Ask; device: string; origin: { x: string; y: string }; onClose: () => void }) {
+export function Widget({ ask, device, origin, onClose }: { ask: Ask; device: string; origin: { x: string; y: string }; onClose: () => void }) {
   const cvs = useRef<HTMLCanvasElement>(null), sc = useRef<PhoneScene | null>(null), dots = useRef<Record<string, HTMLButtonElement | null>>({}), pt = useRef({ x: 0, y: 0, show: false });
   const [sel, setSel] = useState<string | null>(null), [ex, setEx] = useState(FIRST_EXPLODE), [layers, setLayers] = useState([true, true, true, true, true]);
   const [auto, setAuto] = useState(false), [tip, setTip] = useState(true), [out, setOut] = useState(false), [closing, setClosing] = useState(false);

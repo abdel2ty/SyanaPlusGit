@@ -9,6 +9,7 @@ import { useQueue } from '@/lib/useQueue';
 import { useShop } from '@/lib/shop';
 import { useReveal } from './useReveal';
 import Logo from './Logo';
+import Install from './Install';
 
 type Ctx = ReturnType<typeof useQueue> & { mine: string; save: (r: string) => void; me: any; device: string; saveDevice: (v: string) => void; shop: ReturnType<typeof useShop>; ask: (t: string) => string };
 // Shared frame for the customer pages: header, bottom bar, the saved receipt and status alerts.
@@ -22,7 +23,7 @@ export default function Client({ children, hold }: { children: (c: Ctx) => React
   useEffect(() => { const now = me ? me.ref + me.status : ''; if (me && before.current.startsWith(me.ref) && before.current !== now) { toast('حالة جهازك اتغيرت: ' + AR[me.status]); notify('جهازك: ' + AR[me.status], me.device); } before.current = now; }, [me?.ref, me?.status]);
   useReveal([path, q.rows?.length, hold, !!me]);
   return <div className="site">
-    <header className="topbar"><Logo/></header>
+    <header className="topbar"><Logo/><span className="grow"/><Install/></header>
     {q.failed && <p role="alert" className="fail">مقدرناش نحدّث، هنجرب تاني لوحدنا.</p>}
     {children({ ...q, mine, save, me, device, saveDevice, shop, ask: t => wa(shop.whatsapp, t) })}
   </div>;

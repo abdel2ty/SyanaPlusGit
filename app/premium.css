@@ -68,3 +68,39 @@ body .dock .card.hero{background:#fff!important;border:0!important;padding:0!imp
 body .site input{color:var(--ink)!important}
 body .site input::placeholder{color:#8b949c!important}
 body .branch,body .branch p{color:var(--ink)!important}
+/* header: logo and install on one line */
+body .topbar{display:flex;align-items:center;gap:10px}
+body .inst{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:0;padding:0 14px;border:0;border-radius:99px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;animation:shake 2.6s ease-in-out infinite;transform-origin:50% 50%}
+.inst svg{width:16px;height:16px}
+@keyframes shake{0%,70%,100%{transform:none}74%,82%,90%{transform:rotate(-6deg)}78%,86%{transform:rotate(6deg)}}
+/* home: one calm screen */
+.hm{display:grid;gap:12px;padding:6px 16px}
+.trk{background:var(--soft);border-radius:28px;padding:20px}
+.trk h1{margin:0 0 14px;font-size:22px}.trk p{margin:10px 0 0;font-size:13px}
+body .trk form{display:flex;flex-wrap:nowrap;gap:8px}body .trk input{flex:1;min-width:0;border:0}
+body .trk form button{width:54px;margin:0;padding:0;display:grid;place-items:center}.trk svg{width:22px;height:22px}
+.trk-meta{display:flex;justify-content:space-between;margin-top:12px;font-size:13px}.trk-meta b{display:block;font-size:17px}
+body .trk-other{background:none;border:0;padding:0;margin:6px 0 0;color:var(--accent);min-height:36px}
+body .lab{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:0;padding:18px 20px;border:1px solid var(--line);border-radius:28px;background:#fff;color:var(--ink);text-align:start;box-shadow:var(--sh)}
+.lab-t{display:grid;gap:6px}.lab-t b{font-size:17px}.lab-t small{display:flex;align-items:center;gap:2px;color:var(--mute);font-weight:400}
+.lab-mat{flex:none;display:grid;place-items:center;width:96px;height:96px;border-radius:22px;background:#2fa5e1;box-shadow:inset 0 0 0 5px #55b7e8}
+.lab-mat i{width:34px;height:62px;border:2.5px solid #fff;border-radius:9px;background:#ffffff30;transform:rotate(-14deg)}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid4 a{display:grid;gap:2px;padding:16px;border:1px solid var(--line);border-radius:24px;color:var(--ink);text-decoration:none}
+.grid4 svg{width:26px;height:26px;color:var(--accent);margin-bottom:8px}.grid4 small{color:var(--mute)}
+.grid4 a:active,body .lab:active{background:var(--soft)}
+/* admin on phones: one column, nothing wider than the screen */
+body .appshell{display:block;width:100%;max-width:100vw;overflow-x:clip}
+body .appshell main{width:100%;max-width:100%;padding-inline:14px!important}
+body .appshell main :where(div,section,form,label,a,span,h1,h2,h3){min-width:0;max-width:100%}
+body .appshell main{overflow-wrap:anywhere}
+body .appshell :is(.dash,.panels,.open-list,.fields){grid-template-columns:minmax(0,1fr)!important}
+body .appshell .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+body .appshell :is(.span2,.kpi.wide){grid-column:1/-1!important}
+body .appshell form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+body .appshell form :is(input,select,textarea,button:not([type=button])){width:100%;max-width:100%;margin:0}
+body .appshell form :is(input[type=checkbox],input[type=radio]){width:22px;min-height:22px}
+body .appshell :is(.actions,.seg){max-width:100%;overflow-x:auto}
+body .appshell table{display:block;max-width:100%;overflow-x:auto}
+body .appshell .topbar .logo{width:88px}
+.hm{gap:10px}.trk{padding:16px}.grid4{gap:10px}.grid4 a{padding:12px 16px}.grid4 svg{margin-bottom:4px}body .lab{padding:14px 18px}.lab-mat{width:80px;height:80px}.lab-mat i{width:30px;height:52px}
