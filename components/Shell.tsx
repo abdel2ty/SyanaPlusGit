@@ -40,7 +40,9 @@ export default function Shell({children}:{children:React.ReactNode}) {
       const u = new URL(a.href); if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
       e.preventDefault(); e.stopPropagation(); if (a.dataset.snd !== undefined) sound((a.dataset.snd as any) || 'tap');
       const s = document.documentElement.style; s.setProperty('--vx', e.clientX + 'px'); s.setProperty('--vy', e.clientY + 'px');
-      svt.call(document, () => new Promise<void>(res => { pend.current = res; router.push(u.pathname + u.search + u.hash); setTimeout(res, 900); }));
+      const show = () => svt.call(document, () => new Promise<void>(res => { pend.current = res; router.push(u.pathname + u.search + u.hash); setTimeout(res, 900); }));
+      if (!a.closest('.tiles')) return show();
+      router.prefetch(u.pathname); a.classList.add('tapped'); setTimeout(() => { a.classList.remove('tapped'); show(); }, 420);
     };
     document.addEventListener('click', go, true); return () => document.removeEventListener('click', go, true);
   }, [router, open]);

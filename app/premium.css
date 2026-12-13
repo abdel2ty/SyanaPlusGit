@@ -41,3 +41,26 @@ body .pl-voice{animation:vin .45s ease both}body .pl-voice.out{animation:vout .5
 .gate .logo{width:220px}.gate h1{margin:0;font-size:34px}.gate p{margin:0;max-width:420px;font-size:17px;color:#64707a}
 body .gate button{min-height:52px;padding:0 30px;border:0;border-radius:16px;background:var(--accent);color:#fff}
 body .site .hero form{display:flex;flex-wrap:nowrap;gap:8px}body .site .hero form input{flex:1;min-width:0}body .site .hero form button{width:auto;flex:none}
+/* fault buttons: visible press, and the fault page rises in even without view transitions */
+.tiles a.tapped span{background:var(--accent);color:#fff;animation:tap .42s cubic-bezier(.34,1.56,.64,1) both}
+.tiles a.tapped svg path{animation:kdash .42s ease both}
+@keyframes tap{35%{transform:scale(.78)}100%{transform:scale(1.12)}}
+body main:not(.site-main):not(.appshell main)>*:not(.inst-row){animation:enter .55s cubic-bezier(.2,.8,.2,1) backwards}
+body main:not(.site-main)>*:nth-child(3){animation-delay:.08s}body main:not(.site-main)>*:nth-child(n+4){animation-delay:.16s}
+@keyframes enter{from{opacity:0;transform:translateY(28px)}}
+/* more sheet: the active icon stays visible */
+body .launch-grid .on span,body .launch-grid .on span svg{color:#fff!important;stroke:#fff!important}
+/* 3D: sound at the bottom; panel rows keep their height */
+.pl-sndb{position:absolute;bottom:34px;inset-inline:0;display:flex;justify-content:center;z-index:3}.pl-sndb .sb{margin:0}
+body .pl-modal .pl-tip{bottom:84px}
+body .pl-modal .pl-voice{top:auto;bottom:84px}
+body .pl-modal .pl-panel{grid-auto-rows:max-content;grid-template-rows:none;gap:12px;padding-top:18px}
+body .pl-modal .pl-panel .pl-chips{min-height:46px;flex:none;align-items:center}
+body .pl-modal .pl-panel.focus{overflow-y:auto}
+/* before/after: slim title, photos start at the top */
+.site .ba .phero{background:none;border:0;box-shadow:none;padding:4px 0;margin:0 0 8px;min-height:0}
+.site .ba .phero :is(p,.phero-stat,svg:first-child,.phero-ic){display:none}
+.site .ba,.site .ba .ba-list{align-content:start;justify-content:flex-start}
+.site .ba .phero .sb svg{display:block}
+/* keep the hint and the sound button below the phone */
+.pl-sndb{bottom:10px}body .pl-modal .pl-tip{bottom:58px;font-size:12px}body .pl-modal .pl-voice{bottom:62px}
