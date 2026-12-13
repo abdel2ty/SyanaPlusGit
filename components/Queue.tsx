@@ -13,7 +13,7 @@ export default function Queue({ rows, mine, save }: { rows: any[]; mine: string;
       <span className="chip" style={{ borderColor: g?.color }}><i style={{ background: g?.color }} />{AR[r.status]}</span></button></li>; })}</ul></section>;
   return <div className="qx">
     <PageHero icon={LuListOrdered} title="الطابور" sub="دوس على جهازك وشوف دورك.">
-      <span className="phero-stat"><b>{waiting.length}</b>في الدور</span>
+      <span className="phero-stat q-count"><b>{waiting.length}</b>في الدور</span>
       {ready.length > 0 && <span className="phero-stat"><b>{ready.length}</b>جاهز</span>}
     </PageHero>
     <div className="qx-grid">

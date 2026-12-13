@@ -64,3 +64,9 @@ body .pl-modal .pl-panel.focus{overflow-y:auto}
 .site .ba .phero .sb svg{display:block}
 /* keep the hint and the sound button below the phone */
 .pl-sndb{bottom:10px}body .pl-modal .pl-tip{bottom:58px;font-size:12px}body .pl-modal .pl-voice{bottom:62px}
+/* queue counter: beside the title, opposite side, no box */
+.site .phero:has(.q-count){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.site .phero:has(.q-count) .phero-end{grid-column:3;grid-row:1;width:auto;margin:0;padding:0}
+body .site .phero .q-count{display:grid;justify-items:center;width:auto;min-width:0;background:none;border:0;box-shadow:none;padding:0}
+/* softer shadow under the before/after caption */
+body .pl-voice.ba-cap{box-shadow:0 4px 12px -8px #0b172033}
