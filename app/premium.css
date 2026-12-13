@@ -97,16 +97,21 @@ body main .fault .f-frame>.card+.card{border-top:1px solid #e8f1f7!important}
 .f-box>:first-child{margin-top:0}
 .ba-details{white-space:pre-line;overflow-wrap:anywhere}
 body .bae-w textarea{width:100%;min-height:130px;padding:12px 14px;resize:vertical}
-/* fault page: calmer corners and more breathing room */
-.f-box{border-radius:14px;padding:26px 20px 24px;margin:12px 0 28px}
-.f-box .f-head h1{margin:0 0 10px;line-height:1.4}.f-box .f-head .lead{margin:0 0 24px;line-height:1.9}
-body main .fault .f-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
-body main .fault .f-art,body main .fault .f-body{display:flex;flex-direction:column;gap:24px;margin:0;min-width:0}
+/* fault page: two containers (drawing, then the explanation), same surface and spacing as the rest of the site */
+body main .fault{gap:14px}
+.f-box{display:grid;gap:14px;border:1px solid var(--line);border-radius:var(--r);padding:16px;background:#fff;box-shadow:var(--sh);margin:0}
+.f-box .f-head{gap:4px}.f-box .f-head h1{margin:0;line-height:1.35}.f-box .f-head .lead{margin:0;line-height:1.7}
+body main .fault .f-art{display:flex;flex-direction:column;gap:12px;margin:0;min-width:0}
 .f-box .f-art>*{margin:0}.f-box .f-art svg,.f-box .f-art>div{border-radius:12px}
-.f-box .legend{display:grid;gap:16px}
-.f-box .f-frame{margin:0;padding-top:4px}
-body main .fault .f-frame>.card{padding:26px 0!important;line-height:2}
-.f-box .f-frame h2{margin:0 0 14px}.f-box .f-frame :is(ul,ol){display:grid;gap:12px;margin:0}.f-box .f-frame p{margin:0}
-.f-box .wa-cta,.f-box .home-btn{margin:0;border-radius:12px}
-.f-box .more-h{margin:12px 0 -8px}.f-box .more{display:flex;flex-wrap:wrap;gap:12px;margin:0}
-.f-box .more a{text-decoration:none}
+.f-box .legend{display:grid;gap:8px}
+body main .fault .f-info{gap:0}
+body main .fault .f-info>.card{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:14px 0!important;margin:0;line-height:1.8}
+body main .fault .f-info>.card:first-child{padding-top:0!important}
+body main .fault .f-info>.card:last-child{padding-bottom:0!important}
+body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
+.f-info h2{margin:0 0 8px}.f-info :is(ul,ol){display:grid;gap:6px;margin:0}.f-info p{margin:0}
+.f-info .tipbox{background:var(--soft)!important;border-radius:10px!important;padding:12px 14px!important;margin-top:12px;border-top:0!important}
+.f-actions{display:grid;gap:10px}
+.f-actions .wa-cta,.f-actions .home-btn{margin:0;border-radius:999px}
+.f-actions .more-h{margin:8px 0 0}.f-actions .more{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0}
+.f-actions .more a{text-decoration:none}
