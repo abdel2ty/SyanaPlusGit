@@ -82,3 +82,6 @@ body .pl-modal .pl-card2{padding:20px 22px}
 body .pl-modal .pl-card2 ol{padding-inline-start:22px;margin-inline:0;list-style-position:outside}
 /* very narrow phones: keep the header on one line */
 @media(max-width:340px){body .inst{padding:0 10px;font-size:11px}body .topbar{gap:6px}body .appshell .topbar .logo{width:74px}}
+/* fault title and install button share one line */
+.f-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.f-top h1{margin:0}.f-top .inst{flex:none}
+body main .fault{padding-top:calc(16px + env(safe-area-inset-top))!important}

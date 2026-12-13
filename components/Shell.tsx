@@ -47,7 +47,7 @@ export default function Shell({children}:{children:React.ReactNode}) {
     document.addEventListener('click', go, true); return () => document.removeEventListener('click', go, true);
   }, [router, open]);
   if (splash && path !== '/') return <Loader/>;
-  if (open) return <main key={path} className={path==='/' ? 'site-main' : undefined}>{path!=='/' && <div className="inst-row"><Install/></div>}{children}</main>;
+  if (open) return <main key={path} className={path==='/' ? 'site-main' : undefined}>{path!=='/' && !path.startsWith('/fault') && <div className="inst-row"><Install/></div>}{children}</main>;
   if (!ok) return <Loader/>;
   const MuteIcon = mute ? LuVolumeX : LuVolume2;
   const isOn = (h:string) => h==='/tickets' ? path==='/tickets' || (path.startsWith('/tickets/') && path!=='/tickets/new') : path===h;

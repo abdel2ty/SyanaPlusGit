@@ -1,4 +1,5 @@
 'use client';
+import Install from '@/components/Install';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -19,7 +20,7 @@ export default function FaultPage() {
   if (!f) return <section className="fault"><Link className="home-btn" href="/"><LuHouse aria-hidden="true" />ارجع للرئيسية</Link><h1>العطل ده مش موجود</h1></section>;
   const href = wa(shop?.whatsapp || '', faultMsg(f.slug, f.title, dev));
   return <section className="fault">
-    <div className="f-head"><h1>{f.title}</h1><p className="lead">{f.lead}</p></div>
+    <div className="f-head"><div className="f-top"><h1>{f.title}</h1><Install/></div><p className="lead">{f.lead}</p></div>
     <div className="f-grid"><div className="f-art">
     <FaultArt kind={f.scene} />
     <Compare kind={f.scene} />
