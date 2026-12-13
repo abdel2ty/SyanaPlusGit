@@ -82,6 +82,12 @@ body .pl-modal .pl-card2{padding:20px 22px}
 body .pl-modal .pl-card2 ol{padding-inline-start:22px;margin-inline:0;list-style-position:outside}
 /* very narrow phones: keep the header on one line */
 @media(max-width:340px){body .inst{padding:0 10px;font-size:11px}body .topbar{gap:6px}body .appshell .topbar .logo{width:74px}}
-/* fault title and install button share one line */
-.f-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.f-top h1{margin:0}.f-top .inst{flex:none}
-body main .fault{padding-top:calc(16px + env(safe-area-inset-top))!important}
+
+
+/* fault page: logo bar stays on top, the explanation sits in one light frame */
+.f-bar{position:sticky;top:0;z-index:12;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 8px}
+body main .fault{padding-top:0!important;overflow:visible!important}
+.f-frame{border:1px solid #dcebf4;border-radius:22px;padding:4px 18px;margin-bottom:12px}
+body main .fault .f-frame>.card{border:0!important;border-radius:0;box-shadow:none!important;background:transparent!important;padding:16px 0!important;margin:0}
+body main .fault .f-frame>.card+.card{border-top:1px solid #e8f1f7!important}
+.f-bar .logo{width:100px}
