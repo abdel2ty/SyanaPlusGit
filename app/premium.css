@@ -73,3 +73,12 @@ body .pl-voice.ba-cap{box-shadow:0 4px 12px -8px #0b172033}
 /* sound label sits on the title line; captions stay at the bottom */
 body .pl-modal .pl-top .sb{margin:0;margin-inline-start:auto;pointer-events:auto}
 body .pl-modal .pl-tip{bottom:12px}body .pl-modal .pl-voice{bottom:40px}
+/* fault page: no outer frame around the whole page, so nothing touches or overlaps an edge */
+body main .fault{border:0!important;box-shadow:none!important;background:transparent!important}
+body main .fault .f-body>.card{padding:18px}
+.inst-row{padding-bottom:12px}
+/* part explanation: room on every side, numbers inside the box */
+body .pl-modal .pl-card2{padding:20px 22px}
+body .pl-modal .pl-card2 ol{padding-inline-start:22px;margin-inline:0;list-style-position:outside}
+/* very narrow phones: keep the header on one line */
+@media(max-width:340px){body .inst{padding:0 10px;font-size:11px}body .topbar{gap:6px}body .appshell .topbar .logo{width:74px}}
