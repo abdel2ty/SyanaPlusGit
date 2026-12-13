@@ -14,7 +14,7 @@ type Tab = typeof TABS[number][0];
 // Admin home for the public "قبل وبعد" tab: see what customers see, switch a job on/off, add photos in two taps.
 export default function GalleryAdmin() {
   const [tab, setTab] = useState<Tab>('todo'), [edit, setEdit] = useState<any>(null), [q, setQ] = useState(''), [init, setInit] = useState(false);
-  const [rows, reload] = useData(() => db.from('repair_tickets').select('id,ref,no,brand,model,status,received_at,photo_before,photo_after,work_done,show_in_gallery').in('status', ['in_progress', 'testing', 'ready', 'delivered']).order('received_at', { ascending: false }).limit(150));
+  const [rows, reload] = useData(() => db.from('repair_tickets').select('id,ref,no,brand,model,status,received_at,photo_before,photo_after,work_done,gallery_details,show_in_gallery').in('status', ['in_progress', 'testing', 'ready', 'delivered']).order('received_at', { ascending: false }).limit(150));
   useEffect(() => { const id = new URLSearchParams(location.search).get('edit'); if (id && rows && !init) { setInit(true); setEdit(rows.find((r: any) => r.id === id) || null); } }, [rows, init]);
   if (!rows) return <Loader />;
   const has = (r: any) => !!(r.photo_before && r.photo_after);

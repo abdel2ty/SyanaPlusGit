@@ -91,3 +91,9 @@ body main .fault{padding-top:0!important;overflow:visible!important}
 body main .fault .f-frame>.card{border:0!important;border-radius:0;box-shadow:none!important;background:transparent!important;padding:16px 0!important;margin:0}
 body main .fault .f-frame>.card+.card{border-top:1px solid #e8f1f7!important}
 .f-bar .logo{width:100px}
+/* the whole fault explanation lives in one container, like the other cards */
+.f-box{border:1px solid #dcebf4;border-radius:28px;padding:20px 16px;background:#fff;box-shadow:0 10px 30px -22px #0b17204d;margin:4px 0 16px}
+.f-box .f-frame{border:0;border-top:1px solid #e8f1f7;border-radius:0;padding:0;margin-top:8px}
+.f-box>:first-child{margin-top:0}
+.ba-details{white-space:pre-line;overflow-wrap:anywhere}
+body .bae-w textarea{width:100%;min-height:130px;padding:12px 14px;resize:vertical}

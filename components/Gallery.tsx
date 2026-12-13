@@ -60,9 +60,9 @@ function Viewer({ rows, start, origin, onClose }: { rows: any[]; start: number; 
         <button type="button" className="pl-step" onClick={() => go(-1)} aria-label="اللي قبله"><LuChevronLeft aria-hidden="true" /></button></div>
       <div key={r.id} className="pl-card2 pl-scroll"><h3><bdi>{r.device}</bdi></h3>
         <small className="ba-when"><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</small>
+        {r.details && <><h4>التفاصيل</h4><p className="ba-details">{r.details}</p></>}
         <h4>اللي اتعمل في الجهاز</h4>
-        {todo.length ? <ul className="ba-done">{todo.map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}</ul> : <p>صيانة وفحص كامل قبل التسليم.</p>}
-        <h4>الفرق</h4><p>الصورة اللي على اليمين زي ما الجهاز وصلنا، واللي على الشمال بعد ما خلّصنا الشغل واختبرناه.</p></div>
+        {todo.length ? <ul className="ba-done">{todo.map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}</ul> : <p>صيانة وفحص كامل قبل التسليم.</p>}</div>
     </div>
   </div>;
 }

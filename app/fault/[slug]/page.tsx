@@ -22,6 +22,7 @@ export default function FaultPage() {
   const href = wa(shop?.whatsapp || '', faultMsg(f.slug, f.title, dev));
   return <section className="fault">
     <header className="f-bar"><Link href="/" aria-label="الرئيسية"><Logo/></Link><Install/></header>
+    <div className="f-box">
     <div className="f-head"><h1>{f.title}</h1><p className="lead">{f.lead}</p></div>
     <div className="f-grid"><div className="f-art">
     <FaultArt kind={f.scene} />
@@ -38,5 +39,6 @@ export default function FaultPage() {
     <Link className="home-btn" href="/"><LuHouse aria-hidden="true" />ارجع للرئيسية</Link>
     <h2 className="more-h">أعطال تانية</h2><div className="more">{FAULTS.filter(x => x.slug !== f.slug).map(x => <Link key={x.slug} href={'/fault/' + x.slug}>{x.title}</Link>)}</div>
     </div></div>
+    </div>
   </section>;
 }
