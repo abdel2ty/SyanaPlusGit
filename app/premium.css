@@ -70,3 +70,6 @@ body .pl-modal .pl-panel.focus{overflow-y:auto}
 body .site .phero .q-count{display:grid;justify-items:center;width:auto;min-width:0;background:none;border:0;box-shadow:none;padding:0}
 /* softer shadow under the before/after caption */
 body .pl-voice.ba-cap{box-shadow:0 4px 12px -8px #0b172033}
+/* sound label sits on the title line; captions stay at the bottom */
+body .pl-modal .pl-top .sb{margin:0;margin-inline-start:auto;pointer-events:auto}
+body .pl-modal .pl-tip{bottom:12px}body .pl-modal .pl-voice{bottom:40px}
