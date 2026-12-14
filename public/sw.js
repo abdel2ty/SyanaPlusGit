@@ -1,5 +1,5 @@
 // The whole site is cached for offline use. The queue (a Supabase rpc POST) is never cached.
-const C = 'siana-v3';
+const C = 'siana-v4';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(async c => {
   const list = await fetch('/precache.json', { cache: 'no-store' }).then(r => r.json()).catch(() => ['/', '/offline.html']);
   await Promise.allSettled(list.map(u => c.add(u)));

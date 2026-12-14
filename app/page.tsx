@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuChevronLeft, LuChevronsUp, LuImages } from 'react-icons/lu';
+import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuChevronLeft, LuChevronsUp, LuImages, LuPlay } from 'react-icons/lu';
 import { db, AR, money, wa, iso, num } from '@/lib/db';
 import { toast, notify } from '@/lib/fx';
 import { useQueue } from '@/lib/useQueue';
@@ -30,7 +30,7 @@ const FAULTS: [string, string, string][] = [
   ['الصوت', 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 010 6', 'sound'],
   ['مش بيفتح', 'M12 3v9M7 6a8 8 0 1010 0', 'power'],
 ];
-const TABS = [['home','الرئيسية',LuHouse],['queue','الطابور',LuListOrdered],['work','قبل وبعد',LuImages],['help','التواصل',LuPhone]] as const;
+const TABS = [['home','الرئيسية',LuHouse],['queue','الطابور',LuListOrdered],['work','قبل وبعد',LuImages],['reel','الفيديو',LuPlay],['help','التواصل',LuPhone]] as const;
 const PhoneLab = dynamic(() => import('@/components/PhoneLab'), { ssr: false, loading: () => <div className="pl-card pl-wait" aria-hidden="true"/> });
 const T = ({children}:{children:React.ReactNode}) => <bdi>{children}</bdi>;
 const Icon = ({d}:{d:string}) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} pathLength="1"/></svg>;
@@ -40,7 +40,7 @@ const toNum = (v:string) => Number(v.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥�
 
 export default function Home() {
   const { rows, failed, at, busy, refresh } = useQueue(), [mine,setMine] = useState('');
-  const [tab,setTab] = useState<'home'|'queue'|'work'|'help'>('home'), [install,setInstall] = useState<any>(null);
+  const [tab,setTab] = useState<'home'|'queue'|'work'|'reel'|'help'>('home'), [install,setInstall] = useState<any>(null);
   const before = useRef('');
   const tabsRef = useRef<HTMLDivElement>(null), [ind,setInd] = useState({x:0,w:0}), [scrolled,setScrolled] = useState(false);
   const [miss,setMiss] = useState('');
@@ -48,7 +48,7 @@ export default function Home() {
   const ask = (text:string) => wa(shop.whatsapp, text);
   const [intro,setIntro] = useState(true), online = useOnline(), off = !online || (failed && !rows);
   useEffect(() => { const f = () => setIntro(false); if ((window as any).ixDone) f(); addEventListener('ixdone', f); return () => removeEventListener('ixdone', f); }, []);
-  useEffect(() => { const q = new URLSearchParams(location.search).get('tab'); if (q==='queue'||q==='help'||q==='work') setTab(q);
+  useEffect(() => { const q = new URLSearchParams(location.search).get('tab'); if (q==='queue'||q==='help'||q==='work'||q==='reel') setTab(q);
     try { setMine(localStorage.getItem('myRef') || ''); setDevice(localStorage.getItem('myDevice') || ''); } catch {}
     const offer = (e:any) => { e.preventDefault(); setInstall(e); };
     addEventListener('beforeinstallprompt', offer);
@@ -92,7 +92,7 @@ export default function Home() {
         <label className="card devcard c-dev" data-rv><span>نوع جهازك <small>(اختياري، بيتكتب في رسالة الواتساب)</small></span>
           <input value={device} onChange={e => saveDevice(e.target.value)} placeholder="مثال: آيفون 13 أو سامسونج A54" maxLength={40} autoComplete="off" dir={dirOf(device)} enterKeyHint="done"/></label>
         <div className="o1 c-mat" data-rv><PhoneLab ask={ask} device={device} fallback={<Mat onPick={setPart} active={part} title="اختار الجزء البايظ">
-          {part && <a className="pick" data-snd href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/><Reel/></div>
+          {part && <a className="pick" data-snd href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/></div>
         <div className="card o3 c-tiles" data-rv><h2>نوع العطل</h2><p className="sub">دوس على العطل وشوف إيه اللي بيحصل جوّه جهازك.</p><div className="tiles">
           {FAULTS.map(([n,d,slug]) => <Link key={n} data-snd href={'/fault/'+slug}><span><Icon d={d}/></span>{n}</Link>)}</div></div>
         <div className="o3 c-anat"><Anatomy ask={ask} device={device}/></div>
@@ -112,6 +112,8 @@ export default function Home() {
     {tab==='queue' && (off ? <Offline full/> : !rows ? (!failed && <Loader/>) : <Queue rows={rows} mine={mine} save={save} at={at} busy={busy} refresh={refresh} find={find} miss={miss} clearMiss={() => setMiss('')} ask={ask}/>)}
 
     {tab==='work' && <Gallery active/>}
+
+    {tab==='reel' && <div className="cpage"><Reel/></div>}
 
     {tab==='help' && (() => { const Q = quick(me ? me.device : device, me ? num(me) : null);
       return <div className="cpage">
