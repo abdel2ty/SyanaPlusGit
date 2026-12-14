@@ -3,14 +3,11 @@ import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuX, LuRotateCw, LuRefreshCw, LuPlay, LuPause, LuEye, LuEyeOff, LuHand, LuChevronLeft, LuChevronRight, LuVolume2, LuVolumeX } from 'react-icons/lu';
+import { LuX, LuRotateCw, LuRefreshCw, LuPlay, LuPause, LuEye, LuEyeOff, LuHand, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { PhoneScene, hasWebGL, FIRST_EXPLODE } from './phone3d/scene';
 import { PARTS, LAYERS } from './phone3d/model';
 import { INFO } from './phone3d/info';
 import { partMsg } from '@/lib/msgs';
-import { LAB, getPref, setPref, unlock, whoosh, thud } from '@/lib/voice';
-import { useVoice, Caption } from './useVoice';
-import SoundBtn from './SoundBtn';
 
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 type Ask = (text: string) => string;
@@ -52,25 +49,21 @@ export function Widget({ ask, device, origin, onClose }: { ask: Ask; device: str
   const cvs = useRef<HTMLCanvasElement>(null), sc = useRef<PhoneScene | null>(null), dots = useRef<Record<string, HTMLButtonElement | null>>({}), pt = useRef({ x: 0, y: 0, show: false });
   const [sel, setSel] = useState<string | null>(null), [ex, setEx] = useState(FIRST_EXPLODE), [layers, setLayers] = useState([true, true, true, true, true]);
   const [auto, setAuto] = useState(false), [tip, setTip] = useState(true), [out, setOut] = useState(false), [closing, setClosing] = useState(false);
-  const [snd, setSnd] = useState(false);
-  const voice = useVoice(LAB, l => sc.current?.setLevel(l)), vplay = useRef(voice.play); vplay.current = voice.play;
   const choose = useRef<(id: string | null) => void>(() => {}); choose.current = id => setSel(id);
 
   useEffect(() => {
     const c = cvs.current; if (!c) return;
     const s = new PhoneScene(c, {
       mode: 'stand', reduced: reducedMotion(), onSelect: id => choose.current(id), onAuto: on => { setAuto(on); if (!on) setTip(false); },
-      onOpened: () => thud(),
       onClosed: () => { setOut(true); setTimeout(onClose, 380); },
       onFrame: () => { for (const p of PARTS) { const el = dots.current[p.id]; if (!el) continue; s.project(p.id, pt.current); const o = pt.current;
         el.style.transform = `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px)`; el.style.opacity = o.show ? '1' : '0'; el.style.pointerEvents = o.show ? 'auto' : 'none'; } },
     });
     sc.current = s; s.resize(); s.start();
-    let vt: any = 0; if (getPref() === 'on') { setSnd(true); whoosh(); vt = setTimeout(() => vplay.current(), 1000); }
     const ro = new ResizeObserver(() => s.resize()); ro.observe(c);
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     addEventListener('keydown', key); const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    return () => { clearTimeout(vt); removeEventListener('keydown', key); document.body.style.overflow = prev; ro.disconnect(); s.dispose(); sc.current = null; };
+    return () => { removeEventListener('keydown', key); document.body.style.overflow = prev; ro.disconnect(); s.dispose(); sc.current = null; };
   }, []);
 
   useEffect(() => {
@@ -80,11 +73,7 @@ export function Widget({ ask, device, origin, onClose }: { ask: Ask; device: str
   }, [sel]);
   useEffect(() => { sc.current?.setExplode(ex); }, [ex]);
 
-  const toggleSnd = () => {
-    if (snd) { voice.stop(); setPref('off'); setSnd(false); }
-    else { setPref('on'); unlock(); setSnd(true); voice.play(); }
-  };
-  const close = () => { if (closing) return; voice.stop(); setClosing(true); sc.current ? sc.current.close() : onClose(); };
+  const close = () => { if (closing) return; setClosing(true); sc.current ? sc.current.close() : onClose(); };
   const toggleLayer = (i: number) => setLayers(l => { const n = l.slice(); n[i] = !n[i]; sc.current?.setLayer(i, n[i]); return n; });
   const part = PARTS.find(p => p.id === sel), info = sel ? INFO[sel] : null, idx = PARTS.findIndex(p => p.id === sel);
 
@@ -93,13 +82,12 @@ export function Widget({ ask, device, origin, onClose }: { ask: Ask; device: str
       <canvas ref={cvs} className="pl-canvas" aria-label="موبايل ثري دي، لُفّه بصباعك" />
       <div className="pl-dots">{PARTS.map(p => <button key={p.id} type="button" ref={el => { dots.current[p.id] = el; }} className={'pl-dot' + (sel === p.id ? ' on' : '')} aria-label={p.name} aria-pressed={sel === p.id}
         onClick={() => setSel(sel === p.id ? null : p.id)}>{sel === p.id && <span className="pl-dl">{p.name}</span>}</button>)}</div>
-      <div className="pl-top"><button type="button" className="pl-x" onClick={close} aria-label="إغلاق"><LuX aria-hidden="true" /></button><b>الموبايل من جوه</b><SoundBtn on={snd} toggle={toggleSnd}/></div>
+      <div className="pl-top"><button type="button" className="pl-x" onClick={close} aria-label="إغلاق"><LuX aria-hidden="true" /></button><b>الموبايل من جوه</b><span style={{ width: 40 }}/></div>
       <div className="pl-tools">
         <button type="button" className="pl-x" onClick={() => { sc.current?.goHome(); setSel(null); }} aria-label="ارجع للمنظر الأول" title="ارجع للمنظر الأول"><LuRefreshCw aria-hidden="true" /></button>
         <button type="button" className="pl-x" onClick={() => { sc.current?.setAuto(!auto); setAuto(!auto); }} aria-label={auto ? 'وقّف الدوران' : 'لفّه لوحده'} aria-pressed={auto} title={auto ? 'وقّف الدوران' : 'لفّه لوحده'}>{auto ? <LuPause aria-hidden="true" /> : <LuRotateCw aria-hidden="true" />}</button>
       </div>
-      <Caption v={voice} />
-      {tip && !voice.cap && <p className="pl-tip">لُفّه بصباعك. قرّب بإصبعين. دوس على أي نقطة بيضا.</p>}
+      {tip && <p className="pl-tip">لُفّه بصباعك. قرّب بإصبعين. دوس على أي نقطة بيضا.</p>}
     </div>
 
     <div className={'pl-panel' + (part ? ' focus' : '')}>
@@ -115,7 +103,7 @@ export function Widget({ ask, device, origin, onClose }: { ask: Ask; device: str
           <h4>أعطال شائعة</h4><p>{info.faults}</p>
           <h4>هنعمل إيه في الورشة؟</h4><ol>{info.how.map(x => <li key={x}>{x}</li>)}</ol>
           <h4>نصيحة</h4><p>{info.tip}</p>
-          <div className="pl-acts"><a className="pl-ask" data-snd href={ask(partMsg(part.name, device))} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" />اسأل عن {part.name}</a>
+          <div className="pl-acts"><a className="pl-ask" href={ask(partMsg(part.name, device))} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" />اسأل عن {part.name}</a>
             {info.fault && <Link className="pl-more" href={'/fault/' + info.fault}>شوف العطل بالتفصيل<LuChevronLeft aria-hidden="true" /></Link>}</div>
         </div>
       </> : <>

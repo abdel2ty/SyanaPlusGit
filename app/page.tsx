@@ -17,9 +17,9 @@ import { partMsg, quick, hello } from '@/lib/msgs';
 import Anatomy, { Tip } from '@/components/Anatomy';
 import Queue from '@/components/Queue';
 import Gallery from '@/components/Gallery';
-import Intro from '@/components/Intro';
+import Reel from '@/components/Reel';
+import Offline, { useOnline } from '@/components/Offline';
 import Install from '@/components/Install';
-import { unlock } from '@/lib/voice';
 
 const STAGES = [['received','diagnosing'],['awaiting_approval','queued','awaiting_parts'],['in_progress'],['testing'],['ready']];
 const FAULTS: [string, string, string][] = [
@@ -37,20 +37,17 @@ const Icon = ({d}:{d:string}) => <svg viewBox="0 0 24 24" aria-hidden="true"><pa
 const dirOf = (v:string) => { const m = v.match(/[A-Za-z\u0590-\u08FF]/); return !m || /[\u0590-\u08FF]/.test(m[0]) ? 'rtl' : 'ltr'; };
 const toNum = (v:string) => Number(v.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g,''));
 
-// Resets on every full load, so the intro always waits for "ادخل"; in-app trips back home skip it.
-let entered = false;
 
 export default function Home() {
   const { rows, failed, at, busy, refresh } = useQueue(), [mine,setMine] = useState('');
   const [tab,setTab] = useState<'home'|'queue'|'work'|'help'>('home'), [install,setInstall] = useState<any>(null);
   const before = useRef('');
   const tabsRef = useRef<HTMLDivElement>(null), [ind,setInd] = useState({x:0,w:0}), [scrolled,setScrolled] = useState(false);
-  const [miss,setMiss] = useState(''), [leaving,setLeaving] = useState(false);
+  const [miss,setMiss] = useState('');
   const shop = useShop(), [part,setPart] = useState(''), [device,setDevice] = useState('');
   const ask = (text:string) => wa(shop.whatsapp, text);
-  const [intro,setIntro] = useState(!entered);
-  // The intro stays until the visitor taps, then lifts up and away.
-  const enter = (sound = false) => { if (leaving) return; if (sound) unlock(); setLeaving(true); entered = true; setTimeout(() => setIntro(false), 1100); };
+  const [intro,setIntro] = useState(true), online = useOnline(), off = !online || (failed && !rows);
+  useEffect(() => { const f = () => setIntro(false); if ((window as any).ixDone) f(); addEventListener('ixdone', f); return () => removeEventListener('ixdone', f); }, []);
   useEffect(() => { const q = new URLSearchParams(location.search).get('tab'); if (q==='queue'||q==='help'||q==='work') setTab(q);
     try { setMine(localStorage.getItem('myRef') || ''); setDevice(localStorage.getItem('myDevice') || ''); } catch {}
     const offer = (e:any) => { e.preventDefault(); setInstall(e); };
@@ -60,7 +57,7 @@ export default function Home() {
   useEffect(() => { const fit = () => { const b = tabsRef.current?.querySelector<HTMLElement>('[aria-current=true]'); if (b) setInd({x:b.offsetLeft,w:b.offsetWidth}); };
     fit(); addEventListener('resize',fit); (document as any).fonts?.ready.then(fit); return () => removeEventListener('resize',fit); }, [tab, intro]);
   useEffect(() => { const on = () => setScrolled(scrollY > 6); on(); addEventListener('scroll',on,{passive:true}); return () => removeEventListener('scroll',on); }, []);
-  useReveal([tab, rows?.length, intro && !leaving, !!me]);
+  useReveal([tab, rows?.length, intro, !!me]);
   useEffect(() => { const now = me ? me.ref+me.status : ''; if (me && before.current.startsWith(me.ref) && before.current !== now) { toast('حالة جهازك اتغيرت: '+AR[me.status]); notify('جهازك: '+AR[me.status], me.device); } before.current = now; }, [me?.ref, me?.status]);
   useEffect(() => { if (rows && mine && !rows.some(r => r.ref === mine)) { setMine(''); try { localStorage.removeItem('myRef'); } catch {} } }, [rows, mine]);
   const save = (ref:string) => { setMine(ref); try { localStorage.setItem('myRef', ref); } catch {} };
@@ -84,27 +81,25 @@ export default function Home() {
   </div>;
 
   return <div className="site">
-    {intro && <Intro leaving={leaving} onEnter={enter}/>}
-
     <header className={'topbar' + (scrolled ? ' scrolled' : '')}><Logo/><span className="grow"/>
       <Install/>
       <div className="tabs" ref={tabsRef}><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>{TABS.map(([k,n,Ic]) => <button key={k} aria-current={tab===k} onClick={() => { setTab(k); scrollTo(0,0); }}><Ic aria-hidden="true"/>{n}</button>)}</div></header>
 
-    {failed && <p role="alert" className="fail">مقدرناش نحدّث، هنجرب تاني لوحدنا.</p>}
+    {failed && !off && <p role="alert" className="fail">مقدرناش نحدّث، هنجرب تاني لوحدنا.</p>}
 
     {tab==='home' && <div className="page">
       <div className="colA">
         <label className="card devcard c-dev" data-rv><span>نوع جهازك <small>(اختياري، بيتكتب في رسالة الواتساب)</small></span>
           <input value={device} onChange={e => saveDevice(e.target.value)} placeholder="مثال: آيفون 13 أو سامسونج A54" maxLength={40} autoComplete="off" dir={dirOf(device)} enterKeyHint="done"/></label>
         <div className="o1 c-mat" data-rv><PhoneLab ask={ask} device={device} fallback={<Mat onPick={setPart} active={part} title="اختار الجزء البايظ">
-          {part && <a className="pick" data-snd href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/></div>
+          {part && <a className="pick" data-snd href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/><Reel/></div>
         <div className="card o3 c-tiles" data-rv><h2>نوع العطل</h2><p className="sub">دوس على العطل وشوف إيه اللي بيحصل جوّه جهازك.</p><div className="tiles">
           {FAULTS.map(([n,d,slug]) => <Link key={n} data-snd href={'/fault/'+slug}><span><Icon d={d}/></span>{n}</Link>)}</div></div>
         <div className="o3 c-anat"><Anatomy ask={ask} device={device}/></div>
       </div>
       <div className="colB">
-        <div className="o2">{track}<Tip/></div>
-        <div className="o4">{!rows ? (!failed && <Loader/>) : <div className="card" data-rv>
+        <div className="o2">{off ? <Offline/> : track}<Tip/></div>
+        <div className="o4">{off ? null : !rows ? (!failed && <Loader/>) : <div className="card" data-rv>
           <h2>الأجهزة في الطابور</h2>
           {!rows.length && <p>مفيش أجهزة دلوقتي.</p>}
           {rows.slice(0,5).map(r => <button key={r.ref} className={r.ref===mine?'item mine':'item'} onClick={() => { save(r.ref); scrollTo(0,0); }}>
@@ -114,7 +109,7 @@ export default function Home() {
       </div>
     </div>}
 
-    {tab==='queue' && (!rows ? (!failed && <Loader/>) : <Queue rows={rows} mine={mine} save={save} at={at} busy={busy} refresh={refresh} find={find} miss={miss} clearMiss={() => setMiss('')} ask={ask}/>)}
+    {tab==='queue' && (off ? <Offline full/> : !rows ? (!failed && <Loader/>) : <Queue rows={rows} mine={mine} save={save} at={at} busy={busy} refresh={refresh} find={find} miss={miss} clearMiss={() => setMiss('')} ask={ask}/>)}
 
     {tab==='work' && <Gallery active/>}
 

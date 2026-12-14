@@ -72,8 +72,11 @@ export default function Gallery({ active }: { active: boolean }) {
   const [view, setView] = useState<{ i: number; x: string; y: string } | null>(null), [page, setPage] = useState(0), top = useRef<HTMLDivElement>(null);
   const voice = useVoice(BEFORE_AFTER), played = useRef(false);
   useEffect(() => {
-    db.rpc('public_gallery').then(({ data, error }) => { if (error) setFailed(true); else setRows(data || []); });
-    fetch(BEFORE_AFTER[0].src, { method: 'HEAD' }).then(r => setHas(r.ok && (r.headers.get('content-type') || '').includes('audio'))).catch(() => {});
+    db.rpc('public_gallery').then(({ data, error }) => {
+      if (!error) { setRows(data || []); try { localStorage.setItem('gallery', JSON.stringify(data || [])); } catch {} return; }
+      try { const old = localStorage.getItem('gallery'); if (old) return setRows(JSON.parse(old)); } catch {}
+      setFailed(true); });
+    fetch(BEFORE_AFTER[0].src).then(r => setHas(r.ok && (r.headers.get('content-type') || '').includes('audio'))).catch(() => {});
     setSnd(getPref() === 'on');
   }, []);
   // The comment plays once, the first time the tab is opened, if the visitor chose sound.
