@@ -39,7 +39,7 @@ export default function Reel() {
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick); const a = au.current; if (!a) return;
-      const t = a.currentTime, j = a.paused ? -1 : S.findIndex(s => t >= s.a && t < s.b);
+      const t = a.currentTime, j = a.paused || a.ended ? -1 : S.findIndex(s => t >= s.a && t < s.b);
       if (j >= 0) { setI(j); setN(typed(S[j], t)); setHand(t >= S[j].open ? 2 : S[j].pose); }
       // The speaker moves with the voice: only stressed syllables lift them, calm speech leaves them still.
       const want = j >= 0 ? Math.pow(stress(t), 1.5) : 0;
@@ -51,18 +51,19 @@ export default function Reel() {
     if (box.current) io.observe(box.current);
     return () => { cancelAnimationFrame(raf); io.disconnect(); au.current?.pause(); };
   }, []);
-  const line = i >= 0 && !done ? S[i] : null;
+  // when the clip has ended the last frame is kept: the technician stays in his final pose
+  const line = done ? S[S.length - 1] : i >= 0 ? S[i] : null;
   let pos = 0;
 
   return <div ref={box} className={'rl' + (line ? ' s' + line.who : '') + (done ? ' done' : '') + (playing ? ' on' : '')}>
-    <audio ref={au} preload="auto" src="/sfx/reel.mp3" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setDone(true); setPlaying(false); setI(-1); }} />
+    <audio ref={au} preload="auto" src="/sfx/reel.mp3" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setDone(true); setPlaying(false); }} />
     <div className="rl-cam"><div className="rl-h1"><div className="rl-h2">
       <img className="rl-bg" src="/reel/bg.jpg" alt="" draggable={false} />
       {[0, 1].map(w => <div key={w} ref={el => { chars.current[w] = el; }} className={'rl-ch c' + w}>
         {[0, 1, 2].map(p => <img key={p} src={`/reel/${w ? 't' : 'c'}${p}.webp`} alt="" className={p === (line?.who === w ? hand : 0) ? 'v' : ''} />)}
       </div>)}
     </div></div></div>
-    {line && <p key={i} className="rl-cap" aria-live="off">{line.text.split(' ').map((w, k) => {
+    {line && !done && <p key={i} className="rl-cap" aria-live="off">{line.text.split(' ').map((w, k) => {
       const at = pos; pos += w.length + 1; const v = Math.max(0, Math.min(w.length, n - at));
       return <span key={k}>{w.slice(0, v)}<span className="h">{w.slice(v)}</span>{' '}</span>;
     })}</p>}
