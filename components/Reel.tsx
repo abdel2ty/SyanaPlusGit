@@ -7,6 +7,8 @@ import { SYNC, EMPH } from '@/lib/reelData';
 // Every time below is in seconds of that single file. who: 0 customer, 1 technician. pose: 1 hand raised, 2 hand raised and open.
 // open: when the hand opens inside the line. Word timings (SYNC) and voice stress (EMPH) come from the audio itself, see lib/reelData.ts.
 const O = 9.5;
+const FIN = 12.5;   // the last words are done: the closing shot starts here
+const LEAD = 0.1;   // text is drawn a touch ahead of the voice so it never reads late
 const S = [
   { a: 0, b: 3.86, who: 0, pose: 1, open: 99, text: 'أنا مبقولش الشغل وحش ياسطى حامد.', sync: SYNC[0] },
   { a: 3.86, b: 7.85, who: 0, pose: 1, open: 5.28, text: 'لو أي حد في مصر هيعمل الشغل ده، بصراحة مش هياخد أكتر من 15 ألف جنيه.', sync: SYNC[1] },
@@ -28,19 +30,23 @@ const typed = (s: Seg, t: number) => {
 
 export default function Reel() {
   const au = useRef<HTMLAudioElement>(null), box = useRef<HTMLDivElement>(null);
-  const [i, setI] = useState(-1), [n, setN] = useState(0), [hand, setHand] = useState(1), chars = useRef<(HTMLDivElement | null)[]>([]), k = useRef(0), [playing, setPlaying] = useState(false), [done, setDone] = useState(false);
+  const [i, setI] = useState(-1), [n, setN] = useState(0), [hand, setHand] = useState(1), chars = useRef<(HTMLDivElement | null)[]>([]), k = useRef(0), [playing, setPlaying] = useState(false), [done, setDone] = useState(false), [fin, setFin] = useState(false), clock = useRef({ ct: -1, w: 0 });
   const toggle = () => {
     const a = au.current!;
     if (playing) return a.pause();
-    if (done || a.ended) { a.currentTime = 0; setDone(false); setI(-1); setN(0); }
+    if (done || a.ended) { a.currentTime = 0; setDone(false); setFin(false); setI(-1); setN(0); }
     a.play().catch(() => setPlaying(false));
   };
   useEffect(() => {
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick); const a = au.current; if (!a) return;
-      const t = a.currentTime, j = a.paused || a.ended ? -1 : S.findIndex(s => t >= s.a && t < s.b);
-      if (j >= 0) { setI(j); setN(typed(S[j], t)); setHand(t >= S[j].open ? 2 : S[j].pose); }
+      // some phones report currentTime in coarse steps: fill the gaps with the wall clock so the text runs smoothly
+      const now = performance.now(), c = clock.current;
+      if (a.currentTime !== c.ct) { c.ct = a.currentTime; c.w = now; }
+      const t = a.paused || a.ended ? a.currentTime : c.ct + Math.min(0.25, (now - c.w) / 1000);
+      const j = a.paused || a.ended ? -1 : S.findIndex(s => t >= s.a && t < s.b);
+      if (j >= 0) { setI(j); setN(typed(S[j], t + LEAD)); setHand(t >= S[j].open ? 2 : S[j].pose); if (t >= FIN) setFin(true); }
       // The speaker moves with the voice: only stressed syllables lift them, calm speech leaves them still.
       const want = j >= 0 ? Math.pow(stress(t), 1.5) : 0;
       k.current += (want - k.current) * (want > k.current ? 0.35 : 0.12);
@@ -51,19 +57,19 @@ export default function Reel() {
     if (box.current) io.observe(box.current);
     return () => { cancelAnimationFrame(raf); io.disconnect(); au.current?.pause(); };
   }, []);
-  // when the clip has ended the last frame is kept: the technician stays in his final pose
-  const line = done ? S[S.length - 1] : i >= 0 ? S[i] : null;
+  // closing shot: nobody talks, both stand at rest (pose 0: mouth closed, hands down) while the camera pushes in
+  const line = fin ? null : i >= 0 ? S[i] : null;
   let pos = 0;
 
-  return <div ref={box} className={'rl' + (line ? ' s' + line.who : '') + (done ? ' done' : '') + (playing ? ' on' : '')}>
-    <audio ref={au} preload="auto" src="/sfx/reel.mp3" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setDone(true); setPlaying(false); }} />
+  return <div ref={box} className={'rl' + (line ? ' s' + line.who : '') + (fin ? ' fin' : '') + (playing ? ' on' : '')}>
+    <audio ref={au} preload="auto" src="/sfx/reel.mp3" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setDone(true); setFin(true); setPlaying(false); }} />
     <div className="rl-cam"><div className="rl-h1"><div className="rl-h2">
       <img className="rl-bg" src="/reel/bg.jpg" alt="" draggable={false} />
       {[0, 1].map(w => <div key={w} ref={el => { chars.current[w] = el; }} className={'rl-ch c' + w}>
         {[0, 1, 2].map(p => <img key={p} src={`/reel/${w ? 't' : 'c'}${p}.webp`} alt="" className={p === (line?.who === w ? hand : 0) ? 'v' : ''} />)}
       </div>)}
     </div></div></div>
-    {line && !done && <p key={i} className="rl-cap" aria-live="off">{line.text.split(' ').map((w, k) => {
+    {line && <p key={i} className="rl-cap" aria-live="off">{line.text.split(' ').map((w, k) => {
       const at = pos; pos += w.length + 1; const v = Math.max(0, Math.min(w.length, n - at));
       return <span key={k}>{w.slice(0, v)}<span className="h">{w.slice(v)}</span>{' '}</span>;
     })}</p>}
