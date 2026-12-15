@@ -14,14 +14,15 @@ const SHOW = 3;   // checklist chips on a card; the full list is in the detail v
 const day = (d: string) => when(d).split('،')[0];
 
 // "قبل وبعد": real jobs from the shop. The sliding beam reveals the repaired device over the photo of how it arrived.
-export function Compare({ before, after, device, fit = false }: { before: string; after: string; device: string; fit?: boolean }) {
-  const box = useRef<HTMLDivElement>(null), [p, setP] = useState(100), [anim, setAnim] = useState(false), [bad, setBad] = useState(false);
+// dir: which way the beam sweeps by itself once the card comes into view (1 left to right, -1 right to left); cards alternate.
+export function Compare({ before, after, device, fit = false, dir = 1 }: { before: string; after: string; device: string; fit?: boolean; dir?: 1 | -1 }) {
+  const box = useRef<HTMLDivElement>(null), [p, setP] = useState(dir > 0 ? 0 : 100), [anim, setAnim] = useState(false), [bad, setBad] = useState(false);
   useEffect(() => {
-    const el = box.current; if (!el || !('IntersectionObserver' in window)) return;
+    const el = box.current; if (!el) return; if (!('IntersectionObserver' in window)) { setP(50); return; }
     const timers: any[] = [];
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return; io.disconnect(); setAnim(true);
-      [[300, 0], [1500, 92]].forEach(([ms, v]) => timers.push(setTimeout(() => setP(v), ms))); timers.push(setTimeout(() => setAnim(false), 2200));
+      timers.push(setTimeout(() => setP(dir > 0 ? 92 : 8), 300)); timers.push(setTimeout(() => setAnim(false), 1800));
     }, { threshold: 0.6 });
     io.observe(el); return () => { io.disconnect(); timers.forEach(clearTimeout); };
   }, []);
@@ -95,7 +96,7 @@ export default function Gallery({ active }: { active: boolean }) {
     <Caption v={voice} className="ba-cap" />
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}
     <div className="ba-list">{rows.slice(at * PER, at * PER + PER).map((r, k) => { const n = at * PER + k; return <article key={r.id} className="ba-stage">
-      <div className="ba-frame"><Compare before={r.before_url} after={r.after_url} device={r.device} /></div>
+      <div className="ba-frame"><Compare before={r.before_url} after={r.after_url} device={r.device} dir={n % 2 === 0 ? 1 : -1} /></div>
       <div className="ba-rep">
         <div className="ba-rh"><h2><bdi>{r.device}</bdi></h2><button type="button" className="ba-open" onClick={e => openAt(n, e.currentTarget)} aria-label={'افتح ' + r.device + ' بالتفصيل'}><LuMaximize2 aria-hidden="true" /><span>بالتفصيل</span></button></div>
         <small className="ba-when"><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</small>

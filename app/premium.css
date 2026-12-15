@@ -172,3 +172,8 @@ body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
 /* while the closing zoom runs the line rides up out of the face's way */
 .rl-cap{transition:bottom 1.8s cubic-bezier(.45,0,.25,1)}
 .rl.fin .rl-cap{bottom:calc(100dvh - 200px - env(safe-area-inset-top))}
+
+/* 3D lab: the WhatsApp mark on the ask button is solid white */
+.pl-ask,.pl-ask:hover{color:#fff!important}.pl-ask svg{color:#fff!important;fill:#fff!important;stroke:none!important}
+/* the beam of a card sweeps by itself: a little slower so it reads as a gentle motion */
+.ba-img.anim .ba-top{transition:clip-path 1.2s cubic-bezier(.4,0,.2,1)}.ba-img.anim .ba-line{transition:left 1.2s cubic-bezier(.4,0,.2,1)}

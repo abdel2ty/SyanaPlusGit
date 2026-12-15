@@ -95,8 +95,8 @@ export function Widget({ ask, device, origin, onClose }: { ask: Ask; device: str
         <div className="pl-nav">
           <button type="button" className="pl-back" onClick={() => setSel(null)}><LuChevronRight aria-hidden="true" />كل الأجزاء</button>
           <span className="grow" /><small>{idx + 1} من {PARTS.length}</small>
-          <button type="button" className="pl-step" onClick={() => setSel(PARTS[(idx + 1) % PARTS.length].id)} aria-label="الجزء اللي بعده"><LuChevronRight aria-hidden="true" /></button>
-          <button type="button" className="pl-step" onClick={() => setSel(PARTS[(idx + PARTS.length - 1) % PARTS.length].id)} aria-label="الجزء اللي قبله"><LuChevronLeft aria-hidden="true" /></button>
+          <button type="button" className="pl-step" onClick={() => setSel(PARTS[(idx + PARTS.length - 1) % PARTS.length].id)} aria-label="الجزء اللي قبله"><LuChevronRight aria-hidden="true" /></button>
+          <button type="button" className="pl-step" onClick={() => setSel(PARTS[(idx + 1) % PARTS.length].id)} aria-label="الجزء اللي بعده"><LuChevronLeft aria-hidden="true" /></button>
         </div>
         <div key={sel} className="pl-card2 pl-scroll" aria-live="polite">
           <h3>{part.name}</h3><p>{info.what}</p>
