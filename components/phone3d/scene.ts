@@ -75,8 +75,6 @@ export class PhoneScene {
     this.fog = new THREE.Fog(this.bg, 20, 60); this.scene.fog = this.fog;
     this.scene.add(this.spin); this.spin.add(this.pivot); this.pivot.add(this.phone); this.phone.position.set(0, H / 2, 0);
     this.buildPhone(); this.buildMat(); this.buildFloor();
-    // On the home card the phone is see-through: every layer is drawn, none hides behind the glass, and the layers float a little apart.
-    if (opts.mode === 'mat') { this.explode = this.explodeTarget = 0.3; }
     if (opts.mode === 'stand') this.buildControls();
     this.resize();
     this.applyFrame(0);
@@ -239,7 +237,7 @@ export class PhoneScene {
       if (this.dir < 0 && this.t <= 0 && !this.closedFired) { this.closedFired = true; this.opts.onClosed?.(); }
     }
     const t = this.t, e1 = ease(clamp01((t - 0.08) / 0.62)), em = clamp01((t - 0.45) / 0.35), eb = ease(clamp01((t - 0.25) / 0.6)), ef = clamp01((t - 0.7) / 0.3);
-    const sc = lerp(LYING, 1, e1), lift = stand ? 0.22 : 0.85;
+    const sc = lerp(LYING, 1, e1), lift = 0.24;
     this.pivot.scale.setScalar(sc);
     this.pivot.rotation.x = lerp(-Math.PI / 2, 0, e1);
     this.pivot.position.z = lerp((H / 2) * sc, 0, e1);
