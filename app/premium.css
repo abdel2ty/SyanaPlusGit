@@ -178,12 +178,10 @@ body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
 /* the beam of a card sweeps by itself: a little slower so it reads as a gentle motion */
 .ba-img.anim .ba-top{transition:clip-path 1.2s cubic-bezier(.4,0,.2,1)}.ba-img.anim .ba-line{transition:left 1.2s cubic-bezier(.4,0,.2,1)}
 
-/* desktop notice: open the site from a phone */
-.gate{background:radial-gradient(120% 90% at 50% 0,var(--soft,#eaf5fb),#fff 70%);padding:32px}
-.gate-card{display:grid;justify-items:center;gap:16px;width:min(100%,460px);padding:36px 32px 32px;border-radius:28px;background:#fff;border:1px solid var(--line,#dbe8f0);box-shadow:0 24px 60px -30px #0b30471f}
-.gate .logo{width:150px}
-.gate-ph{width:84px;height:auto;color:var(--accent,#1599d6);margin-top:4px}
-.gate h1{margin:0;font-size:26px;line-height:1.5;color:var(--ink,#0b3047)}
-.gate p{margin:0;max-width:340px;font-size:16px;line-height:1.9;color:#64707a}
-.gate-url{display:block;max-width:100%;padding:8px 16px;border-radius:999px;background:var(--soft,#eaf5fb);color:var(--deep,#135e86);font:600 14px/1.4 ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body .gate button{width:100%;min-height:52px;margin-top:4px;padding:0 24px;border:0;border-radius:16px;background:var(--accent);color:#fff;font:700 16px Cairo,sans-serif;cursor:pointer}
+/* desktop notice: plain text only, no card, nothing drawn */
+.gate{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px;text-align:center;background:#fff}
+.gate h1{margin:0;font-size:32px;line-height:1.5;color:var(--ink,#0b3047)}
+.gate p{margin:0;font-size:18px;line-height:1.9;color:#64707a}
+body .gate button{min-height:48px;margin-top:8px;padding:0 28px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:700 16px Cairo,sans-serif;cursor:pointer}
+/* before/after: the sound button is the first thing on the tab */
+.ba-sound{display:flex;margin:6px 0 12px}.ba-sound .sb{margin-inline-start:0}

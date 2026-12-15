@@ -6,7 +6,7 @@ import { cld } from '@/lib/cloud';
 import { BEFORE_AFTER, getPref, setPref, unlock } from '@/lib/voice';
 import { useVoice, Caption } from './useVoice';
 import SoundBtn from './SoundBtn';
-import { Loader, PageHero } from './ui';
+import { Loader } from './ui';
 
 const steps = (w?: string | null) => (w || '').split(/[،,+\n/]+/).map(s => s.trim()).filter(Boolean);
 const PER = 20;   // a page holds a full block of rows at 2, 4 or 5 cards across
@@ -92,10 +92,7 @@ export default function Gallery({ active }: { active: boolean }) {
   const goPage = (n: number) => { setPage(n); voice.stop(); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
   if (!rows) return failed ? <p role="alert" className="fail">مقدرناش نحمّل الشغل، جرّب تاني بعد شوية.</p> : <Loader />;
   return <div className="ba" ref={top}>
-    <PageHero plain icon={LuImages} title="قبل وبعد" sub="شغل حقيقي طلع من عندنا. حرّك الخط وشوف الفرق بنفسك.">
-      {rows.length > 0 && <span className="phero-stat"><b>{rows.length}</b>جهاز اتصلح</span>}
-      {has && <SoundBtn on={snd} toggle={toggle}/>}
-    </PageHero>
+    {has && <div className="ba-sound"><SoundBtn on={snd} toggle={toggle}/></div>}
     <Caption v={voice} className="ba-cap" />
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}
     <div className="ba-list">{rows.slice(at * PER, at * PER + PER).map((r, k) => { const n = at * PER + k; return <article key={r.id} className="ba-stage">
