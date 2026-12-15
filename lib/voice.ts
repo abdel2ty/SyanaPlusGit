@@ -28,7 +28,7 @@ export function syncFrom(text: string, cues: Cue[]): [number, number][] {
   return m.sort((x, y) => x[0] - y[0]);
 }
 const said = (who: number, text: string, cues: Cue[], from = 0, to = 999): Part => ({ who, text, from, to, sync: syncFrom(text, cues) });
-export interface Line { src: string; parts: Part[]; fade?: number }
+export interface Line { src: string; parts: Part[]; fade?: number; boost?: number }
 /** The phone lab: file 1 holds two voices (the second starts at 7.85 s), file 2 is the second voice again. */
 export const LAB: Line[] = [
   { src: '/sfx/v12.mp3', parts: [
@@ -43,7 +43,7 @@ export const LAB: Line[] = [
 /** The before / after gallery: its own voice line (public/sfx/ba.mp3), the workshop speaking to the customer.
  *  The file says the first half by 2.58 s, stays silent until 4.01 s, then says the rest: the text waits through that pause. */
 export const BEFORE_AFTER: Line[] = [
-  { src: '/sfx/ba.mp3', fade: 0.7, parts: [said(1, 'دا شكل الحديدة بتاعتك وانت بتسلمهالي يا بيه، الظاهر إنك نسيت شكلها.', [
+  { src: '/sfx/ba.mp3', fade: 0.7, boost: 2.6, parts: [said(1, 'دا شكل الحديدة بتاعتك وانت بتسلمهالي يا بيه، الظاهر إنك نسيت شكلها.', [
     { t: [0.30, 2.58], text: 'دا شكل الحديدة بتاعتك وانت بتسلمهالي يا بيه،' },
     { t: [4.01, 5.07], text: 'الظاهر إنك نسيت شكلها.' }])] },
 ];
@@ -64,12 +64,12 @@ export interface VoiceHooks { onCaption: (c: { who: number; text: string } | nul
 export function playVoices(h: VoiceHooks, lines: Line[] = LAB) {
   let stopped = false, i = 0, a: HTMLAudioElement | null = null, raf = 0, to: any = 0, line: Line | null = null, part = -1;
   const c = ctx(); c?.resume?.();
-  let an: AnalyserNode | null = null, buf: Uint8Array | null = null;
-  if (c && c.state === 'running') { try { an = c.createAnalyser(); an.fftSize = 256; an.connect(c.destination); buf = new Uint8Array(an.fftSize); } catch { an = null; } }
+  let an: AnalyserNode | null = null, lim: DynamicsCompressorNode | null = null, buf: Uint8Array | null = null, boost = 1;
+  if (c && c.state === 'running') { try { an = c.createAnalyser(); an.fftSize = 256; an.connect(c.destination); lim = c.createDynamicsCompressor(); lim.threshold.value = -14; lim.knee.value = 8; lim.ratio.value = 6; lim.attack.value = 0.003; lim.release.value = 0.2; lim.connect(an); buf = new Uint8Array(an.fftSize); } catch { an = null; } }
   const tick = () => {
     if (stopped) return; raf = requestAnimationFrame(tick);
     let l = 0;
-    if (an && buf) { an.getByteTimeDomainData(buf as any); let s = 0; for (const v of buf) { const d = (v - 128) / 128; s += d * d; } l = Math.min(1, Math.sqrt(s / buf.length) * 3.2); }
+    if (an && buf) { an.getByteTimeDomainData(buf as any); let s = 0; for (const v of buf) { const d = (v - 128) / 128; s += d * d; } l = Math.min(1, Math.sqrt(s / buf.length) * 3.2 / boost); }
     else if (a && !a.paused) l = 0.4 + 0.3 * Math.sin(performance.now() / 90);
     h.onLevel(l);
     if (a && line && a.duration) {
@@ -88,7 +88,9 @@ export function playVoices(h: VoiceHooks, lines: Line[] = LAB) {
     if (stopped) return;
     if (i >= lines.length) { h.onEnd(); stop(); return; }
     line = lines[i++]; part = -1; a = new Audio(line.src); a.preload = 'auto';
-    if (an) { try { c!.createMediaElementSource(a).connect(an); } catch {} }
+    boost = line.boost || 1;
+    // a line can be louder than the audio element's own maximum: gain first, then a limiter so it never clips
+    if (an && lim) { try { const src = c!.createMediaElementSource(a); if (boost > 1) { const g = c!.createGain(); g.gain.value = boost; src.connect(g); g.connect(lim); } else src.connect(an); } catch {} }
     a.onended = () => { h.onProgress(1); to = setTimeout(next, 380); };
     a.onerror = () => stop();
     a.play().catch(() => stop());

@@ -30,7 +30,7 @@ const FAULTS: [string, string, string][] = [
   ['الصوت', 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 010 6', 'sound'],
   ['مش بيفتح', 'M12 3v9M7 6a8 8 0 1010 0', 'power'],
 ];
-const TABS = [['home','الرئيسية',LuHouse],['queue','الطابور',LuListOrdered],['work','قبل وبعد',LuImages],['reel','الفيديو',LuPlay],['help','التواصل',LuPhone]] as const;
+const TABS = [['home','الرئيسية',LuHouse],['work','قبل وبعد',LuImages],['queue','الطابور',LuListOrdered],['reel','الفيديو',LuPlay],['help','التواصل',LuPhone]] as const;
 const PhoneLab = dynamic(() => import('@/components/PhoneLab'), { ssr: false, loading: () => <div className="pl-card pl-wait" aria-hidden="true"/> });
 const T = ({children}:{children:React.ReactNode}) => <bdi>{children}</bdi>;
 const Icon = ({d}:{d:string}) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} pathLength="1"/></svg>;
@@ -54,7 +54,7 @@ export default function Home() {
     addEventListener('beforeinstallprompt', offer);
     return () => removeEventListener('beforeinstallprompt', offer); }, []);
   const me = rows?.find(r => r.ref === mine);
-  useEffect(() => { const fit = () => { const b = tabsRef.current?.querySelector<HTMLElement>('[aria-current=true]'); if (b) setInd({x:b.offsetLeft,w:b.offsetWidth}); };
+  useEffect(() => { const fit = () => { const b = tabsRef.current?.querySelector<HTMLElement>('[aria-current=true]'); setInd(b && !b.classList.contains('tab-cta') ? {x:b.offsetLeft,w:b.offsetWidth} : {x:0,w:0}); };
     fit(); addEventListener('resize',fit); (document as any).fonts?.ready.then(fit); return () => removeEventListener('resize',fit); }, [tab, intro]);
   useEffect(() => { const on = () => setScrolled(scrollY > 6); on(); addEventListener('scroll',on,{passive:true}); return () => removeEventListener('scroll',on); }, []);
   useReveal([tab, rows?.length, intro, !!me]);
@@ -83,7 +83,7 @@ export default function Home() {
   return <div className="site">
     <header className={'topbar' + (scrolled ? ' scrolled' : '') + (tab==='reel' ? ' reel-on' : '')}><Logo/><span className="grow"/>
       <Install/>
-      <div className="tabs" ref={tabsRef}><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>{TABS.map(([k,n,Ic]) => <button key={k} aria-current={tab===k} onClick={() => { setTab(k); scrollTo(0,0); }}><Ic aria-hidden="true"/>{n}</button>)}</div></header>
+      <div className="tabs" ref={tabsRef}><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>{TABS.map(([k,n,Ic]) => <button key={k} className={k==='queue' ? 'tab-cta' : undefined} aria-current={tab===k} onClick={() => { setTab(k); scrollTo(0,0); }}>{k==='queue' ? <span className="cta-ring"><Ic aria-hidden="true"/></span> : <Ic aria-hidden="true"/>}{n}</button>)}</div></header>
 
     {failed && !off && <p role="alert" className="fail">مقدرناش نحدّث، هنجرب تاني لوحدنا.</p>}
 
