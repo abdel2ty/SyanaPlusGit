@@ -31,8 +31,8 @@ export function Compare({ before, after, device, fit = false }: { before: string
     onPointerDown={e => { setAnim(false); e.currentTarget.setPointerCapture(e.pointerId); move(e.clientX); }}
     onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e.clientX); }}
     onKeyDown={e => { if (e.key === 'ArrowLeft') setP(v => Math.min(100, v + 5)); if (e.key === 'ArrowRight') setP(v => Math.max(0, v - 5)); }}>
-    <img src={cld(before, fit ? 1600 : 900)} alt={'قبل: ' + device} loading="lazy" draggable={false} onError={() => setBad(true)} />
-    <img className="ba-top" src={cld(after, fit ? 1600 : 900)} alt={'بعد: ' + device} loading="lazy" draggable={false} onError={() => setBad(true)} />
+    <img src={cld(before, fit ? 1600 : 900)} alt={'قبل: ' + device} loading="lazy" decoding="async" draggable={false} onError={() => setBad(true)} />
+    <img className="ba-top" src={cld(after, fit ? 1600 : 900)} alt={'بعد: ' + device} loading="lazy" decoding="async" draggable={false} onError={() => setBad(true)} />
     <span className="ba-tag ba-a">بعد الصيانة</span><span className="ba-tag ba-b">زي ما استلمناه</span>
     <i className="ba-line" aria-hidden="true"><b /></i>
   </div>;
@@ -76,7 +76,7 @@ export default function Gallery({ active }: { active: boolean }) {
       if (!error) { setRows(data || []); try { localStorage.setItem('gallery', JSON.stringify(data || [])); } catch {} return; }
       try { const old = localStorage.getItem('gallery'); if (old) return setRows(JSON.parse(old)); } catch {}
       setFailed(true); });
-    fetch(BEFORE_AFTER[0].src).then(r => setHas(r.ok && (r.headers.get('content-type') || '').includes('audio'))).catch(() => {});
+    fetch(BEFORE_AFTER[0].src, { method: 'HEAD' }).then(r => setHas(r.ok && (r.headers.get('content-type') || '').includes('audio'))).catch(() => {});
     setSnd(getPref() === 'on');
   }, []);
   // The comment plays once, the first time the tab is opened, if the visitor chose sound.
@@ -88,7 +88,7 @@ export default function Gallery({ active }: { active: boolean }) {
   const goPage = (n: number) => { setPage(n); voice.stop(); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
   if (!rows) return failed ? <p role="alert" className="fail">مقدرناش نحمّل الشغل، جرّب تاني بعد شوية.</p> : <Loader />;
   return <div className="ba" ref={top}>
-    <PageHero icon={LuImages} title="قبل وبعد" sub="شغل حقيقي طلع من عندنا. حرّك الخط وشوف الفرق بنفسك.">
+    <PageHero plain icon={LuImages} title="قبل وبعد" sub="شغل حقيقي طلع من عندنا. حرّك الخط وشوف الفرق بنفسك.">
       {rows.length > 0 && <span className="phero-stat"><b>{rows.length}</b>جهاز اتصلح</span>}
       {has && <SoundBtn on={snd} toggle={toggle}/>}
     </PageHero>

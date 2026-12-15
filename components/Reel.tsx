@@ -6,14 +6,14 @@ import { SYNC, EMPH } from '@/lib/reelData';
 // One continuous clip, public/sfx/reel.mp3: the two voice files joined with no gap (the second one starts at O).
 // Every time below is in seconds of that single file. who: 0 customer, 1 technician. pose: 1 hand raised, 2 hand raised and open.
 // open: when the hand opens inside the line. Word timings (SYNC) and voice stress (EMPH) come from the audio itself, see lib/reelData.ts.
-const O = 9.5;
-const FIN = 11.35;  // the closing shot (zoom + black and white) starts here so it lands with the end of the speech
-const REST = 12.56; // the last word is out: both stand still, mouth closed
+const O = 9.27;
+const FIN = 10.0;   // the closing shot (slow zoom + black and white) starts here so it lands as the speech ends
+const REST = 12.33;  // the last word is out: both stand still, mouth closed
 const LEAD = 0.1;   // text is drawn a touch ahead of the voice so it never reads late
 const S = [
-  { a: 0, b: 3.86, who: 0, pose: 1, open: 99, text: 'أنا مبقولش الشغل وحش ياسطى حامد.', sync: SYNC[0] },
-  { a: 3.86, b: 7.85, who: 0, pose: 1, open: 5.28, text: 'لو أي حد في مصر هيعمل الشغل ده، بصراحة مش هياخد أكتر من 15 ألف جنيه.', sync: SYNC[1] },
-  { a: 7.85, b: O, who: 1, pose: 1, open: 99, text: 'وأنا مش أي صنايعي في مصر.', sync: SYNC[2] },
+  { a: 0, b: 3.64, who: 0, pose: 1, open: 99, text: 'أنا مبقولش الشغل وحش ياسطى حامد.', sync: SYNC[0] },
+  { a: 3.64, b: 7.62, who: 0, pose: 1, open: 5.05, text: 'لو أي حد في مصر هيعمل الشغل ده، بصراحة مش هياخد أكتر من 15 ألف جنيه.', sync: SYNC[1] },
+  { a: 7.62, b: O, who: 1, pose: 1, open: 99, text: 'وأنا مش أي صنايعي في مصر.', sync: SYNC[2] },
   { a: O, b: 999, who: 1, pose: 2, open: 0, text: 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.', sync: SYNC[3] },
 ];
 type Seg = (typeof S)[number];
@@ -54,6 +54,7 @@ export default function Reel() {
       chars.current.forEach((el, w) => el?.style.setProperty('--k', (S[Math.max(j, 0)].who === w && j >= 0 ? k.current : 0).toFixed(3)));
     };
     tick();
+    au.current?.play().catch(() => {});   // opening the tab starts it; if the browser refuses, the play button is there
     const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) au.current?.pause(); }, { threshold: 0.25 });
     if (box.current) io.observe(box.current);
     return () => { cancelAnimationFrame(raf); io.disconnect(); au.current?.pause(); };
