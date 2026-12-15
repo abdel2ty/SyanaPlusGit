@@ -802,7 +802,7 @@ button:active,.btn:active,.pick:active,.wa-cta:active,.tiles a:active{transform:
 .ba-empty{text-align:center;color:var(--mute);padding:40px 0}
 .ba-list{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .ba-card{padding:10px;overflow:hidden}
-.ba-img{position:relative;direction:ltr;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#dbeaf3;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;--p:50%}
+.ba-img{position:relative;direction:ltr;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#dbeaf3;touch-action:pan-y;cursor:default;user-select:none;-webkit-user-select:none;--p:50%}
 .ba-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .ba-img .ba-top{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
 .ba-img.anim .ba-top{transition:clip-path .65s cubic-bezier(.4,0,.2,1)}
@@ -1212,3 +1212,9 @@ main:not(.site-main) :is(.page,.qx,.cpage,.ba,.queue,.fault,.tk2),:is(.page,.qx,
 .qx-grid{grid-template-columns:340px minmax(0,1fr);align-items:start}
 .appshell .tk-cols{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
 }
+
+/* before/after: the beam is dragged only by the round handle */
+.ba-img .ba-line{pointer-events:none}
+.ba-img .ba-line b{pointer-events:auto;cursor:ew-resize;touch-action:none;outline:0}
+.ba-img .ba-line b::before,.ba-img .ba-line b::after{pointer-events:none}
+.ba-img .ba-line b:focus-visible{box-shadow:0 0 0 3px var(--accent),0 4px 14px #0a3c6677}

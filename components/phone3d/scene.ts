@@ -4,14 +4,15 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { PARTS, W, H, Lines, type PartDef } from './model';
+import { buildMat, SEAT, MAT_W, MAT_D, MAT_TOP } from './matModel';
 
 export const BG_LIGHT = '#eaf5fb', BG_DEEP = '#1779b0', FIRST_EXPLODE = 0.55;
 const C_LIGHT = new THREE.Color(BG_LIGHT), C_DEEP = new THREE.Color(BG_DEEP);
-const MAT_TOP = '#2b9fdc', MAT_SIDE = '#1a7bb0', POCKET = '#2792cf', CELL = '#2186c0';
 // z of every layer when the phone is closed, and when it is fully pulled apart.
 const ASM = [0.15, 0.04, -0.03, -0.17, -0.15];
 const EXP = [2.7, 1.35, 0, -1.35, -2.7];
-const MAT_W = 13, MAT_D = 11.4, MAT_SHIFT = 0.7; // MAT_SHIFT: the work pocket is not centred on the mat, the phone is.
+const LYING = 0.72;   // the phone is drawn smaller while it lies in the mat seat, and grows to full size as it stands up
+const MAT_CY = (MAT_TOP - MAT_D / 2) / 2;   // the mat plus its flaps is not centred on the body: aim the camera at the middle of both
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -43,13 +44,14 @@ export class PhoneScene {
   private controls: OrbitControls | null = null;
   private target = new THREE.Vector3();
   private pivot = new THREE.Group();
+  private spin = new THREE.Group();   // turns the phone to lie sideways in the seat, like the phone on the real mat
   private phone = new THREE.Group();
   private layers: THREE.Group[] = [];
   private parts = new Map<string, PartRT>();
   private occluders: THREE.Mesh[] = [];
   private lineMats: LineMaterial[] = [];
   private matG = new THREE.Group();
-  private matMats: THREE.Material[] = []; private matLine?: LineMaterial;
+  private matMats: THREE.Material[] = [];
   private floorMat?: LineMaterial; private floor = new THREE.Group();
   private ringMat?: LineMaterial; private ring = new THREE.Group();
   private bg = new THREE.Color(BG_LIGHT);
@@ -71,8 +73,10 @@ export class PhoneScene {
     this.renderer.setClearColor(this.bg);
     this.scene.background = this.bg;
     this.fog = new THREE.Fog(this.bg, 20, 60); this.scene.fog = this.fog;
-    this.scene.add(this.pivot); this.pivot.add(this.phone); this.phone.position.set(0, H / 2, 0);
+    this.scene.add(this.spin); this.spin.add(this.pivot); this.pivot.add(this.phone); this.phone.position.set(0, H / 2, 0);
     this.buildPhone(); this.buildMat(); this.buildFloor();
+    // On the home card the phone is see-through: every layer is drawn, none hides behind the glass, and the layers float a little apart.
+    if (opts.mode === 'mat') { this.explode = this.explodeTarget = 0.3; }
     if (opts.mode === 'stand') this.buildControls();
     this.resize();
     this.applyFrame(0);
@@ -110,29 +114,15 @@ export class PhoneScene {
   }
 
   private buildMat() {
-    const g = this.matG; g.rotation.x = -Math.PI / 2; g.position.z = -MAT_SHIFT; this.scene.add(g);
-    const mk = (c: string) => { const m = new THREE.MeshBasicMaterial({ color: c, transparent: true }); this.matMats.push(m); return m; };
-    const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(MAT_W, MAT_D, 0.9), { depth: 0.3, bevelEnabled: false, curveSegments: 10 }), [mk(MAT_TOP), mk(MAT_SIDE)]);
-    slab.geometry.translate(0, 0, -0.3); slab.renderOrder = -3; g.add(slab);
-    const pocket = (cx: number, cy: number, w: number, h: number, r: number, c: string, z: number) => {
-      const m = new THREE.Mesh(new THREE.ShapeGeometry(rrShape(w, h, r), 8), mk(c)); m.position.set(cx, cy, z); m.renderOrder = -2; g.add(m);
-    };
-    // Same layout as the real mat: a tool tray along the far edge and a big work area with two bins.
-    pocket(0, 4.65, 12.1, 1.7, 0.4, POCKET, 0.012); pocket(0, -0.7, 12.1, 8.7, 0.5, POCKET, 0.012);
-    pocket(-4.3, -0.9, 3, 3.4, 0.35, CELL, 0.024); pocket(4.3, -0.9, 3, 3.4, 0.35, CELL, 0.024);
-    pocket(-3.7, 4.95, 4.6, 0.55, 0.2, CELL, 0.024); pocket(-3.7, 4.35, 4.6, 0.55, 0.2, CELL, 0.024);
-    const l = new Lines(), z = 0.04;
-    l.rrect(0, 4.65, 12.1, 1.7, 0.4, z); l.rrect(0, -0.7, 12.1, 8.7, 0.5, z);
-    l.rrect(-4.3, -0.9, 3, 3.4, 0.35, z); l.rrect(4.3, -0.9, 3, 3.4, 0.35, z);
-    l.rrect(-3.7, 4.95, 4.6, 0.55, 0.2, z); l.rrect(-3.7, 4.35, 4.6, 0.55, 0.2, z);
-    l.circle(-0.3, 4.65, 0.62, z); l.circle(5.2, 4.65, 0.55, z);
-    l.rrect(1.2, 4.65, 1.1, 1.1, 0.2, z); l.rrect(2.6, 4.65, 0.95, 1.1, 0.2, z); l.rrect(3.8, 4.65, 0.95, 1.1, 0.2, z);
-    for (const sx of [-4.3, 4.3]) for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) l.circle(sx - 0.7 + i * 0.7, -0.4 - j * 0.9, 0.12, z, 10);
-    const { ls, mat } = this.lines(l.a, 1.1, 0.5, -1); g.add(ls); this.matLine = mat;
+    const { group, mats } = buildMat();
+    this.matMats = mats; this.matG = group; group.rotation.x = -Math.PI / 2; this.scene.add(group);
+    // soft light so the rim, the walls and the pockets of the mat read as real depth (the phone is lines and ignores it)
+    this.scene.add(new THREE.AmbientLight(0xffffff, 1.7));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.55); sun.position.set(-4, 10, 6); this.scene.add(sun);
     // A ring that pulses around the phone as a hint that it can be tapped.
     const r = new Lines(); r.circle(0, 0, 3.4, 0, 48);
     const rr = this.lines(r.a, 1.6, 0.7, 3); this.ringMat = rr.mat; this.ring.add(rr.ls);
-    this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.08; this.scene.add(this.ring);
+    this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.2; this.scene.add(this.ring);
   }
 
   private buildFloor() {
@@ -202,7 +192,7 @@ export class PhoneScene {
     this.w = w; this.h = h; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     this.lineMats.forEach(m => m.resolution.set(w, h));
     const th = Math.tan((this.camera.fov * Math.PI) / 360), fit = (ew: number, eh: number) => Math.max(eh / 2 / th, ew / 2 / (th * this.camera.aspect));
-    if (this.opts.mode === 'mat') this.matDist = fit(14.4, 11.4); else { this.matDist = fit(7.4, 9.5); this.homeDist = fit(6.2, 11.2); }
+    if (this.opts.mode === 'mat') this.matDist = fit(MAT_W + 0.8, MAT_TOP + MAT_D / 2 + 0.7); else { this.matDist = fit(7.4, 9.5); this.homeDist = fit(6.2, 11.2); }
     if (this.controls && this.opened && !this.interacted && !this.tw && !this.selected) this.setPose(this.homePose());
   }
   dispose() {
@@ -215,7 +205,7 @@ export class PhoneScene {
 
   // ---------------------------------------------------------------- camera
   private homePose(): Pose { return { tx: 0, ty: H / 2, tz: 0, az: 0.49, el: 0.24, dist: this.homeDist }; }
-  private matPose(sway = 0): Pose { return { tx: 0, ty: 0, tz: -0.5, az: sway, el: 1.0, dist: this.matDist }; }
+  private matPose(sway = 0): Pose { return this.opts.mode === 'mat' ? { tx: 0, ty: 0, tz: -MAT_CY, az: sway, el: 1.0, dist: this.matDist } : { tx: SEAT.x, ty: 0, tz: -SEAT.y, az: sway, el: 1.0, dist: this.matDist }; }
   private setPose(p: Pose) {
     const ce = Math.cos(p.el);
     this.camera.position.set(p.tx + Math.sin(p.az) * ce * p.dist, p.ty + Math.sin(p.el) * p.dist, p.tz + Math.cos(p.az) * ce * p.dist);
@@ -249,16 +239,20 @@ export class PhoneScene {
       if (this.dir < 0 && this.t <= 0 && !this.closedFired) { this.closedFired = true; this.opts.onClosed?.(); }
     }
     const t = this.t, e1 = ease(clamp01((t - 0.08) / 0.62)), em = clamp01((t - 0.45) / 0.35), eb = ease(clamp01((t - 0.25) / 0.6)), ef = clamp01((t - 0.7) / 0.3);
+    const sc = lerp(LYING, 1, e1), lift = stand ? 0.22 : 0.85;
+    this.pivot.scale.setScalar(sc);
     this.pivot.rotation.x = lerp(-Math.PI / 2, 0, e1);
-    this.pivot.position.z = lerp(H / 2, 0, e1);
+    this.pivot.position.z = lerp((H / 2) * sc, 0, e1);
     const hover = !stand && !reduced ? (Math.sin(this.time * 2) * 0.5 + 0.5) * 0.07 : 0;
-    this.pivot.position.y = lerp(0.22 + hover, 0, e1);
+    this.pivot.position.y = lerp(lift + hover, 0, e1);
+    this.spin.rotation.y = lerp(Math.PI / 2, 0, e1);
+    this.spin.position.set(lerp(SEAT.x, 0, e1), 0, lerp(-SEAT.y, 0, e1));
 
     // --- the mat sinks away, the floor scale fades in, the background deepens
-    this.matG.visible = em < 0.999; this.matG.position.y = -em * 2; this.matMats.forEach(m => ((m as any).opacity = 1 - em)); if (this.matLine) this.matLine.opacity = 0.5 * (1 - em);
+    this.matG.visible = em < 0.999; this.matG.position.y = -em * 2; this.matMats.forEach(m => { m.transparent = em > 0.001; m.opacity = 1 - em; });
     this.floor.visible = ef > 0.01; if (this.floorMat) this.floorMat.opacity = ef * (0.55 + this.level * 0.45); this.floor.scale.setScalar(1 + this.level * 0.05);
     this.bg.copy(C_LIGHT).lerp(C_DEEP, eb); this.renderer.setClearColor(this.bg); this.fog.color.copy(this.bg);
-    if (this.ringMat) { const k = (this.time % 2.2) / 2.2, s = 1 + k * 0.55; this.ring.visible = !stand && !reduced; this.ring.scale.set(s, s, 1); this.ringMat.opacity = (1 - k) * 0.65; this.ring.position.z = 0; }
+    if (this.ringMat) { const k = (this.time % 2.2) / 2.2, s = 1 + k * 0.55; this.ring.visible = !stand && !reduced; this.ring.scale.set(s * 0.8, s * 0.8, 1); this.ringMat.opacity = (1 - k) * 0.65; this.ring.position.x = this.spin.position.x; this.ring.position.z = this.spin.position.z; }
 
     this.level += (this.levelTarget - this.level) * (1 - Math.exp(-dt * 18));
     // --- explode
@@ -272,7 +266,7 @@ export class PhoneScene {
     this.parts.forEach(p => {
       const on = this.selected === p.def.id, dim = !!this.selected && !on;
       p.k += ((on ? 1 : 0) - p.k) * (1 - Math.exp(-dt * 10));
-      if (p.main) { p.main.linewidth = (stand ? 1.5 : 1.8) + 1.7 * p.k + this.level * 0.9; p.main.opacity = (dim ? 0.32 : 0.92) + (1 - (dim ? 0.32 : 0.92)) * p.k; }
+      if (p.main) { p.main.linewidth = (stand ? 1.5 : 1.25) + 1.7 * p.k + this.level * 0.9; p.main.opacity = (dim ? 0.32 : 0.92) + (1 - (dim ? 0.32 : 0.92)) * p.k; }
       if (p.faint) p.faint.opacity = (dim ? 0.1 : 0.32) + 0.4 * p.k;
       p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = p.k * (0.1 + 0.05 * Math.sin(this.time * 4))));
     });

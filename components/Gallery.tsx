@@ -28,14 +28,17 @@ export function Compare({ before, after, device, fit = false, dir = 1 }: { befor
   }, []);
   const move = (x: number) => { const r = box.current!.getBoundingClientRect(); setP(Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100))); };
   if (bad) return <div className="ba-img ba-bad"><LuImageOff aria-hidden="true" />الصورة مش بتفتح</div>;
-  return <div ref={box} className={'ba-img' + (anim ? ' anim' : '') + (fit ? ' fit' : '')} style={{ ['--p' as any]: p + '%' }} role="slider" tabIndex={0} aria-label={'قبل وبعد: ' + device} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p)}
-    onPointerDown={e => { setAnim(false); e.currentTarget.setPointerCapture(e.pointerId); move(e.clientX); }}
-    onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e.clientX); }}
-    onKeyDown={e => { if (e.key === 'ArrowLeft') setP(v => Math.min(100, v + 5)); if (e.key === 'ArrowRight') setP(v => Math.max(0, v - 5)); }}>
+  // Only the round handle moves the beam. Touching the photo or the line itself does nothing, so scrolling past a card never disturbs it.
+  return <div ref={box} className={'ba-img' + (anim ? ' anim' : '') + (fit ? ' fit' : '')} style={{ ['--p' as any]: p + '%' }}>
     <img src={cld(before, fit ? 1600 : 900)} alt={'قبل: ' + device} loading="lazy" decoding="async" draggable={false} onError={() => setBad(true)} />
     <img className="ba-top" src={cld(after, fit ? 1600 : 900)} alt={'بعد: ' + device} loading="lazy" decoding="async" draggable={false} onError={() => setBad(true)} />
     <span className="ba-tag ba-a">بعد الصيانة</span><span className="ba-tag ba-b">زي ما استلمناه</span>
-    <i className="ba-line" aria-hidden="true"><b /></i>
+    <i className="ba-line">
+      <b role="slider" tabIndex={0} aria-label={'قبل وبعد: ' + device} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p)}
+        onPointerDown={e => { e.stopPropagation(); setAnim(false); e.currentTarget.setPointerCapture(e.pointerId); }}
+        onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e.clientX); }}
+        onKeyDown={e => { if (e.key === 'ArrowLeft') { e.preventDefault(); setP(v => Math.min(100, v + 5)); } if (e.key === 'ArrowRight') { e.preventDefault(); setP(v => Math.max(0, v - 5)); } }} />
+    </i>
   </div>;
 }
 
