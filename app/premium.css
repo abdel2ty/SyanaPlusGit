@@ -184,8 +184,7 @@ body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
 .gate p{margin:0;font-size:18px;line-height:1.9;color:#64707a}
 body .gate button{min-height:48px;margin-top:8px;padding:0 28px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:700 16px Cairo,sans-serif;cursor:pointer}
 /* before/after: the sound button is the first thing on the tab */
-.ba-sound{display:flex;justify-content:flex-end;margin:6px 0 12px}.ba-sound .sb{margin-inline-start:0}
-.sb .sb-ic{width:18px;height:18px;flex:none;color:#64707a}.sb[aria-pressed=true] .sb-ic{color:var(--accent)}
+.ba-sound{display:flex;justify-content:center;margin:6px 0 12px}.ba-sound .sb{margin:0;width:100%;justify-content:center}
 
 /* ===== الحسابات: السعر = القطعة + الربح، والربح = نصيبي + المحل ===== */
 .bk{display:grid;gap:6px;margin:10px 0;padding:12px;border:1px solid #e6ebef;border-radius:14px;background:#f7fafc}
@@ -218,3 +217,18 @@ body .gate button{min-height:48px;margin-top:8px;padding:0 28px;border:0;border-
 .lossbox{border-color:#f2c4c0}.lossbox h3{display:flex;align-items:center;gap:6px;color:#b3261e}
 .loss-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f4dcda;color:inherit;text-decoration:none}
 .loss-r small{display:block;color:#64707a}.loss-r b{color:#b3261e}.loss-n{margin:8px 0 0;font-size:13px;color:#52606a}
+
+/* ===== أزرار الأدمن: سطر واحد، ولو زادت بسكرول أفقي للصف بس ===== */
+.appshell :is(.btns,.tk-tools,.quick-chips){display:flex!important;flex-wrap:nowrap!important;gap:8px;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 1px 4px;margin-inline:0}
+.appshell :is(.btns,.tk-tools,.quick-chips)::-webkit-scrollbar{display:none}
+.appshell :is(.btns,.tk-tools)>button,.appshell .quick-chips>button{flex:1 0 auto!important;width:auto;min-width:max-content;white-space:nowrap;min-height:40px;height:40px;margin:0;padding:0 18px;border-radius:999px!important;font-size:14px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.appshell .quick-chips>button{flex:0 0 auto!important;height:36px;min-height:36px;padding:0 14px;font-size:13px;font-weight:500;background:#fff;color:var(--accent);border:1px solid var(--line)}
+.appshell .quick-chips>button:active{background:var(--accent);color:#fff}
+.appshell :is(.btns,.tk-tools)>button.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.appshell .next .btns>button.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.appshell :is(.tk-main,.tk-side,.tk,.next,.fold,.grp,.fld,.intake){min-width:0;max-width:100%}
+/* علامة إلغاء التكلفة: دايرة صغيرة */
+body .appshell .fin-x{flex:none;width:22px!important;height:22px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;border-radius:50%!important;background:#fbeceb;color:#b3261e;border:0;display:grid;place-items:center}
+body .appshell .fin-x svg{width:12px;height:12px}
+/* جزء التواصل: سطر التفاصيل أصغر */
+.branch p{font-size:13px!important;line-height:1.7}
