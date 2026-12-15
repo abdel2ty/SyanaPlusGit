@@ -1,4 +1,4 @@
-# Siana Plus (صيانة بلس)
+# Syana Plus (صيانة بلس)
 
 A mobile-first web app for a phone-repair shop. Customers follow their device and queue position without calling the shop; the owner runs intake, repairs, parts, customers and — most importantly — **the money**: what each repair earns, how the profit is split between the technician and the shop, and whether the business is winning or losing.
 
