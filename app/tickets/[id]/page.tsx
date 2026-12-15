@@ -7,6 +7,8 @@ import { Loader, Steps } from '@/components/ui';
 import { db, run, values, useData, money, when, AR, wa, iso, num } from '@/lib/db';
 import { groupOf, NEXT } from '@/lib/stages';
 import BeforeAfterEditor from '@/components/BeforeAfterEditor';
+import Finance, { Breakdown, QuoteForm } from '@/components/Finance';
+import { costLines } from '@/lib/money';
 import { toast } from '@/lib/fx';
 
 const CANCELABLE = ['received','diagnosing','awaiting_approval','queued','awaiting_parts'];
@@ -16,8 +18,10 @@ export default function Ticket() {
   const [t,reload] = useData(() => db.from('repair_tickets').select('*,customers(*),quotations(*),invoices(*),payments(*),status_history(*)').eq('id',id).single(),[id]);
   const [next] = useData(() => db.from('status_transitions').select('*'));
   const [parts] = useData(() => db.from('parts').select('*').order('name'));
+  const [moves,reloadMoves] = useData(() => db.from('stock_movements').select('*,parts(name)').eq('ticket_id',id).order('created_at'),[id]);
+  const [costs,reloadCosts] = useData(() => db.from('ticket_costs').select('*').eq('ticket_id',id).order('created_at'),[id]);
   const [busy,setBusy] = useState(false), [sure,setSure] = useState(false);
-  if (!t) return <Loader/>;
+  if (!t || !moves || !costs) return <Loader/>;
   const s: string = t.status, g = groupOf(s);
   const q = [...t.quotations].sort((a:any,b:any)=>b.version-a.version)[0];
   const inv = Array.isArray(t.invoices) ? t.invoices[0] : t.invoices;
@@ -25,12 +29,15 @@ export default function Ticket() {
   const due = inv ? Number(inv.revenue) : q?.status==='approved' ? Number(q.amount) : null;
   const left = due==null ? null : Math.round((due-paid)*100)/100;
   const link = `${location.origin}/track?ref=${t.ref}&token=${t.tracking_token}`;
-  const act = async (x:PromiseLike<any>) => { setBusy(true); const ok = await run(x); setBusy(false); if (ok) reload(); return ok; };
+  const act = async (x:PromiseLike<any>) => { setBusy(true); const ok = await run(x); setBusy(false); if (ok) { reload(); reloadMoves(); reloadCosts(); } return ok; };
   const go = (...to:string[]) => async () => { for (const x of to) if (!(await act(db.rpc('change_status',{p_ticket:id,p_to:x})))) return; };
   const pay = async (amount:number) => { payKey.current ||= crypto.randomUUID(); if (await act(db.rpc('record_payment',{p_ticket:id,p_amount:amount,p_method:'cash',p_key:payKey.current}))) payKey.current = null; };
-  const quote = (label:string, then?:string) => <form className="inline" onSubmit={async e=>{ const v=values(e);
-    if (await act(db.from('quotations').insert({ticket_id:id,version:(q?.version||0)+1,amount:v.amount})) && then) await act(db.rpc('change_status',{p_ticket:id,p_to:then})); }}>
-    <input name="amount" type="number" min="0" step="0.01" inputMode="decimal" placeholder="السعر النهائي للعميل" required/><button disabled={busy}>{label}</button></form>;
+  const pct = inv ? Number(inv.technician_pct) : Number(t.technician_pct), costSum = costLines(moves,costs).sum;
+  const doQuote = (then?:string) => async (v:any) => {
+    if (!(await act(db.from('quotations').insert({ticket_id:id,version:(q?.version||0)+1,amount:v.amount})))) return;
+    if (v.cost > 0 && !(await act(db.rpc('add_ticket_cost',{p_ticket:id,p_description:v.costName,p_amount:v.cost,p_key:crypto.randomUUID()})))) return;
+    if (then) await act(db.rpc('change_status',{p_ticket:id,p_to:then})); };
+  const quote = (label:string, then?:string) => <QuoteForm label={label} pct={pct} existingCost={costSum} busy={busy} onSubmit={doQuote(then)}/>;
   const B = (label:string, fn:()=>void, cls='') => <button className={cls} disabled={busy} onClick={fn}>{label}</button>;
 
   // The one thing to do now, per status.
@@ -39,10 +46,10 @@ export default function Ticket() {
   const done = async (cash:boolean) => { if (!inv && !(await act(db.rpc('finalize_invoice',{p_ticket:id})))) return;
     if (cash && left! > 0) { payKey.current ||= crypto.randomUUID(); if (!(await act(db.rpc('record_payment',{p_ticket:id,p_amount:left,p_method:'cash',p_key:payKey.current})))) return; payKey.current = null; }
     await go('delivered')(); };
-  if (s==='received' || s==='diagnosing') { title = 'افحص واكتب السعر'; body = <form className="inline" onSubmit={async e=>{ const v=values(e);
+  if (s==='received' || s==='diagnosing') { title = 'افحص واكتب السعر'; hint = 'اكتب السعر للعميل وتمن القطعة عليك، وتحت هتشوف الربح ونصيبك.';
+    body = <QuoteForm label="حفظ السعر" pct={pct} existingCost={costSum} busy={busy} onSubmit={async v=>{
       if (s==='received' && !(await act(db.rpc('change_status',{p_ticket:id,p_to:'diagnosing'})))) return;
-      if (await act(db.from('quotations').insert({ticket_id:id,version:(q?.version||0)+1,amount:v.amount}))) await go('awaiting_approval')(); }}>
-      <input name="amount" type="number" min="0" step="0.01" inputMode="decimal" placeholder="السعر للعميل" required/><button disabled={busy}>حفظ السعر</button></form>; }
+      await doQuote('awaiting_approval')(v); }}/>; }
   else if (s==='awaiting_approval') {
     if (q?.status==='approved') { title = 'العميل وافق'; body = B('ابدأ الإصلاح', go('queued','in_progress')); }
     else if (q?.status==='pending') { title = 'مستني رد العميل'; hint = `السعر ${money(q.amount)}`; body = <div className="btns">
@@ -51,10 +58,10 @@ export default function Ticket() {
       {B('رفض', ()=>act(db.rpc('decide_quote',{p_quote:q.id,p_approve:false})),'ghost')}</div>; }
     else { title = 'العميل رفض'; hint = 'اكتب سعر جديد أو الغِ الجهاز.'; body = price; } }
   else if (s==='queued' || s==='awaiting_parts') { title = 'ابدأ الإصلاح'; body = B('ابدأ', s==='queued' ? go('in_progress') : go('queued','in_progress')); }
-  else if (s==='in_progress' || s==='testing') { title = 'صلّح وجرّب الجهاز'; hint = 'لو استخدمت قطعة غيار سجلها الأول.';
+  else if (s==='in_progress' || s==='testing') { title = 'صلّح وجرّب الجهاز'; hint = 'لو اشتريت أو صرفت قطعة سجّل تكلفتها في «حسابات الجهاز» قبل ما تخلّص.';
     body = B('الجهاز جاهز', s==='testing' ? go('ready') : go('testing','ready')); }
   else if (s==='ready') { title = 'سلّم الجهاز'; hint = left! > 0 ? `المطلوب ${money(left)}` : 'مدفوع بالكامل';
-    body = <div className="btns">{B(left! > 0 ? 'استلمت الفلوس وسلّمت' : 'سلّمت الجهاز', ()=>done(true))}{left! > 0 && B('سلّمت والفلوس عليه', ()=>done(false),'ghost')}</div>; }
+    body = <div className="btns">{q?.status==='approved' && !inv && <Breakdown price={Number(q.amount)} cost={costSum} pct={pct}/>}{B(left! > 0 ? 'استلمت الفلوس وسلّمت' : 'سلّمت الجهاز', ()=>done(true))}{left! > 0 && B('سلّمت والفلوس عليه', ()=>done(false),'ghost')}</div>; }
   else { hint = s==='delivered' ? 'الجهاز اتسلم للعميل.' : 'الجهاز ملغي.'; }
 
   return <><div className="receipt"><h1>إيصال استلام رقم {num(t)}</h1>
@@ -76,14 +83,14 @@ export default function Ticket() {
         <button className="ghost" onClick={()=>print()}>طباعة الإيصال</button></div>
       </div><div className="tk-side">
 
+      <Finance t={t} q={q} inv={inv} moves={moves} costs={costs} paid={paid} left={left} act={act} busy={busy}/>
+
       {!inv && ['queued','in_progress','testing','awaiting_parts'].includes(s) && <details className="fold" open={s==='in_progress'}><summary>صرف قطعة غيار</summary>
         <form className="inline" onSubmit={async e=>{const f=e.currentTarget, v=values(e); partKey.current ||= crypto.randomUUID();
           if (await act(db.rpc('move_stock',{p_part:v.part,p_kind:'consume',p_qty:Number(v.qty),p_key:partKey.current,p_ticket:id}))) { partKey.current=null; f.reset(); }}}>
           <select name="part" required>{parts?.map((p:any)=><option key={p.id} value={p.id}>{p.name} (متاح {p.qty})</option>)}</select><input name="qty" type="number" min="1" defaultValue="1"/><button>صرف</button></form></details>}
 
-      <details className="fold"><summary>الفلوس والفاتورة</summary>
-        <p>{q ? <>السعر <b>{money(q.amount)}</b> ({AR[q.status]})</> : 'لسه مفيش سعر'} · مدفوع <b>{money(paid)}</b>{left!=null && <> · متبقي <b>{money(left)}</b></>}</p>
-        {inv && <p>الإيراد {money(inv.revenue)} | التكلفة {money(inv.direct_cost)} | نصيبي {money(inv.technician_share)} | المحل {money(inv.shop_share)}</p>}
+      <details className="fold"><summary>تسجيل دفعة / تعديل السعر</summary>
         <form className="inline" onSubmit={async e=>{const f=e.currentTarget, v=values(e); payKey.current ||= crypto.randomUUID();
           if (await act(db.rpc('record_payment',{p_ticket:id,p_amount:Number(v.amount),p_method:'cash',p_key:payKey.current}))) { payKey.current=null; f.reset(); }}}>
           <input name="amount" type="number" step="0.01" inputMode="decimal" placeholder="دفعة نقدية (بالسالب للاسترداد)" required/><button className="ghost">تسجيل دفعة</button></form>

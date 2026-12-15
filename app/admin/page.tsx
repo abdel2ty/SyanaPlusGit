@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LuLayoutDashboard, LuClipboardPlus, LuWrench, LuPackage, LuUsers, LuChartColumn, LuMessageCircle, LuBanknote, LuTrendingUp, LuTrendingDown, LuSmartphone, LuHandCoins, LuTriangleAlert, LuMinus } from 'react-icons/lu';
+import { LuLayoutDashboard, LuPiggyBank, LuScale, LuClipboardPlus, LuWrench, LuPackage, LuUsers, LuChartColumn, LuMessageCircle, LuBanknote, LuTrendingUp, LuTrendingDown, LuSmartphone, LuHandCoins, LuTriangleAlert, LuMinus } from 'react-icons/lu';
 import { Loader, PageHero } from '@/components/ui';
 import { TrendChart, Legend, Donut, HBars, compact, type Series } from '@/components/charts';
 import { money, useData, AR, total, all, cairoDay, num } from '@/lib/db';
 import { GROUPS, groupOf, NEXT } from '@/lib/stages';
+import { split } from '@/lib/money';
 import { RANGES, span, within, delta, bucket, weekdays, type Range } from '@/lib/analytics';
 
 const ACTIONS = [['/tickets/new', 'استلام جهاز', LuClipboardPlus], ['/tickets', 'الصيانة', LuWrench], ['/parts', 'المخزن', LuPackage], ['/customers', 'العملاء', LuUsers], ['/reports', 'التقارير', LuChartColumn], ['/settings', 'الإعدادات', LuMessageCircle]] as const;
@@ -23,7 +24,11 @@ export default function Dashboard() {
   const [i] = useData(() => all('invoices', '*,repair_tickets(brand,model)'));
   const [p] = useData(() => all('payments', 'ticket_id,amount'));
   const [parts] = useData(() => all('parts', '*'));
-  if (!t || !i || !p || !parts) return <Loader/>;
+  const [qs] = useData(() => all('quotations', 'ticket_id,version,amount,status'));
+  const [mv] = useData(() => all('stock_movements', 'ticket_id,qty,unit_cost,kind'));
+  const [tc] = useData(() => all('ticket_costs', 'ticket_id,amount'));
+  const [st] = useData(() => all('settlements', 'amount'));
+  if (!t || !i || !p || !parts || !qs || !mv || !tc || !st) return <Loader/>;
 
   const day = (d: string) => cairoDay(d);
   const first = [...i.map((x: any) => day(x.finalized_at)), ...t.map((x: any) => day(x.received_at))].sort()[0];
@@ -45,7 +50,22 @@ export default function Dashboard() {
   inv.forEach((x: any) => (brands[x.repair_tickets.brand.trim()] ||= []).push(x));
   const brandRows = Object.entries(brands).map(([n, a]) => ({ label: n, value: total(a, 'profit'), note: a.length + ' جهاز' })).sort((a, b) => b.value - a.value).slice(0, 6);
   const slices = GROUPS.map(g => ({ label: g.label, color: g.color, value: open.filter((x: any) => (g.statuses as readonly string[]).includes(x.status)).length }));
-  const share = profit > 0 ? Math.round((mine / profit) * 100) : 0;
+  // الحسابات: السعر = تمن القطعة + الربح، والربح = نصيبي + نصيب المحل
+  const cost = total(inv, 'direct_cost');
+  const costOf: Record<string, number> = {};
+  mv.forEach((x: any) => { if (x.ticket_id) costOf[x.ticket_id] = (costOf[x.ticket_id] || 0) + -x.qty * Number(x.unit_cost); });
+  tc.forEach((x: any) => { costOf[x.ticket_id] = (costOf[x.ticket_id] || 0) + Number(x.amount); });
+  const lastQ: Record<string, any> = {};
+  qs.forEach((x: any) => { if (!lastQ[x.ticket_id] || x.version > lastQ[x.ticket_id].version) lastQ[x.ticket_id] = x; });
+  const losses = inv.filter((x: any) => Number(x.profit) < 0);
+  const lossSum = total(losses, 'profit');
+  const wasted = Math.round(t.filter((x: any) => x.status === 'cancelled' && !billed.has(x.id)).reduce((n: number, x: any) => n + Math.max(0, costOf[x.id] || 0), 0) * 100) / 100;
+  const expect = open.reduce((a: any, x: any) => { const q = lastQ[x.id]; if (q?.status !== 'approved') return a; const r = split(Number(q.amount), costOf[x.id] || 0, Number(x.technician_pct)); return { n: a.n + 1, mine: a.mine + r.mine, profit: a.profit + r.profit }; }, { n: 0, mine: 0, profit: 0 });
+  const owed = total(i, 'technician_share'), got = total(st, 'amount'), remain = Math.round((owed - got) * 100) / 100;
+  const tone = !inv.length ? 'none' : mine > 0 ? 'gain' : mine < 0 ? 'loss' : 'even';
+  const verdict = { none: 'مفيش أجهزة اتسلّمت في الفترة دي', gain: 'كسبان', loss: 'خسران', even: 'على الصفر' }[tone];
+  const avg = inv.length ? profit / inv.length : 0;
+  const shopPct = profit > 0 ? Math.round((shop / profit) * 100) : 0;
 
   const ready = open.filter((x: any) => x.status === 'ready').length, deciding = open.filter((x: any) => ['received','diagnosing','awaiting_approval'].includes(x.status)).length;
   const todo = [['/tickets?g=ready', ready, 'جاهز للتسليم', ready > 0], ['/tickets?g=check', deciding, 'محتاج فحص أو قرار', deciding > 0], ['/tickets?g=open', late.length, 'متأخر عن الموعد', late.length > 0], ['/parts', low.length, 'نواقص المخزن', low.length > 0]] as const;
@@ -64,12 +84,32 @@ export default function Dashboard() {
 
     <div className="acct cq">
     <div className="dash-sub"><h2>الحسابات</h2><div className="seg" role="group" aria-label="الفترة">{RANGES.map(([k, n]) => <button key={k} type="button" aria-pressed={range === k} onClick={() => setRange(k)}>{n}</button>)}</div></div>
+    <section className={'net ' + tone}>
+      <div><small>نصيبي الصافي في الفترة</small><b><bdi>{money(mine)}</bdi></b><span className="net-v">{verdict}</span></div>
+      <p>{inv.length ? `${inv.length} جهاز اتسلّم` + (inv.length ? `، متوسط ربح الجهاز ${money(avg)}` : '') : 'أول ما تسلّم جهاز هيظهر هنا.'}</p>
+    </section>
+
+    <section className="panel flow"><h3><LuScale aria-hidden="true"/>الفلوس راحت فين؟</h3>
+      <div className="flow-r"><span>اللي العملاء دفعوه (الإيراد)</span><b><bdi>{money(rev)}</bdi></b></div>
+      <div className="flow-r minus"><span>تمن القطع والتكاليف</span><b><bdi>− {money(cost)}</bdi></b></div>
+      <div className={'flow-r total' + (profit < 0 ? ' neg' : '')}><span>{profit < 0 ? 'الخسارة' : 'الربح'}</span><b><bdi>{money(profit)}</bdi></b></div>
+      <div className="flow-bar" aria-hidden="true"><i style={{ width: profit > 0 ? 100 - shopPct + '%' : '0%' }}/><i className="s" style={{ width: profit > 0 ? shopPct + '%' : '0%' }}/></div>
+      <div className="flow-r mine"><span><i className="dot a"/>نصيبي</span><b><bdi>{money(mine)}</bdi></b></div>
+      <div className="flow-r shop"><span><i className="dot b"/>نصيب المحل</span><b><bdi>{money(shop)}</bdi></b></div>
+      <div className="flow-d"><Delta pct={prev ? delta(profit, total(before, 'profit')) : null}/></div>
+    </section>
+
     <div className="kpis">
       <div className="kpi"><small>الإيراد</small><b>{money(rev)}</b><Delta pct={prev ? delta(rev, total(before, 'revenue')) : null}/></div>
-      <div className="kpi"><small>الربح</small><b>{money(profit)}</b><Delta pct={prev ? delta(profit, total(before, 'profit')) : null}/></div>
-      <div className="kpi"><small>نصيبي</small><b>{money(mine)}</b><small className="delta flat">نصيب المحل {money(shop)}</small></div>
+      <div className="kpi"><small>مستحق لي عند المحل</small><b>{money(remain)}</b><small className="delta flat">اتحاسب {money(owed)} · استلمت {money(got)}</small></div>
       <div className="kpi"><small>مديونيات العملاء</small><b>{money(debts)}</b><small className="delta flat">كل الفترات</small></div>
+      <div className="kpi"><small>متوقع من المفتوح</small><b>{money(expect.mine)}</b><small className="delta flat">نصيبي من {expect.n} جهاز موافق عليه</small></div>
     </div>
+
+    {(losses.length > 0 || wasted > 0) && <section className="panel lossbox"><h3><LuTriangleAlert aria-hidden="true"/>فين بخسر؟</h3>
+      {losses.map((x: any) => <Link key={x.id} href={'/tickets/' + x.ticket_id} className="loss-r"><span><bdi>{x.repair_tickets.brand} {x.repair_tickets.model}</bdi><small>السعر {money(x.revenue)} · التكلفة {money(x.direct_cost)}</small></span><b><bdi>{money(x.profit)}</bdi></b></Link>)}
+      {losses.length > 0 && <p className="loss-n">إجمالي خسارة الأجهزة دي: <bdi>{money(lossSum)}</bdi> (بتتخصم من الربح فوق).</p>}
+      {wasted > 0 && <p className="loss-n">قطع اتصرفت على أجهزة اتلغت: <bdi>{money(wasted)}</bdi> (مش داخلة في الربح فوق).</p>}</section>}
 
     <div className="panels">
       <section className="panel span2"><h3>الإيراد والربح</h3><Legend series={MONEY}/><TrendChart data={money_by_time} series={MONEY} unit="ج.م"/></section>
