@@ -50,7 +50,7 @@ export default function Reel() {
     <audio ref={au} preload="auto" src="/sfx/reel.mp3" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setDone(true); setPlaying(false); setI(-1); }} />
     <div className="rl-cam"><div className="rl-h1"><div className="rl-h2">
       <img className="rl-bg" src="/reel/bg.jpg" alt="" draggable={false} />
-      {[0, 1].map(w => <div key={w} className={'rl-ch c' + w}>
+      {[0, 1].map(w => <div key={w} className={'rl-ch c' + w + (line?.who === w ? ' talk' : '')}>
         {[0, 1, 2].map(p => <img key={p} src={`/reel/${w ? 't' : 'c'}${p}.webp`} alt="" className={p === (line?.who === w ? line.pose : 0) ? 'v' : ''} />)}
       </div>)}
     </div></div></div>
