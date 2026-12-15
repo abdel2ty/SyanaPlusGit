@@ -1,30 +1,34 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { LuPlay, LuPause, LuRotateCcw } from 'react-icons/lu';
-import { syncFrom, type Cue } from '@/lib/voice';
+import { SYNC, EMPH } from '@/lib/reelData';
 
 // One continuous clip, public/sfx/reel.mp3: the two voice files joined with no gap (the second one starts at O).
 // Every time below is in seconds of that single file. who: 0 customer, 1 technician. pose: 1 hand raised, 2 hand raised and open.
+// open: when the hand opens inside the line. Word timings (SYNC) and voice stress (EMPH) come from the audio itself, see lib/reelData.ts.
 const O = 9.5;
-const seg = (a: number, b: number, who: number, pose: number, text: string, cues: Cue[]) => ({ a, b, who, pose, text, sync: syncFrom(text, cues) });
 const S = [
-  seg(0, 3.55, 0, 1, 'أنا مبقولش الشغل وحش ياسطى حامد.', [{ t: [0.58, 2.71], text: 'أنا مبقولش الشغل وحش ياسطى' }, { t: [3.0, 3.2], text: 'حامد.' }]),
-  seg(3.55, 7.85, 0, 2, 'لو أي حد في مصر هيعمل الشغل ده، بصراحة مش هياخد أكتر من 15 ألف جنيه.', [{ t: [3.87, 5.12], text: 'لو أي حد في مصر هيعمل الشغل ده،' }, { t: [5.33, 7.76], text: 'بصراحة مش هياخد أكتر من 15 ألف جنيه.' }]),
-  seg(7.85, O, 1, 1, 'وأنا مش أي صنايعي في مصر.', [{ t: [7.99, 9.37], text: 'وأنا مش أي صنايعي في مصر.' }]),
-  seg(O, 999, 1, 2, 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.', [{ t: [O + 0.11, O + 3.03], text: 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.' }]),
+  { a: 0, b: 3.86, who: 0, pose: 1, open: 99, text: 'أنا مبقولش الشغل وحش ياسطى حامد.', sync: SYNC[0] },
+  { a: 3.86, b: 7.85, who: 0, pose: 1, open: 5.28, text: 'لو أي حد في مصر هيعمل الشغل ده، بصراحة مش هياخد أكتر من 15 ألف جنيه.', sync: SYNC[1] },
+  { a: 7.85, b: O, who: 1, pose: 1, open: 99, text: 'وأنا مش أي صنايعي في مصر.', sync: SYNC[2] },
+  { a: O, b: 999, who: 1, pose: 2, open: 0, text: 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.', sync: SYNC[3] },
 ];
 type Seg = (typeof S)[number];
+const E = Array.from({ length: EMPH.length / 2 }, (_, k) => +EMPH.slice(2 * k, 2 * k + 2) / 99);
+// How stressed the voice is at time t (0 calm .. 1 strong accent).
+const stress = (t: number) => { const x = t * 40, k = Math.floor(x); return k < 0 || k >= E.length - 1 ? 0 : E[k] + (E[k + 1] - E[k]) * (x - k); };
 
 // How many characters of the line the voice has reached at time t: the text is typed along with the speech.
 const typed = (s: Seg, t: number) => {
-  const m = s.sync, r = t <= m[0][0] ? m[0][1] : t >= m[m.length - 1][0] ? m[m.length - 1][1]
-    : (() => { for (let j = 1; j < m.length; j++) if (t < m[j][0]) return m[j - 1][1] + (m[j][1] - m[j - 1][1]) * ((t - m[j - 1][0]) / (m[j][0] - m[j - 1][0] || 1)); return 1; })();
+  const m = s.sync; let r = m[m.length - 1][1];
+  if (t <= m[0][0]) r = m[0][1];
+  else for (let j = 1; j < m.length; j++) if (t < m[j][0]) { r = m[j - 1][1] + (m[j][1] - m[j - 1][1]) * ((t - m[j - 1][0]) / (m[j][0] - m[j - 1][0] || 1)); break; }
   return Math.round(r * s.text.length);
 };
 
 export default function Reel() {
   const au = useRef<HTMLAudioElement>(null), box = useRef<HTMLDivElement>(null);
-  const [i, setI] = useState(-1), [n, setN] = useState(0), [playing, setPlaying] = useState(false), [done, setDone] = useState(false);
+  const [i, setI] = useState(-1), [n, setN] = useState(0), [hand, setHand] = useState(1), chars = useRef<(HTMLDivElement | null)[]>([]), k = useRef(0), [playing, setPlaying] = useState(false), [done, setDone] = useState(false);
   const toggle = () => {
     const a = au.current!;
     if (playing) return a.pause();
@@ -34,9 +38,13 @@ export default function Reel() {
   useEffect(() => {
     let raf = 0;
     const tick = () => {
-      raf = requestAnimationFrame(tick); const a = au.current; if (!a || a.paused) return;
-      const t = a.currentTime, k = S.findIndex(s => t >= s.a && t < s.b);
-      if (k >= 0) { setI(k); setN(typed(S[k], t)); }
+      raf = requestAnimationFrame(tick); const a = au.current; if (!a) return;
+      const t = a.currentTime, j = a.paused ? -1 : S.findIndex(s => t >= s.a && t < s.b);
+      if (j >= 0) { setI(j); setN(typed(S[j], t)); setHand(t >= S[j].open ? 2 : S[j].pose); }
+      // The speaker moves with the voice: only stressed syllables lift them, calm speech leaves them still.
+      const want = j >= 0 ? Math.pow(stress(t), 1.5) : 0;
+      k.current += (want - k.current) * (want > k.current ? 0.35 : 0.12);
+      chars.current.forEach((el, w) => el?.style.setProperty('--k', (S[Math.max(j, 0)].who === w && j >= 0 ? k.current : 0).toFixed(3)));
     };
     tick();
     const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) au.current?.pause(); }, { threshold: 0.25 });
@@ -50,8 +58,8 @@ export default function Reel() {
     <audio ref={au} preload="auto" src="/sfx/reel.mp3" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setDone(true); setPlaying(false); setI(-1); }} />
     <div className="rl-cam"><div className="rl-h1"><div className="rl-h2">
       <img className="rl-bg" src="/reel/bg.jpg" alt="" draggable={false} />
-      {[0, 1].map(w => <div key={w} className={'rl-ch c' + w + (line?.who === w ? ' talk' : '')}>
-        {[0, 1, 2].map(p => <img key={p} src={`/reel/${w ? 't' : 'c'}${p}.webp`} alt="" className={p === (line?.who === w ? line.pose : 0) ? 'v' : ''} />)}
+      {[0, 1].map(w => <div key={w} ref={el => { chars.current[w] = el; }} className={'rl-ch c' + w}>
+        {[0, 1, 2].map(p => <img key={p} src={`/reel/${w ? 't' : 'c'}${p}.webp`} alt="" className={p === (line?.who === w ? hand : 0) ? 'v' : ''} />)}
       </div>)}
     </div></div></div>
     {line && <p key={i} className="rl-cap" aria-live="off">{line.text.split(' ').map((w, k) => {

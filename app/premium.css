@@ -123,22 +123,16 @@ body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
 .rl-cam{transform-origin:50% 62%;transition:transform 2.2s cubic-bezier(.5,0,.2,1);will-change:transform}
 .rl.s0 .rl-cam{transform:translateX(13%) scale(1.3)}.rl.s1 .rl-cam{transform:translateX(-13%) scale(1.3)}
 .rl.done .rl-cam{transform:none}
-/* The character who is talking moves with the speech: a small bob and lean, never the scene. */
-.rl-ch.talk{animation:rl-talk 1.1s ease-in-out infinite;animation-play-state:paused}
-.rl.on .rl-ch.talk{animation-play-state:running}
-@keyframes rl-talk{0%,100%{transform:translate3d(0,0,0) rotate(0) scale(1)}18%{transform:translate3d(.3%,-.9%,0) rotate(.5deg) scale(1.006,1.012)}37%{transform:translate3d(-.2%,-.3%,0) rotate(-.3deg) scale(1.002,1.004)}58%{transform:translate3d(.25%,-1.1%,0) rotate(.35deg) scale(1.005,1.014)}80%{transform:translate3d(-.3%,-.4%,0) rotate(-.45deg) scale(1.002,1.006)}}
-@media(prefers-reduced-motion:reduce){.rl-ch.talk{animation:none}}
-.rl::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:22%;background:linear-gradient(#0008,transparent);pointer-events:none}
 .rl::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:36%;background:linear-gradient(transparent,#000b);pointer-events:none}
-.rl-ch{position:absolute;bottom:calc(172px + env(safe-area-inset-bottom));width:50%;aspect-ratio:610/950;transform-origin:50% 100%;transition:filter 1.2s ease;filter:drop-shadow(0 10px 8px #0006)}
-.rl-ch.c0{left:-6%}.rl-ch.c1{right:-6%}.rl.s0 .c1,.rl.s1 .c0{filter:drop-shadow(0 10px 8px #0006) brightness(.62)}
+.rl-ch{position:absolute;bottom:calc(172px + env(safe-area-inset-bottom));width:50%;aspect-ratio:610/950;transform-origin:50% 100%;transform:translate3d(0,calc(var(--k,0)*-1.3%),0) rotate(calc(var(--k,0)*var(--d,1)*.6deg)) scale(calc(1 + var(--k,0)*.012));transition:filter 1.2s ease;filter:drop-shadow(0 10px 8px #0006)}
+.rl-ch.c0{left:-6%;--d:1}.rl-ch.c1{right:-6%;--d:-1}.rl.s0 .c1,.rl.s1 .c0{filter:drop-shadow(0 10px 8px #0006) brightness(.62)}
 .rl-ch img{position:absolute;inset:0;width:100%;height:100%;opacity:0}.rl-ch img.v{opacity:1}
-.rl-cap{position:absolute;z-index:2;bottom:calc(98px + env(safe-area-inset-bottom));inset-inline:18px;margin:0;text-align:center;color:#fff;font-weight:800;font-size:21px;line-height:1.65;text-shadow:0 2px 0 #000,0 0 12px #000;pointer-events:none}
+.rl-cap{position:absolute;z-index:2;bottom:calc(98px + env(safe-area-inset-bottom));inset-inline:14px;margin:0;text-align:center;color:#fff;font-weight:800;font-size:clamp(15px,4.3vw,18px);line-height:1.6;text-shadow:0 2px 0 #000,0 0 12px #000;pointer-events:none}
 .rl-cap .h{visibility:hidden}
 .rl .rl-btn{z-index:3;margin:0;padding:0;border:0;background:none;display:grid;place-items:center;color:#fff}
 .rl-btn span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#1599d6e6;font-size:32px;box-shadow:0 0 0 10px #1599d644}.rl-p{position:absolute;top:calc(74px + env(safe-area-inset-top));right:16px;font-size:22px;opacity:.75}
 .topbar.reel-on{position:fixed!important;top:0;inset-inline:0;z-index:12;background:transparent!important;box-shadow:none!important;border:0}
-.topbar.reel-on .logo{background:none!important;box-shadow:none!important;padding:0}.topbar.reel-on .logo img{filter:drop-shadow(0 1px 4px #000a)}
+.topbar.reel-on .logo{background:none!important;box-shadow:none!important;padding:0}
 .off{display:grid;justify-items:center;gap:10px;text-align:center;padding:22px;color:#1599d6;font-weight:600}
 .off.full{min-height:58svh;align-content:center}.off span{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#e3f4fd;font-size:34px}.off p{margin:0;max-width:22ch}
 .ix{z-index:9999!important}
