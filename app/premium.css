@@ -115,24 +115,31 @@ body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
 .f-actions .wa-cta,.f-actions .home-btn{margin:0;border-radius:999px}
 .f-actions .more-h{margin:8px 0 0}.f-actions .more{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0}
 .f-actions .more a{text-decoration:none}
-.rl{position:relative;aspect-ratio:9/16;max-height:78svh;width:100%;overflow:hidden;border-radius:24px;background:#0b1720;isolation:isolate}
-.rl-cam,.rl-btn{position:absolute;inset:0;width:100%;height:100%}
+/* Video tab: the scene fills the whole screen; the logo bar and the tab dock float above it. */
+.rl{position:fixed;inset:0;z-index:5;width:100%;height:100dvh;overflow:hidden;background:#0b1720;isolation:isolate;touch-action:manipulation}
+.rl-cam,.rl-h1,.rl-h2,.rl-btn{position:absolute;inset:0;width:100%;height:100%}
 .rl-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
-/* The only motion in the scene is the camera: one smooth push toward whoever is talking, no bounce. */
-.rl-cam{transform-origin:50% 70%;transition:transform 1.3s cubic-bezier(.45,0,.2,1);will-change:transform}
-.rl.s0 .rl-cam{transform:scale(1.22) translateX(7%)}.rl.s1 .rl-cam{transform:scale(1.22) translateX(-7%)}
+/* Camera: a smooth push toward whoever is talking (no bounce), with a light handheld drift while playing. */
+.rl-cam{transform-origin:50% 62%;transition:transform 1.4s cubic-bezier(.45,0,.2,1);will-change:transform}
+.rl.s0 .rl-cam{transform-origin:26% 62%;transform:scale(1.24)}.rl.s1 .rl-cam{transform-origin:74% 62%;transform:scale(1.24)}
 .rl.done .rl-cam{transform:none}
-.rl::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent,#000a);pointer-events:none}
-.rl-ch{position:absolute;bottom:9%;width:78%;aspect-ratio:610/950;transform-origin:50% 100%;transition:filter .5s;filter:drop-shadow(0 10px 8px #0006)}
-.rl-ch.c0{left:-13%}.rl-ch.c1{right:-13%}.rl.s0 .c1,.rl.s1 .c0{filter:drop-shadow(0 10px 8px #0006) brightness(.6)}
+.rl-h1{animation:rl-drift 7.3s ease-in-out infinite;animation-play-state:paused}
+.rl-h2{transform:scale(1.05);animation:rl-tremor 1.9s ease-in-out infinite;animation-play-state:paused}
+.rl.on .rl-h1,.rl.on .rl-h2{animation-play-state:running}
+@keyframes rl-drift{0%,100%{transform:translate3d(0,0,0) rotate(0)}20%{transform:translate3d(-.5%,.35%,0) rotate(.14deg)}42%{transform:translate3d(.45%,.55%,0) rotate(-.12deg)}63%{transform:translate3d(-.3%,-.4%,0) rotate(.1deg)}82%{transform:translate3d(.5%,-.2%,0) rotate(-.14deg)}}
+@keyframes rl-tremor{0%,100%{transform:scale(1.05) translate3d(0,0,0)}25%{transform:scale(1.05) translate3d(.14%,-.12%,0)}50%{transform:scale(1.05) translate3d(-.12%,.14%,0)}75%{transform:scale(1.05) translate3d(.12%,.1%,0)}}
+@media(prefers-reduced-motion:reduce){.rl-h1,.rl-h2{animation:none}}
+.rl::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:22%;background:linear-gradient(#0008,transparent);pointer-events:none}
+.rl::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:36%;background:linear-gradient(transparent,#000b);pointer-events:none}
+.rl-ch{position:absolute;bottom:calc(172px + env(safe-area-inset-bottom));width:50%;aspect-ratio:610/950;transform-origin:50% 100%;transition:filter .5s;filter:drop-shadow(0 10px 8px #0006)}
+.rl-ch.c0{left:-6%}.rl-ch.c1{right:-6%}.rl.s0 .c1,.rl.s1 .c0{filter:drop-shadow(0 10px 8px #0006) brightness(.62)}
 .rl-ch img{position:absolute;inset:0;width:100%;height:100%;opacity:0}.rl-ch img.v{opacity:1}
-.rl-title{position:absolute;top:14px;inset-inline:14px;z-index:1;margin:0;padding:9px 12px;border-radius:12px;background:#fff;color:#0b1720;font-weight:800;font-size:18px;text-align:center;animation:rl-in .45s ease-out}
-.rl-cap{position:absolute;z-index:1;bottom:18px;inset-inline:14px;margin:0;text-align:center;color:#fff;font-weight:800;font-size:19px;line-height:1.6;text-shadow:0 2px 0 #000,0 0 10px #000}
-.rl-cap b{display:block;width:max-content;margin:0 auto 4px;padding:0 12px;border-radius:99px;background:#1599d6;font-size:12px;text-shadow:none}
-.rl-cap span{display:inline-block;margin-inline-end:.25em;animation:rl-in .25s both}@keyframes rl-in{from{opacity:0;transform:translateY(8px)}}
-.rl .rl-btn{z-index:2;margin:0;padding:0;border:0;background:none;display:grid;place-items:center;color:#fff}
-.rl-btn span{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#1599d6e6;font-size:30px;box-shadow:0 0 0 10px #1599d644}.rl-p{position:absolute;top:80px;right:14px;font-size:22px;opacity:.8}
-.rl-bar{position:absolute;bottom:0;inset-inline:0;height:4px;background:#fff4;direction:ltr}.rl-bar i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}
+.rl-cap{position:absolute;z-index:2;bottom:calc(98px + env(safe-area-inset-bottom));inset-inline:18px;margin:0;text-align:center;color:#fff;font-weight:800;font-size:21px;line-height:1.65;text-shadow:0 2px 0 #000,0 0 12px #000;pointer-events:none}
+.rl-cap .h{visibility:hidden}
+.rl .rl-btn{z-index:3;margin:0;padding:0;border:0;background:none;display:grid;place-items:center;color:#fff}
+.rl-btn span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#1599d6e6;font-size:32px;box-shadow:0 0 0 10px #1599d644}.rl-p{position:absolute;top:calc(74px + env(safe-area-inset-top));right:16px;font-size:22px;opacity:.75}
+.topbar.reel-on{position:fixed!important;top:0;inset-inline:0;z-index:12;background:transparent!important;box-shadow:none!important;border:0}
+.topbar.reel-on .logo{background:#ffffffe6!important;border-radius:14px;padding:4px 10px;box-shadow:0 4px 14px #0004!important}
 .off{display:grid;justify-items:center;gap:10px;text-align:center;padding:22px;color:#1599d6;font-weight:600}
 .off.full{min-height:58svh;align-content:center}.off span{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#e3f4fd;font-size:34px}.off p{margin:0;max-width:22ch}
 .ix{z-index:9999!important}

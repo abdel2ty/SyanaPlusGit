@@ -81,7 +81,7 @@ export default function Home() {
   </div>;
 
   return <div className="site">
-    <header className={'topbar' + (scrolled ? ' scrolled' : '')}><Logo/><span className="grow"/>
+    <header className={'topbar' + (scrolled ? ' scrolled' : '') + (tab==='reel' ? ' reel-on' : '')}><Logo/><span className="grow"/>
       <Install/>
       <div className="tabs" ref={tabsRef}><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>{TABS.map(([k,n,Ic]) => <button key={k} aria-current={tab===k} onClick={() => { setTab(k); scrollTo(0,0); }}><Ic aria-hidden="true"/>{n}</button>)}</div></header>
 
@@ -113,7 +113,7 @@ export default function Home() {
 
     {tab==='work' && <Gallery active/>}
 
-    {tab==='reel' && <div className="cpage"><Reel/></div>}
+    {tab==='reel' && <Reel/>}
 
     {tab==='help' && (() => { const Q = quick(me ? me.device : device, me ? num(me) : null);
       return <div className="cpage">
