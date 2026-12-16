@@ -166,22 +166,22 @@ export class PhoneScene {
   setExplode(v: number) { v = clamp01(v); if (this.opts.mode === 'stand' && !this.opened) this.firstExplode = v; else this.explodeTarget = v; }
   setLayer(i: number, on: boolean) { this.layerOn[i] = on; this.layers[i].visible = on; if (!on && this.selected && this.parts.get(this.selected)?.def.layer === i) this.select(null); }
   setAuto(on: boolean) { if (this.controls) { this.controls.autoRotate = on && !this.opts.reduced; if (on) this.interacted = false; } }
-  // The faulty part itself is painted solid red, with its own details redrawn in white on top. It ignores depth,
+  // The faulty part is tinted like red glass (see-through), with its own details redrawn in red on top. It ignores depth,
   // so it shows through the glass while the phone is still closed (including on the home card).
   setAlert(id: string | null) {
     this.alertObjs.forEach((o: any) => { o.parent?.remove(o); o.geometry.dispose(); const i = this.lineMats.indexOf(o.material); if (i >= 0) this.lineMats.splice(i, 1); o.material.dispose(); });
     this.alertObjs = []; this.alertFills = []; this.alertId = id;
     const p = id ? this.parts.get(id) : null, solid = id ? SOLIDS[id] : null; if (!p || !solid) return;
-    const add = (geo: THREE.BufferGeometry, color: number, z: number, order: number) => {
-      const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthTest: false, depthWrite: false, fog: false });
-      const m = new THREE.Mesh(geo, mat); m.position.z = z; m.renderOrder = order; m.frustumCulled = false; p.layer.add(m); this.alertObjs.push(m); this.alertFills.push(mat);
+    const add = (geo: THREE.BufferGeometry, color: number, z: number, order: number, opacity: number) => {
+      const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthTest: false, depthWrite: false, fog: false });
+      const m = new THREE.Mesh(geo, mat); m.position.z = z; m.renderOrder = order; m.frustumCulled = false; p.layer.add(m); this.alertObjs.push(m); this.alertFills.push(mat); m.userData.base = opacity;
     };
     for (const { shape, walls } of this.solidShapes(solid)) {
-      add(new THREE.ShapeGeometry(shape, 24), 0xa81d16, solid.z0, 4);
-      for (const w of walls) add(w, 0xc4271f, 0, 4.1);
-      add(new THREE.ShapeGeometry(shape, 24), 0xf0342a, solid.z1, 4.2);
+      add(new THREE.ShapeGeometry(shape, 24), 0xff3b30, solid.z0, 4, 0.08);
+      for (const w of walls) add(w, 0xff3b30, 0, 4.1, 0.24);
+      add(new THREE.ShapeGeometry(shape, 24), 0xff3b30, solid.z1, 4.2, 0.18);
     }
-    const { ls, mat } = this.lines(p.def.main, 1.5, 0.95, 5, false); mat.fog = false; p.layer.add(ls); this.alertObjs.push(ls);
+    const { ls, mat } = this.lines(p.def.main, 1.5, 0.95, 5, false); mat.fog = false; mat.color.set(0xff3b30); mat.linewidth = 2; p.layer.add(ls); this.alertObjs.push(ls);
   }
   private solidShapes(s: Solid) {
     const wall = (pts: number[][]) => {
@@ -300,7 +300,8 @@ export class PhoneScene {
       if (p.faint) p.faint.opacity = (dim ? 0.1 : 0.32) + 0.4 * p.k;
       p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = (p.def.id === this.alertId ? 0 : p.k) * (0.1 + 0.05 * Math.sin(this.time * 4))));
     });
-    const pulse = 0.86 + 0.1 * Math.sin(this.time * 3); this.alertFills.forEach(m => (m.opacity = this.opts.reduced ? 0.92 : pulse));
+    const pulse = this.opts.reduced ? 1 : 1 + 0.25 * Math.sin(this.time * 3);
+    this.alertObjs.forEach((o: any) => { if (o.userData.base) o.material.opacity = o.userData.base * pulse; });
 
     // --- camera
     if (!stand) { this.setPose(this.matPose(reduced ? 0 : Math.sin(this.time * 0.45) * 0.09)); }
