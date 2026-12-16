@@ -176,12 +176,9 @@ export class PhoneScene {
       const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthTest: false, depthWrite: false, fog: false });
       const m = new THREE.Mesh(geo, mat); m.position.z = z; m.renderOrder = order; m.frustumCulled = false; p.layer.add(m); this.alertObjs.push(m); this.alertFills.push(mat); m.userData.base = opacity;
     };
-    for (const { shape, walls } of this.solidShapes(solid)) {
-      add(new THREE.ShapeGeometry(shape, 24), 0xff3b30, solid.z0, 4, 0.08);
-      for (const w of walls) add(w, 0xff3b30, 0, 4.1, 0.24);
-      add(new THREE.ShapeGeometry(shape, 24), 0xff3b30, solid.z1, 4.2, 0.18);
-    }
-    const { ls, mat } = this.lines(p.def.main, 1.5, 0.95, 5, false); mat.fog = false; mat.color.set(0xff3b30); mat.linewidth = 2; p.layer.add(ls); this.alertObjs.push(ls);
+    // one very faint face and no side walls, so the fault reads as part of the drawing
+    for (const { shape } of this.solidShapes(solid)) add(new THREE.ShapeGeometry(shape, 24), 0xff3b30, solid.z1, 4.2, 0.1);
+    const { ls, mat } = this.lines(p.def.main, 1.5, 0.95, 5, false); mat.fog = false; mat.color.set(0xff3b30); ls.userData.follow = p.main; p.layer.add(ls); this.alertObjs.push(ls);
   }
   private solidShapes(s: Solid) {
     const wall = (pts: number[][]) => {
@@ -301,7 +298,7 @@ export class PhoneScene {
       p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = (p.def.id === this.alertId ? 0 : p.k) * (0.1 + 0.05 * Math.sin(this.time * 4))));
     });
     const pulse = this.opts.reduced ? 1 : 1 + 0.25 * Math.sin(this.time * 3);
-    this.alertObjs.forEach((o: any) => { if (o.userData.base) o.material.opacity = o.userData.base * pulse; });
+    this.alertObjs.forEach((o: any) => { if (o.userData.base) o.material.opacity = o.userData.base * pulse; else if (o.userData.follow) o.material.linewidth = o.userData.follow.linewidth; });   // same stroke as the drawing
 
     // --- camera
     if (!stand) { this.setPose(this.matPose(reduced ? 0 : Math.sin(this.time * 0.45) * 0.09)); }

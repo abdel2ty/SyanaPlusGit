@@ -125,9 +125,9 @@ body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
 .rl-cam{transform-origin:50% 62%;will-change:transform}
 /* end: the last frame stays, turns black and white and pushes in on the technician's face (position worked out from the character box) */
 .rl::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:36%;background:linear-gradient(transparent,#000b);pointer-events:none}
-.rl-ch{position:absolute;bottom:calc(172px + env(safe-area-inset-bottom));width:50%;aspect-ratio:610/950;transform-origin:50% 100%;transform:translate3d(0,calc(var(--k,0)*-1.3%),0) rotate(calc(var(--k,0)*var(--d,1)*.6deg)) scale(calc(1 + var(--k,0)*.012));transition:filter 1.2s ease}
+.rl-ch{position:absolute;bottom:calc(172px + env(safe-area-inset-bottom));width:50%;aspect-ratio:610/950}
 .rl-ch::before{content:"";position:absolute;left:10%;right:10%;bottom:-1.5%;height:6%;border-radius:50%;background:radial-gradient(#000a,transparent 70%)}
-.rl-ch.c0{left:-6%;--d:1}.rl-ch.c1{right:-6%;--d:-1}.rl.s0 .c1,.rl.s1 .c0{filter:brightness(.62)}
+.rl-ch.c0{left:-6%}.rl-ch.c1{right:-6%}
 .rl-ch img{position:absolute;inset:0;width:100%;height:100%;opacity:0}.rl-ch img.v{opacity:1}
 /* the line sits above the speakers' heads (heads are lifted by the camera push, hence the vw/dvh terms) */
 .rl-cap{position:absolute;z-index:2;bottom:calc(236px + 101.3vw - 11.4dvh + env(safe-area-inset-bottom));inset-inline:14px;margin:0;text-align:center;color:#fff;font-weight:800;font-size:clamp(15px,4.3vw,18px);line-height:1.6;text-shadow:0 2px 0 #000,0 0 12px #000;pointer-events:none}
@@ -306,16 +306,12 @@ body .site .card.dvc button.dvc-off{display:flex;align-items:center;justify-cont
 .dvc-off svg{flex:none;width:20px;height:20px}.dvc-off span{display:grid}.dvc-off b{font-size:14px;font-weight:400}.dvc-off small{font-size:12px;color:var(--mute)}
 
 /* reel: film grade, speaker light, story progress, subtitle card and end card */
-.rl .rl-bg{filter:saturate(.95) brightness(.82)}
+.rl .rl-bg{opacity:.82}
 .rl-grade{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 78% at 50% 46%,transparent 52%,#02080ecc 100%),linear-gradient(#02080ebb,transparent 20%,transparent 68%,#02080ee6)}
-.rl .rl-ch img{transition:opacity .09s linear;filter:drop-shadow(0 10px 14px #0009)}
-.rl.s0 .c0 img,.rl.s1 .c1 img{filter:drop-shadow(0 0 1px #fff9) drop-shadow(0 0 16px #7fc8f066) drop-shadow(0 10px 14px #0009)}
-.rl.on .rl-ch img.v{transform-origin:50% 100%;animation:rl-breathe 3.4s ease-in-out infinite}
-.rl.on .rl-ch.c1 img.v{animation-delay:-1.7s}
-@keyframes rl-breathe{50%{transform:scale(1.004,1.01)}}
+.rl .rl-ch img{transition:opacity .09s linear}
 .rl .rl-cap{display:grid;justify-items:center;gap:0;font-weight:400;text-shadow:none;z-index:2;animation:rl-up .35s cubic-bezier(.2,.8,.2,1)}
-.rl-cap>p{margin:0;max-width:440px;padding:0 6px;font-size:1.15em;font-weight:800;line-height:1.85;text-wrap:balance;text-shadow:0 1px 2px #000,0 2px 10px #000c,0 0 22px #0009}
-.rl-cap span{display:inline-block;white-space:pre;opacity:0;transform:translateY(5px);transition:opacity .18s ease,transform .22s ease,color .2s}.rl-cap span.said,.rl-cap span.now{opacity:1;transform:none}.rl-cap span.now{color:#ffd45a}
+.rl-cap>p{margin:0;max-width:440px;padding:0 6px;font-size:1.15em;font-weight:800;line-height:1.85;text-wrap:balance;text-shadow:0 1px 4px #000}
+.rl-cap span{color:#ffffff73;transition:color .25s ease}.rl-cap span.said,.rl-cap span.now{color:#fff}
 @keyframes rl-up{from{opacity:0;translate:0 10px}}
 .rl-end{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 28px 110px;background:#04101acc;color:#fff;text-align:center;animation:rl-fade .8s .5s ease both}
 .rl-end img{width:min(210px,56vw);height:auto}.rl-end p{margin:0 0 6px;font-size:17px;line-height:1.8}

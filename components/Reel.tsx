@@ -4,11 +4,11 @@ import { LuPlay, LuPause, LuRotateCcw } from 'react-icons/lu';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { useShop } from '@/lib/shop';
 import { wa } from '@/lib/db';
-import { WORDS, EMPH } from '@/lib/reelData';
+import { WORDS } from '@/lib/reelData';
 
 // One continuous clip, public/sfx/reel.mp3: the two voice files joined with no gap (the second one starts at O).
 // Every time below is in seconds of that single file. who: 0 customer, 1 technician. pose: 1 hand raised, 2 hand raised and open.
-// open: when the hand opens inside the line. Word start times (WORDS) and voice stress (EMPH) come from the audio itself, see lib/reelData.ts.
+// open: when the hand opens inside the line. Word start times (WORDS) come from the audio itself, see lib/reelData.ts.
 const O = 9.27;
 const FIN = 10.0;   // the closing shot (slow zoom + black and white) starts here so it lands as the speech ends
 const REST = 12.33;  // the last word is out: both stand still, mouth closed
@@ -21,10 +21,6 @@ const S = [
   { a: O, b: 999, who: 1, pose: 2, open: 0, text: 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.' },
 ];
 type Seg = (typeof S)[number];
-const E = Array.from({ length: EMPH.length / 2 }, (_, k) => +EMPH.slice(2 * k, 2 * k + 2) / 99);
-// How stressed the voice is at time t (0 calm .. 1 strong accent).
-const stress = (t: number) => { const x = t * 40, k = Math.floor(x); return k < 0 || k >= E.length - 1 ? 0 : E[k] + (E[k + 1] - E[k]) * (x - k); };
-
 // How many words of line j have started being said at time t.
 const spoken = (j: number, t: number) => WORDS[j].filter(at => at <= t).length;
 
@@ -37,7 +33,7 @@ const spring = (s: { p: number; v: number }, to: number, w: number, dt: number) 
 export default function Reel() {
   const shop = useShop(), cam = useRef<HTMLDivElement>(null);
   const au = useRef<HTMLAudioElement>(null), box = useRef<HTMLDivElement>(null);
-  const [i, setI] = useState(-1), [n, setN] = useState(0), [hand, setHand] = useState(1), chars = useRef<(HTMLDivElement | null)[]>([]), k = useRef(0), [playing, setPlaying] = useState(false), [done, setDone] = useState(false), [fin, setFin] = useState(false), [rest, setRest] = useState(false), clock = useRef({ ct: -1, w: 0 });
+  const [i, setI] = useState(-1), [n, setN] = useState(0), [hand, setHand] = useState(1), [playing, setPlaying] = useState(false), [done, setDone] = useState(false), [fin, setFin] = useState(false), [rest, setRest] = useState(false), clock = useRef({ ct: -1, w: 0 });
   const toggle = () => {
     const a = au.current!;
     if (playing) return a.pause();
@@ -66,12 +62,9 @@ export default function Reel() {
       const om = still ? 60 : fin ? 2.3 : 3;
       spring(X, x, om, dt); spring(Y, y, om, dt); spring(Z, z, om, dt);
       if (cam.current) cam.current.style.transform = `translate3d(${X.p.toFixed(2)}px,${Y.p.toFixed(2)}px,0) scale(${Z.p.toFixed(4)})`;
-      // The speaker moves with the voice: only stressed syllables lift them, calm speech leaves them still.
-      const want = j >= 0 && t < REST ? Math.pow(stress(t), 1.5) : 0;
-      k.current += (want - k.current) * (want > k.current ? 0.35 : 0.12);
-      chars.current.forEach((el, w) => el?.style.setProperty('--k', (S[Math.max(j, 0)].who === w && j >= 0 ? k.current : 0).toFixed(3)));
     };
     tick();
+    box.current?.querySelectorAll('img').forEach(im => im.decode().catch(() => {}));   // decoded up front, so a pose change never stalls a frame
     au.current?.play().catch(() => {});   // opening the tab starts it; if the browser refuses, the play button is there
     const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) au.current?.pause(); }, { threshold: 0.25 });
     if (box.current) io.observe(box.current);
@@ -84,7 +77,7 @@ export default function Reel() {
     <audio ref={au} preload="auto" src="/sfx/reel.mp3" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setDone(true); setFin(true); setRest(true); setPlaying(false); }} />
     <div className="rl-cam" ref={cam}><div className="rl-h1"><div className="rl-h2">
       <img className="rl-bg" src="/reel/bg.jpg" alt="" draggable={false} />
-      {[0, 1].map(w => <div key={w} ref={el => { chars.current[w] = el; }} className={'rl-ch c' + w}>
+      {[0, 1].map(w => <div key={w} className={'rl-ch c' + w}>
         {[0, 1, 2].map(p => <img key={p} src={`/reel/${w ? 't' : 'c'}${p}.webp`} alt="" className={p === (line?.who === w ? hand : 0) ? 'v' : ''} />)}
       </div>)}
     </div></div></div>
