@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LuVolume2, LuVolumeX, LuImageOff, LuImages, LuX, LuChevronRight, LuChevronLeft, LuMaximize2, LuCircleCheck, LuCalendarDays } from 'react-icons/lu';
 import { db, when } from '@/lib/db';
 import { cld, cldSet } from '@/lib/cloud';
-import { BEFORE_AFTER, getPref, setPref, unlock } from '@/lib/voice';
+import { BEFORE_AFTER, unlock } from '@/lib/voice';
 import { useVoice, Caption } from './useVoice';
 import SoundBtn from './SoundBtn';
 import { Loader } from './ui';
@@ -85,7 +85,7 @@ function Viewer({ rows, start, origin, onClose }: { rows: any[]; start: number; 
 export default function Gallery({ active }: { active: boolean }) {
   const [rows, setRows] = useState<any[] | null>(null), [failed, setFailed] = useState(false), [has, setHas] = useState(false), [snd, setSnd] = useState(false);
   const [view, setView] = useState<{ i: number; x: string; y: string } | null>(null), [page, setPage] = useState(0), top = useRef<HTMLDivElement>(null);
-  const voice = useVoice(BEFORE_AFTER), played = useRef(false);
+  const voice = useVoice(BEFORE_AFTER);
   useEffect(() => {
     // Show the last copy straight away, then refresh it in the background: the tab opens instantly on a repeat visit.
     let cached = false;
@@ -94,12 +94,10 @@ export default function Gallery({ active }: { active: boolean }) {
       if (!error) { setRows(data || []); try { localStorage.setItem('gallery', JSON.stringify(data || [])); } catch {} return; }
       if (!cached) setFailed(true); });
     fetch(BEFORE_AFTER[0].src, { method: 'HEAD' }).then(r => setHas(r.ok && (r.headers.get('content-type') || '').includes('audio'))).catch(() => {});
-    setSnd(getPref() === 'on');
   }, []);
-  // The comment plays once, the first time the tab is opened, if the visitor chose sound.
-  useEffect(() => { if (active && has && rows?.length && snd && !played.current) { played.current = true; const id = setTimeout(voice.play, 500); return () => clearTimeout(id); } }, [active, has, rows, snd]);
-  useEffect(() => { if (!active || view) voice.stop(); }, [active, view]);
-  const toggle = () => { if (snd) { voice.stop(); setPref('off'); setSnd(false); } else { setPref('on'); unlock(); setSnd(true); voice.play(); } };
+  // The sound is off every time the tab opens: nothing plays until the visitor taps «شغّل الصوت».
+  useEffect(() => { if (!active || view) { voice.stop(); setSnd(false); } }, [active, view]);
+  const toggle = () => { if (snd) { voice.stop(); setSnd(false); } else { unlock(); setSnd(true); voice.play(); } };
   const openAt = (i: number, el: HTMLElement) => { const b = el.getBoundingClientRect(); setView({ i, x: b.left + b.width / 2 + 'px', y: b.top + b.height / 2 + 'px' }); };
   const pages = Math.max(1, Math.ceil((rows?.length || 0) / PER)), at = Math.min(page, pages - 1);
   const goPage = (n: number) => { setPage(n); voice.stop(); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };

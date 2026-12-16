@@ -66,14 +66,12 @@ export default function Home() {
   const saveDevice = (v:string) => { setDevice(v); try { localStorage.setItem('myDevice', v); } catch {} };
   const find = (e:React.FormEvent<HTMLFormElement>) => { e.preventDefault(); const n = toNum(new FormData(e.currentTarget).get('n') as string); if (!n || !rows) return;
     const hit = rows.find(r => num(r) === n); if (hit) { setMiss(''); save(hit.ref); } else setMiss(String(n)); };
+  const fault = me && SHOW_FAULT_WHEN.includes(me.status) ? diagOf(me.fault) : null;
   const stage = me ? STAGES.findIndex(s => s.includes(me.status)) : -1;
 
   const track = <div className="card hero" aria-live="polite" data-rv>
     {me ? <>
-      <small><T>{me.device}</T></small>
-      {diagOf(me.fault) && SHOW_FAULT_WHEN.includes(me.status)
-        ? <><SeeFault slug={me.fault} device={device || me.device} ask={ask}/><p className="tk-now">{AR[me.status]}</p></>
-        : <h1>{AR[me.status]}</h1>}
+      <small><T>{me.device}</T></small><h1>{AR[me.status]}</h1>
       <div className="bar">{STAGES.map((_,i) => <i key={i} className={i<=stage?'on':''} style={{ ['--k' as any]: i }}/>)}</div>
       <dl><div><dt>دورك</dt><dd>{me.turn ?? 'جاهز للاستلام'}</dd></div><div><dt>التكلفة</dt><dd>{me.price==null ? 'بعد الفحص' : <T>{money(me.price)}</T>}</dd></div></dl>
       <button className="link" onClick={() => save('')}>جهاز تاني</button>
@@ -81,6 +79,7 @@ export default function Home() {
       <h1>متابعة الجهاز</h1>
       <form onSubmit={find}>
         <input name="n" inputMode="numeric" autoComplete="off" enterKeyHint="search" placeholder="رقم الإيصال" aria-label="رقم الإيصال" required onChange={() => setMiss('')}/><button>شوف</button></form>
+      <p className="tk-hint">اكتب رقم إيصالك وهنعرض جهازك هنا. بعد ما نفحصه هتلاقي العطل متعلّم باللون الأحمر على الموبايل ثري دي اللي فوق، ودوس عليه تشوف الشرح.</p>
       {miss && <p className="miss">مفيش جهاز بالرقم <bdi dir="ltr">{miss}</bdi> في الطابور حاليًا. اتأكد من رقم الإيصال أو راجعنا في الفرع.</p>}
     </>}
   </div>;
@@ -96,7 +95,8 @@ export default function Home() {
       <div className="colA">
         <label className="card devcard c-dev" data-rv><span>نوع جهازك <small>(اختياري، بيتكتب في رسالة الواتساب)</small></span>
           <input value={device} onChange={e => saveDevice(e.target.value)} placeholder="مثال: آيفون 13 أو سامسونج A54" maxLength={40} autoComplete="off" dir={dirOf(device)} enterKeyHint="done"/></label>
-        <div className="o1 c-mat" data-rv><PhoneLab ask={ask} device={device} fallback={<Mat onPick={setPart} active={part} title="اختار الجزء البايظ">
+        {fault && <div className="c-seefault" data-rv><SeeFault slug={fault.slug} name={me.device} device={device || me.device} ask={ask}/></div>}
+        <div className="o1 c-mat" data-rv><PhoneLab ask={ask} device={device} fault={fault} fallback={<Mat onPick={setPart} active={part} title="اختار الجزء البايظ">
           {part && <a className="pick" data-snd href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/></div>
         <div className="card o3 c-tiles" data-rv><h2>نوع العطل</h2><p className="sub">دوس على العطل وشوف إيه اللي بيحصل جوّه جهازك.</p><div className="tiles">
           {FAULTS.map(([n,d,slug]) => <Link key={n} data-snd href={'/fault/'+slug}><span><Icon d={d}/></span>{n}</Link>)}</div></div>

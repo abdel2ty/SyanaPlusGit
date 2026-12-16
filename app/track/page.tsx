@@ -31,11 +31,10 @@ export default function Track() {
     <Logo/>
     <div className="tk2-card tk2-head">
       <p className="tk2-dev"><bdi>{t.device}</bdi><span>إيصال {num(t)}</span></p>
-      {!ask && diagOf(t.fault) && SHOW_FAULT_WHEN.includes(t.status)
-        ? <><SeeFault slug={t.fault} device={t.device} ask={text => wa(shop.whatsapp, text)}/><p className="tk-now">{SAY[t.status]}</p></>
-        : <h1>{ask ? 'مستنيين ردك على السعر' : SAY[t.status]}</h1>}
+      <h1>{ask ? 'مستنيين ردك على السعر' : SAY[t.status]}</h1>
       <Steps status={t.status}/>
     </div>
+    {SHOW_FAULT_WHEN.includes(t.status) && diagOf(t.fault) && <SeeFault slug={t.fault} name={t.device} device={t.device} ask={text => wa(shop.whatsapp, text)}/>}
     {q && <div className="tk2-card tk2-price" aria-live="polite">
       <span>سعر الإصلاح</span><b>{money(q.amount)}</b>
       {ask && (sure

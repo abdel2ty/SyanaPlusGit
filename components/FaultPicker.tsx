@@ -10,7 +10,7 @@ export default function FaultPicker({ value, busy, onPick }: { value?: string | 
       className={'fp-chip' + (value === d.slug ? ' on' : '')} onClick={() => onPick(value === d.slug ? null : d.slug)}>{d.label}</button>)}</div></div>;
   return <section className="fp" aria-label="تشخيص العطل">
     <div className="fp-head"><h2>العطل بعد الفحص</h2>
-      <p>{cur ? <>العميل بيشوف دلوقتي: <b>{cur.title}</b> بالأحمر على الموبايل ثري دي. دوس تاني على نفس العطل عشان تشيله.</> : 'اختار العطل وهيظهر للعميل زرار «شوف العيب بنفسك» فيه مكان العطل بالأحمر وشرحه.'}</p></div>
+      <p>{cur ? <>العميل بيشوف دلوقتي: <b>{cur.title}</b> متعلّم بخط أحمر على الموبايل ثري دي. دوس تاني على نفس العطل عشان تشيله.</> : 'اختار العطل وهيظهر للعميل زرار «شوف العيب بنفسك» فيه مكان العطل متعلّم بخط أحمر وشرحه.'}</p></div>
     {group('hw', 'قطعة بايظة', LuWrench)}
     {group('sw', 'سوفتوير', LuCpu)}
   </section>;

@@ -341,11 +341,11 @@ Public functions deliberately omit names, phones, IMEI and prices where inapprop
 
 ### Diagnosis: "see the fault yourself"
 
-After diagnosing, the technician picks the fault in the ticket page (`components/FaultPicker.tsx`, saved in `repair_tickets.fault`). While the device is still in the shop, the customer's tracking card (home tab and `/track`) shows a red **«شوف العيب بنفسك»** button (`components/SeeFault.tsx`) instead of the plain status line. It opens the 3D phone with the faulty part drawn in red and pulsing, and a panel explaining the fault (`components/FaultBody.tsx`). Without WebGL it opens the same text in a sheet.
+After diagnosing, the technician picks the fault in the ticket page (`components/FaultPicker.tsx`, saved in `repair_tickets.fault`). Before that the device just shows its status. Once a fault is set (and the device is still in the shop) the home tab shows a calm card above the 3D mat, "جهازك X / العطل: Y" (`components/SeeFault.tsx`), and the phone on the mat gets a thin red outline around the faulty part (red is only ever that outline and small tags, never a fill). Tapping the card or the phone opens the 3D widget on that part with the explanation (`components/FaultBody.tsx`). `/track` shows the same card under the status. Without WebGL the card opens the text in a sheet. The customer finds their device by typing the receipt number in the tracking card (a hint under the field says so).
 
 * All faults live in `lib/diagnosis.ts`: `slug`, admin `label`, `group` (`hw` or `sw`), `part` (the id of the part in `components/phone3d/model.ts` that turns red) and the customer text. Software faults have no part of their own, so they point at the board.
 * To add a fault, add it to `DIAGS` **and** to the `fault_known` check constraint in a new migration. Never rename a slug that is already in use.
-* `PhoneScene.setAlert(partId)` does the red drawing. `Widget` takes an optional `fault` prop.
+* `PhoneScene.setAlert(partId)` draws the red outline. `PhoneLab` and `Widget` take an optional `fault` prop.
 
 ## 12. Admin UI conventions
 

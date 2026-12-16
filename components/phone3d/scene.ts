@@ -59,7 +59,7 @@ export class PhoneScene {
   private ray = new THREE.Raycaster(); private ndc = new THREE.Vector2(); private tmp = new THREE.Vector3();
   private down: { x: number; y: number; t: number } | null = null;
 
-  explode = 0; explodeTarget = 0; selected: string | null = null; alertId: string | null = null;
+  explode = 0; explodeTarget = 0; selected: string | null = null; alertId: string | null = null; private alertLines: { ls: LineSegments2; mat: LineMaterial }[] = [];
   private layerOn = [true, true, true, true, true];
   private t = 0; private dir = 1; private time = 0; private opened = false; private closing = 0; private closedFired = false;
   private interacted = false; private tw: { from: Pose; to: Pose; t: number; dur: number } | null = null; private pendingFocus: string | null = null;
@@ -166,11 +166,20 @@ export class PhoneScene {
   setExplode(v: number) { v = clamp01(v); if (this.opts.mode === 'stand' && !this.opened) this.firstExplode = v; else this.explodeTarget = v; }
   setLayer(i: number, on: boolean) { this.layerOn[i] = on; this.layers[i].visible = on; if (!on && this.selected && this.parts.get(this.selected)?.def.layer === i) this.select(null); }
   setAuto(on: boolean) { if (this.controls) { this.controls.autoRotate = on && !this.opts.reduced; if (on) this.interacted = false; } }
-  // The faulty part: drawn in red (and pulsing) whatever else is selected. Pass null to clear it.
+  // The faulty part gets a thin red outline around each of its boxes (the part itself stays white, so red never takes over the picture).
   setAlert(id: string | null) {
-    this.alertId = id;
-    this.parts.forEach(p => { const c = p.def.id === id ? 0xff3b30 : 0xffffff;
-      p.main?.color.set(c); p.faint?.color.set(c); p.fills.forEach(f => (f.material as THREE.MeshBasicMaterial).color.set(c)); });
+    this.alertLines.forEach(a => { a.ls.parent?.remove(a.ls); a.ls.geometry.dispose(); a.mat.dispose(); const i = this.lineMats.indexOf(a.mat); if (i >= 0) this.lineMats.splice(i, 1); });
+    this.alertLines = []; this.alertId = id;
+    const p = id ? this.parts.get(id) : null; if (!p) return;
+    for (const b of p.def.boxes) {
+      const hw = b.s[0] / 2 + 0.14, hh = b.s[1] / 2 + 0.14, r = Math.min(0.22, hw, hh), z = b.c[2] + 0.03, pts: number[][] = [];
+      // rounded rectangle, walked corner by corner
+      for (const [cx, cy, a0] of [[hw - r, hh - r, 0], [-hw + r, hh - r, Math.PI / 2], [-hw + r, -hh + r, Math.PI], [hw - r, -hh + r, Math.PI * 1.5]] as number[][])
+        for (let k = 0; k <= 6; k++) { const a = a0 + (k / 6) * Math.PI / 2; pts.push([b.c[0] + cx + Math.cos(a) * r, b.c[1] + cy + Math.sin(a) * r, z]); }
+      const arr: number[] = []; for (let k = 0; k < pts.length; k++) arr.push(...pts[k], ...pts[(k + 1) % pts.length]);
+      const { ls, mat } = this.lines(arr, 2.4, 0.95, 4, false); mat.color.set(0xff4d3d); mat.fog = false;
+      p.layer.add(ls); this.alertLines.push({ ls, mat });
+    }
   }
   select(id: string | null) {
     const prev = this.selected; this.selected = id;
@@ -268,13 +277,13 @@ export class PhoneScene {
 
     // --- selection glow
     this.parts.forEach(p => {
-      const sel = this.selected === p.def.id, al = this.alertId === p.def.id, on = sel || al;
-      const dim = (!!this.selected && !sel && !al) || (!this.selected && !!this.alertId && !al);
+      const on = this.selected === p.def.id, dim = !!this.selected && !on;
       p.k += ((on ? 1 : 0) - p.k) * (1 - Math.exp(-dt * 10));
       if (p.main) { p.main.linewidth = (stand ? 1.5 : 1.25) + 1.7 * p.k + this.level * 0.9; p.main.opacity = (dim ? 0.32 : 0.92) + (1 - (dim ? 0.32 : 0.92)) * p.k; }
       if (p.faint) p.faint.opacity = (dim ? 0.1 : 0.32) + 0.4 * p.k;
-      p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = p.k * (al ? 0.2 + 0.12 * Math.sin(this.time * 3.5) : 0.1 + 0.05 * Math.sin(this.time * 4))));
+      p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = p.k * (0.1 + 0.05 * Math.sin(this.time * 4))));
     });
+    const pulse = 0.72 + 0.28 * Math.sin(this.time * 3); this.alertLines.forEach(a => (a.mat.opacity = this.opts.reduced ? 0.95 : pulse));
 
     // --- camera
     if (!stand) { this.setPose(this.matPose(reduced ? 0 : Math.sin(this.time * 0.45) * 0.09)); }

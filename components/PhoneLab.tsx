@@ -16,16 +16,19 @@ const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(pr
 type Ask = (text: string) => string;
 
 // The card on the page: a blue repair mat in 3D with a phone lying on it, drawn in white lines. Tap it to open the widget.
-export default function PhoneLab({ ask, device, fallback }: { ask: Ask; device: string; fallback: React.ReactNode }) {
+// `fault`: the diagnosed fault of the visitor's device. Its part gets a red outline on the card, and the widget opens on it.
+export default function PhoneLab({ ask, device, fallback, fault }: { ask: Ask; device: string; fallback: React.ReactNode; fault?: Diag | null }) {
   const [ok, setOk] = useState(true), [open, setOpen] = useState(false), [origin, setOrigin] = useState({ x: '50%', y: '50%' });
   const cvs = useRef<HTMLCanvasElement>(null), box = useRef<HTMLButtonElement>(null), sc = useRef<PhoneScene | null>(null), openRef = useRef(false), seen = useRef(true);
   openRef.current = open;
+  const faultPart = useRef<string | null>(null); faultPart.current = fault?.part ?? null;
+  useEffect(() => { sc.current?.setAlert(fault?.part ?? null); }, [fault?.part]);
 
   useEffect(() => {
     const c = cvs.current; if (!c) return;
     let s: PhoneScene;
     try { if (!hasWebGL()) throw new Error('no webgl'); s = new PhoneScene(c, { mode: 'mat', reduced: reducedMotion() }); } catch { setOk(false); return; }
-    sc.current = s; s.resize();
+    sc.current = s; s.resize(); s.setAlert(faultPart.current);
     const run = () => { if (seen.current && !openRef.current && !document.hidden) s.start(); else s.stop(); };
     const ro = new ResizeObserver(() => s.resize()); ro.observe(c);
     const io = new IntersectionObserver(([e]) => { seen.current = e.isIntersecting; run(); }, { threshold: 0.05 }); io.observe(c);
@@ -43,7 +46,7 @@ export default function PhoneLab({ ask, device, fallback }: { ask: Ask; device: 
       
       <span className="pl-hint"><LuHand aria-hidden="true" />دوس على الموبايل وشوف جواه</span>
     </button>
-    {open && createPortal(<Widget ask={ask} device={device} origin={origin} onClose={() => setOpen(false)} />, document.body)}
+    {open && createPortal(<Widget ask={ask} device={device} origin={origin} fault={fault ?? undefined} onClose={() => setOpen(false)} />, document.body)}
   </>;
 }
 
