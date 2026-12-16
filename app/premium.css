@@ -241,3 +241,44 @@ body .appshell .fin-x svg{width:12px;height:12px}
 
 /* زر "عرض المزيد" في قايمة قبل وبعد (الأدمن) */
 .ga-more{display:block;width:100%;margin:12px 0 0;min-height:46px;border-radius:14px!important;background:#fff;color:var(--accent);border:1.5px solid var(--accent);font-weight:700}
+
+/* ===== شوف العيب بنفسك (العميل) ===== */
+body .see-fault{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:70px;margin:12px 0 6px;padding:13px 16px;border:0;border-radius:18px!important;color:#fff;text-align:right;font:inherit;cursor:pointer;overflow:hidden;
+  background:linear-gradient(135deg,#ff6b4f 0%,#e5281f 100%);box-shadow:0 12px 26px -10px rgba(229,40,31,.65),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease,box-shadow .2s ease}
+body .see-fault:active{transform:scale(.98)}
+body .see-fault::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(120%);animation:sfShine 3.6s 1s ease-in-out infinite;pointer-events:none}
+.sf-ic{position:relative;flex:none;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.sf-ic svg{width:26px;height:26px}
+.sf-ic::before{content:"";position:absolute;inset:0;border-radius:14px;border:2px solid rgba(255,255,255,.7);animation:sfPulse 2s ease-out infinite}
+.sf-tx{display:grid;gap:2px;min-width:0}
+.sf-tx b{font-size:18px;line-height:1.35;color:#fff}
+.sf-tx small{font-size:13px;line-height:1.4;color:rgba(255,255,255,.92)}
+.tk-now{margin:6px 0 14px;font-size:13px;color:var(--mute)}
+@keyframes sfShine{0%,55%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+@keyframes sfPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+@media(prefers-reduced-motion:reduce){body .see-fault::after,.sf-ic::before{animation:none}}
+
+/* العطل جوه الثري دي */
+.pl-dot.alert::before{background:#ff3b30;box-shadow:0 0 0 2px #fff,0 0 12px 2px rgba(255,59,48,.8)}
+.pl-dot.alert::after{border-color:#ff3b30}
+.pl-alert{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:12px 14px;border:1.5px solid #ffb8b0;border-radius:16px!important;background:#fff1ef;color:#c4201a;text-align:right;font:inherit;cursor:pointer}
+.pl-alert>svg:first-child{flex:none;width:24px;height:24px}
+.pl-alert span{display:grid;flex:1;min-width:0}.pl-alert small{font-size:12px;color:#c4201a;opacity:.85}.pl-alert b{font-size:16px;color:#8f140f}
+.pl-alert>svg:last-child{flex:none;width:18px;height:18px}
+.pl-fault{border:1.5px solid #ffc9c3;background:#fff7f6!important}
+.pl-fault h3{color:#c4201a}
+.pf-tag{display:inline-flex;align-items:center;gap:6px;margin-bottom:6px;padding:4px 11px;border-radius:999px;background:#ff3b30;color:#fff;font-size:12px;font-weight:700}
+.pf-tag svg{width:14px;height:14px}
+.pf-sw{margin:8px 0 4px;padding:10px 12px;border:1px dashed #ff9a90;border-radius:12px;background:#fff;line-height:1.7}
+.pl-fault ul{margin:0;padding-inline-start:20px}.pl-fault li{margin:3px 0}
+.sf-sheet{position:fixed;inset:0;z-index:90;display:grid;align-items:end;background:rgba(10,30,50,.55)}
+.sf-sheet>div{position:relative;max-height:88dvh;overflow:auto;padding:12px;border-radius:22px 22px 0 0;background:#fff}
+.sf-sheet .pl-x{position:sticky;top:0;margin-inline-start:auto;display:grid}
+
+/* ===== اختيار العطل (الأدمن) ===== */
+body .fp{margin:0 0 14px;padding:16px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.fp-head h2{margin:0 0 4px;font-size:17px}.fp-head p{margin:0 0 10px;font-size:13px;line-height:1.7;color:var(--mute)}.fp-head b{color:#c4201a}
+.fp-group{margin-top:10px}.fp-group h3{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:600}.fp-group h3 svg{width:16px;height:16px}
+.fp-chips{display:flex;flex-wrap:wrap;gap:8px}
+body .fp .fp-chip{min-height:40px;height:auto;margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:999px!important;background:#fff;color:var(--ink);font-size:14px;font-weight:500;line-height:1.35;white-space:normal;text-align:center}
+body .fp .fp-chip.on{border-color:#ff3b30;background:#fff1ef;color:#c4201a;font-weight:700;box-shadow:0 0 0 2px rgba(255,59,48,.18)}

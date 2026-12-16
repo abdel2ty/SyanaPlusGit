@@ -59,7 +59,7 @@ export class PhoneScene {
   private ray = new THREE.Raycaster(); private ndc = new THREE.Vector2(); private tmp = new THREE.Vector3();
   private down: { x: number; y: number; t: number } | null = null;
 
-  explode = 0; explodeTarget = 0; selected: string | null = null;
+  explode = 0; explodeTarget = 0; selected: string | null = null; alertId: string | null = null;
   private layerOn = [true, true, true, true, true];
   private t = 0; private dir = 1; private time = 0; private opened = false; private closing = 0; private closedFired = false;
   private interacted = false; private tw: { from: Pose; to: Pose; t: number; dur: number } | null = null; private pendingFocus: string | null = null;
@@ -166,6 +166,12 @@ export class PhoneScene {
   setExplode(v: number) { v = clamp01(v); if (this.opts.mode === 'stand' && !this.opened) this.firstExplode = v; else this.explodeTarget = v; }
   setLayer(i: number, on: boolean) { this.layerOn[i] = on; this.layers[i].visible = on; if (!on && this.selected && this.parts.get(this.selected)?.def.layer === i) this.select(null); }
   setAuto(on: boolean) { if (this.controls) { this.controls.autoRotate = on && !this.opts.reduced; if (on) this.interacted = false; } }
+  // The faulty part: drawn in red (and pulsing) whatever else is selected. Pass null to clear it.
+  setAlert(id: string | null) {
+    this.alertId = id;
+    this.parts.forEach(p => { const c = p.def.id === id ? 0xff3b30 : 0xffffff;
+      p.main?.color.set(c); p.faint?.color.set(c); p.fills.forEach(f => (f.material as THREE.MeshBasicMaterial).color.set(c)); });
+  }
   select(id: string | null) {
     const prev = this.selected; this.selected = id;
     if (id) { this.pendingFocus = id; this.interacted = false; } else { this.pendingFocus = null; if (prev && this.opened && !this.closing) this.goHome(0.7); }
@@ -262,11 +268,12 @@ export class PhoneScene {
 
     // --- selection glow
     this.parts.forEach(p => {
-      const on = this.selected === p.def.id, dim = !!this.selected && !on;
+      const sel = this.selected === p.def.id, al = this.alertId === p.def.id, on = sel || al;
+      const dim = (!!this.selected && !sel && !al) || (!this.selected && !!this.alertId && !al);
       p.k += ((on ? 1 : 0) - p.k) * (1 - Math.exp(-dt * 10));
       if (p.main) { p.main.linewidth = (stand ? 1.5 : 1.25) + 1.7 * p.k + this.level * 0.9; p.main.opacity = (dim ? 0.32 : 0.92) + (1 - (dim ? 0.32 : 0.92)) * p.k; }
       if (p.faint) p.faint.opacity = (dim ? 0.1 : 0.32) + 0.4 * p.k;
-      p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = p.k * (0.1 + 0.05 * Math.sin(this.time * 4))));
+      p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = p.k * (al ? 0.2 + 0.12 * Math.sin(this.time * 3.5) : 0.1 + 0.05 * Math.sin(this.time * 4))));
     });
 
     // --- camera

@@ -6,6 +6,8 @@ import { LuCircleCheck, LuCircleX, LuChevronLeft } from 'react-icons/lu';
 import { Loader, Logo, Steps } from '@/components/ui';
 import { db, run, money, when, AR, num, wa } from '@/lib/db';
 import { useShop } from '@/lib/shop';
+import SeeFault from '@/components/SeeFault';
+import { diagOf, SHOW_FAULT_WHEN } from '@/lib/diagnosis';
 
 const SAY: Record<string,string> = {received:'استلمنا جهازك',diagnosing:'بنفحص جهازك',awaiting_approval:'تم تسجيل ردك',queued:'جهازك في الدور',awaiting_parts:'مستنيين قطعة الغيار',in_progress:'جهازك بيتصلح',testing:'بنجرّب جهازك',ready:'جهازك جاهز، تعالى استلمه',delivered:'اتسلّم',cancelled:'الطلب ملغي'};
 
@@ -29,7 +31,9 @@ export default function Track() {
     <Logo/>
     <div className="tk2-card tk2-head">
       <p className="tk2-dev"><bdi>{t.device}</bdi><span>إيصال {num(t)}</span></p>
-      <h1>{ask ? 'مستنيين ردك على السعر' : SAY[t.status]}</h1>
+      {!ask && diagOf(t.fault) && SHOW_FAULT_WHEN.includes(t.status)
+        ? <><SeeFault slug={t.fault} device={t.device} ask={text => wa(shop.whatsapp, text)}/><p className="tk-now">{SAY[t.status]}</p></>
+        : <h1>{ask ? 'مستنيين ردك على السعر' : SAY[t.status]}</h1>}
       <Steps status={t.status}/>
     </div>
     {q && <div className="tk2-card tk2-price" aria-live="polite">

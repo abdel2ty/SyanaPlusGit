@@ -7,6 +7,7 @@ import { Loader, Steps } from '@/components/ui';
 import { db, run, values, useData, money, when, AR, wa, iso, num } from '@/lib/db';
 import { groupOf, NEXT } from '@/lib/stages';
 import BeforeAfterEditor from '@/components/BeforeAfterEditor';
+import FaultPicker from '@/components/FaultPicker';
 import Finance, { Breakdown, QuoteForm } from '@/components/Finance';
 import { costLines } from '@/lib/money';
 import { toast } from '@/lib/fx';
@@ -76,6 +77,8 @@ export default function Ticket() {
       <div className="tk-cols"><div className="tk-main">
       <section className="next"><small>الخطوة الجاية</small><h2>{title}</h2>{hint && <p>{hint}</p>}{body}
         {CANCELABLE.includes(s) && <button className="link danger" onClick={()=> sure ? go('cancelled')() : setSure(true)}>{sure ? 'متأكد؟ اضغط تاني للإلغاء' : 'إلغاء الجهاز'}</button>}</section>
+
+      {!['delivered','cancelled'].includes(s) && <FaultPicker value={t.fault} busy={busy} onPick={slug=>act(db.from('repair_tickets').update({fault:slug}).eq('id',id))}/>}
 
       <div className="tk-tools">
         <button onClick={()=>open(wa(t.customers.phone, statusMsg(t.customers.full_name, t.brand+' '+t.model, num(t), AR[s], link)))}>إرسال الحالة واتساب</button>

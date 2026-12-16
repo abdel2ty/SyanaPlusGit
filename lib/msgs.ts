@@ -14,6 +14,7 @@ export const partMsg = (part: string, device?: string | null) => `${hi}عندي 
 export const faultMsg = (slug: string, title: string, device?: string | null) => {
   if (slug === 'water') return `${hi}${mine(device)} وقع في المية.`;
   if (slug === 'power') return `${hi}${mine(device)} مش بيفتح.`;
+  if (['software', 'bootloop', 'lock', 'data', 'virus'].includes(slug)) return `${hi}${mine(device)} عنده مشكلة سوفتوير (${title}).`;
   return partMsg(title, device);
 };
 

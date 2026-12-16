@@ -8,6 +8,9 @@ import { PhoneScene, hasWebGL, FIRST_EXPLODE } from './phone3d/scene';
 import { PARTS, LAYERS } from './phone3d/model';
 import { INFO } from './phone3d/info';
 import { partMsg } from '@/lib/msgs';
+import type { Diag } from '@/lib/diagnosis';
+import FaultBody from './FaultBody';
+import { LuTriangleAlert } from 'react-icons/lu';
 
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 type Ask = (text: string) => string;
@@ -45,9 +48,10 @@ export default function PhoneLab({ ask, device, fallback }: { ask: Ask; device: 
 }
 
 // The widget: the phone stands up from the mat, then it can be turned 360 degrees, pulled apart and explored part by part.
-export function Widget({ ask, device, origin, onClose }: { ask: Ask; device: string; origin: { x: string; y: string }; onClose: () => void }) {
+// With `fault`, that part is drawn in red from the start and its panel explains the fault instead of the usual part text.
+export function Widget({ ask, device, origin, onClose, fault }: { ask: Ask; device: string; origin: { x: string; y: string }; onClose: () => void; fault?: Diag }) {
   const cvs = useRef<HTMLCanvasElement>(null), sc = useRef<PhoneScene | null>(null), dots = useRef<Record<string, HTMLButtonElement | null>>({}), pt = useRef({ x: 0, y: 0, show: false });
-  const [sel, setSel] = useState<string | null>(null), [ex, setEx] = useState(FIRST_EXPLODE), [layers, setLayers] = useState([true, true, true, true, true]);
+  const [sel, setSel] = useState<string | null>(fault?.part ?? null), [ex, setEx] = useState(FIRST_EXPLODE), [layers, setLayers] = useState([true, true, true, true, true]);
   const [auto, setAuto] = useState(false), [tip, setTip] = useState(true), [out, setOut] = useState(false), [closing, setClosing] = useState(false);
   const choose = useRef<(id: string | null) => void>(() => {}); choose.current = id => setSel(id);
 
@@ -59,7 +63,7 @@ export function Widget({ ask, device, origin, onClose }: { ask: Ask; device: str
       onFrame: () => { for (const p of PARTS) { const el = dots.current[p.id]; if (!el) continue; s.project(p.id, pt.current); const o = pt.current;
         el.style.transform = `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px)`; el.style.opacity = o.show ? '1' : '0'; el.style.pointerEvents = o.show ? 'auto' : 'none'; } },
     });
-    sc.current = s; s.resize(); s.start();
+    sc.current = s; s.resize(); s.start(); if (fault) s.setAlert(fault.part);
     const ro = new ResizeObserver(() => s.resize()); ro.observe(c);
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     addEventListener('keydown', key); const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
@@ -80,9 +84,9 @@ export function Widget({ ask, device, origin, onClose }: { ask: Ask; device: str
   return <div className={'pl-modal' + (out ? ' out' : '') + (closing ? ' closing' : '')} style={{ ['--ox' as any]: origin.x, ['--oy' as any]: origin.y }} role="dialog" aria-modal="true" aria-label="الموبايل من جوه">
     <div className="pl-stage">
       <canvas ref={cvs} className="pl-canvas" aria-label="موبايل ثري دي، لُفّه بصباعك" />
-      <div className="pl-dots">{PARTS.map(p => <button key={p.id} type="button" ref={el => { dots.current[p.id] = el; }} className={'pl-dot' + (sel === p.id ? ' on' : '')} aria-label={p.name} aria-pressed={sel === p.id}
+      <div className="pl-dots">{PARTS.map(p => <button key={p.id} type="button" ref={el => { dots.current[p.id] = el; }} className={'pl-dot' + (sel === p.id ? ' on' : '') + (fault?.part === p.id ? ' alert' : '')} aria-label={p.name} aria-pressed={sel === p.id}
         onClick={() => setSel(sel === p.id ? null : p.id)}>{sel === p.id && <span className="pl-dl">{p.name}</span>}</button>)}</div>
-      <div className="pl-top"><button type="button" className="pl-x" onClick={close} aria-label="إغلاق"><LuX aria-hidden="true" /></button><b>الموبايل من جوه</b><span style={{ width: 40 }}/></div>
+      <div className="pl-top"><button type="button" className="pl-x" onClick={close} aria-label="إغلاق"><LuX aria-hidden="true" /></button><b>{fault ? 'العطل في جهازك' : 'الموبايل من جوه'}</b><span style={{ width: 40 }}/></div>
       <div className="pl-tools">
         <button type="button" className="pl-x" onClick={() => { sc.current?.goHome(); setSel(null); }} aria-label="ارجع للمنظر الأول" title="ارجع للمنظر الأول"><LuRefreshCw aria-hidden="true" /></button>
         <button type="button" className="pl-x" onClick={() => { sc.current?.setAuto(!auto); setAuto(!auto); }} aria-label={auto ? 'وقّف الدوران' : 'لفّه لوحده'} aria-pressed={auto} title={auto ? 'وقّف الدوران' : 'لفّه لوحده'}>{auto ? <LuPause aria-hidden="true" /> : <LuRotateCw aria-hidden="true" />}</button>
@@ -98,6 +102,7 @@ export function Widget({ ask, device, origin, onClose }: { ask: Ask; device: str
           <button type="button" className="pl-step" onClick={() => setSel(PARTS[(idx + PARTS.length - 1) % PARTS.length].id)} aria-label="الجزء اللي قبله"><LuChevronRight aria-hidden="true" /></button>
           <button type="button" className="pl-step" onClick={() => setSel(PARTS[(idx + 1) % PARTS.length].id)} aria-label="الجزء اللي بعده"><LuChevronLeft aria-hidden="true" /></button>
         </div>
+        {fault && sel === fault.part ? <FaultBody key={sel} d={fault} ask={ask} device={device} /> :
         <div key={sel} className="pl-card2 pl-scroll" aria-live="polite">
           <h3>{part.name}</h3><p>{info.what}</p>
           <h4>أعطال شائعة</h4><p>{info.faults}</p>
@@ -105,8 +110,9 @@ export function Widget({ ask, device, origin, onClose }: { ask: Ask; device: str
           <h4>نصيحة</h4><p>{info.tip}</p>
           <div className="pl-acts"><a className="pl-ask" href={ask(partMsg(part.name, device))} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" />اسأل عن {part.name}</a>
             {info.fault && <Link className="pl-more" href={'/fault/' + info.fault}>شوف العطل بالتفصيل<LuChevronLeft aria-hidden="true" /></Link>}</div>
-        </div>
+        </div>}
       </> : <>
+        {fault && <button type="button" className="pl-alert" onClick={() => setSel(fault.part)}><LuTriangleAlert aria-hidden="true" /><span><small>العطل في جهازك</small><b>{fault.title}</b></span><LuChevronLeft aria-hidden="true" /></button>}
         <label className="pl-row"><span>فكّ الجهاز</span>
           <input type="range" min="0" max="1" step="0.01" value={ex} onChange={e => setEx(Number(e.target.value))} aria-label="فكّ الجهاز" />
           <small>{ex < 0.05 ? 'مركّب' : ex > 0.95 ? 'مفكوك' : Math.round(ex * 100) + '٪'}</small></label>

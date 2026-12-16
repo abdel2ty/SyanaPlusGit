@@ -20,6 +20,8 @@ import Gallery from '@/components/Gallery';
 import Reel from '@/components/Reel';
 import Offline, { useOnline } from '@/components/Offline';
 import Install from '@/components/Install';
+import SeeFault from '@/components/SeeFault';
+import { diagOf, SHOW_FAULT_WHEN } from '@/lib/diagnosis';
 
 const STAGES = [['received','diagnosing'],['awaiting_approval','queued','awaiting_parts'],['in_progress'],['testing'],['ready']];
 const FAULTS: [string, string, string][] = [
@@ -68,7 +70,10 @@ export default function Home() {
 
   const track = <div className="card hero" aria-live="polite" data-rv>
     {me ? <>
-      <small><T>{me.device}</T></small><h1>{AR[me.status]}</h1>
+      <small><T>{me.device}</T></small>
+      {diagOf(me.fault) && SHOW_FAULT_WHEN.includes(me.status)
+        ? <><SeeFault slug={me.fault} device={device || me.device} ask={ask}/><p className="tk-now">{AR[me.status]}</p></>
+        : <h1>{AR[me.status]}</h1>}
       <div className="bar">{STAGES.map((_,i) => <i key={i} className={i<=stage?'on':''} style={{ ['--k' as any]: i }}/>)}</div>
       <dl><div><dt>دورك</dt><dd>{me.turn ?? 'جاهز للاستلام'}</dd></div><div><dt>التكلفة</dt><dd>{me.price==null ? 'بعد الفحص' : <T>{money(me.price)}</T>}</dd></div></dl>
       <button className="link" onClick={() => save('')}>جهاز تاني</button>
