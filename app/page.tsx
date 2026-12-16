@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuChevronLeft, LuChevronsUp, LuImages, LuPlay } from 'react-icons/lu';
+import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuChevronLeft, LuChevronsUp, LuImages, LuPlay, LuSmartphone, LuWrench, LuHand, LuX } from 'react-icons/lu';
 import { db, AR, money, wa, iso, num } from '@/lib/db';
 import { toast, notify } from '@/lib/fx';
 import { useQueue } from '@/lib/useQueue';
@@ -69,12 +69,16 @@ export default function Home() {
   const fault = me && SHOW_FAULT_WHEN.includes(me.status) ? diagOf(me.fault) : null;
   const stage = me ? STAGES.findIndex(s => s.includes(me.status)) : -1;
 
-  const track = <div className="card hero" aria-live="polite" data-rv>
+  const waiting = me?.status === 'awaiting_approval', ready = me?.status === 'ready';
+  const StatusIc = waiting ? LuHand : ready ? LuCircleCheck : LuWrench;
+  const track = <div className={'card ' + (me ? 'dvc' : 'hero')} aria-live="polite" data-rv>
     {me ? <>
-      <small><T>{me.device}</T></small><h1>{AR[me.status]}</h1>
-      <div className="bar">{STAGES.map((_,i) => <i key={i} className={i<=stage?'on':''} style={{ ['--k' as any]: i }}/>)}</div>
-      <dl><div><dt>دورك</dt><dd>{me.turn ?? 'جاهز للاستلام'}</dd></div><div><dt>التكلفة</dt><dd>{me.price==null ? 'بعد الفحص' : <T>{money(me.price)}</T>}</dd></div></dl>
-      <button className="link" onClick={() => save('')}>جهاز تاني</button>
+      <header className="dvc-head"><span className="dvc-ic"><LuSmartphone aria-hidden="true"/></span><div><b><T>{me.device}</T></b><small>إيصال {num(me)}</small></div></header>
+      <div className={'dvc-now' + (waiting ? ' wait' : ready ? ' ok' : '')}><StatusIc aria-hidden="true"/><div><small>حالة الجهاز دلوقتي</small><h1>{AR[me.status]}</h1></div></div>
+      <ol className="dvc-steps">{['استلام', waiting ? 'الموافقة' : 'الدور', 'تصليح', 'تجربة', 'جاهز'].map((n,i) => <li key={i} className={i<stage || ready ? 'done' : i===stage ? 'on' : ''} aria-current={i===stage ? 'step' : undefined}><i/>{n}</li>)}</ol>
+      <dl className="dvc-facts"><div><dt>دورك</dt><dd>{me.turn ?? 'جاهز'}</dd></div><div><dt>{waiting ? 'السعر المطلوب' : 'التكلفة'}</dt><dd>{me.price==null ? 'بعد الفحص' : <T>{money(me.price)}</T>}</dd></div></dl>
+      {waiting && <a className="dvc-reply" data-snd href={ask(`بخصوص جهازي ${iso(me.device)} إيصال ${num(me)}: عايز أرد على السعر.`)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/>رد على السعر على واتساب</a>}
+      <button type="button" className="dvc-off" onClick={() => save('')}><LuX aria-hidden="true"/><span><b>إلغاء متابعة الجهاز ده</b><small>وتقدر تكتب رقم إيصال تاني</small></span></button>
     </> : <>
       <h1>متابعة الجهاز</h1>
       <form onSubmit={find}>
@@ -95,7 +99,7 @@ export default function Home() {
       <div className="colA">
         <label className="card devcard c-dev" data-rv><span>نوع جهازك <small>(اختياري، بيتكتب في رسالة الواتساب)</small></span>
           <input value={device} onChange={e => saveDevice(e.target.value)} placeholder="مثال: آيفون 13 أو سامسونج A54" maxLength={40} autoComplete="off" dir={dirOf(device)} enterKeyHint="done"/></label>
-        {fault && <div className="c-seefault" data-rv><SeeFault slug={fault.slug} name={me.device} device={device || me.device} ask={ask}/></div>}
+        {fault && <div className="c-seefault" data-rv><SeeFault key={me.ref} slug={fault.slug} name={me.device} device={device || me.device} ask={ask}/></div>}
         <div className="o1 c-mat" data-rv><PhoneLab ask={ask} device={device} fault={fault} fallback={<Mat onPick={setPart} active={part} title="اختار الجزء البايظ">
           {part && <a className="pick" data-snd href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/></div>
         <div className="card o3 c-tiles" data-rv><h2>نوع العطل</h2><p className="sub">دوس على العطل وشوف إيه اللي بيحصل جوّه جهازك.</p><div className="tiles">

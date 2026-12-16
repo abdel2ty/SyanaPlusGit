@@ -10,7 +10,7 @@ const Widget = dynamic(() => import('./PhoneLab').then(m => m.Widget), { ssr: fa
 const webgl = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
 
 // "Your device: X, the fault is Y": shown above the 3D phone once the technician has picked the fault.
-// Tapping it opens the 3D phone with that part outlined in red and the explanation next to it.
+// Tapping it opens the 3D phone with that part painted red and the explanation next to it.
 export default function SeeFault({ slug, name, device, ask }: { slug?: string | null; name: string; device: string; ask: (text: string) => string }) {
   const d = diagOf(slug), btn = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false), [origin, setOrigin] = useState({ x: '50%', y: '50%' });

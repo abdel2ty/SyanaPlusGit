@@ -1,12 +1,16 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { LuPlay, LuPause, LuRotateCcw } from 'react-icons/lu';
+import { FaWhatsapp } from 'react-icons/fa6';
+import { useShop } from '@/lib/shop';
+import { wa } from '@/lib/db';
 import { SYNC, EMPH } from '@/lib/reelData';
 
 // One continuous clip, public/sfx/reel.mp3: the two voice files joined with no gap (the second one starts at O).
 // Every time below is in seconds of that single file. who: 0 customer, 1 technician. pose: 1 hand raised, 2 hand raised and open.
 // open: when the hand opens inside the line. Word timings (SYNC) and voice stress (EMPH) come from the audio itself, see lib/reelData.ts.
 const O = 9.27;
+const NAMES = ['الزبون', 'الفني'];
 const FIN = 10.0;   // the closing shot (slow zoom + black and white) starts here so it lands as the speech ends
 const REST = 12.33;  // the last word is out: both stand still, mouth closed
 const LEAD = 0.1;   // text is drawn a touch ahead of the voice so it never reads late
@@ -30,6 +34,7 @@ const typed = (s: Seg, t: number) => {
 };
 
 export default function Reel() {
+  const shop = useShop(), bar = useRef<HTMLDivElement>(null);
   const au = useRef<HTMLAudioElement>(null), box = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(-1), [n, setN] = useState(0), [hand, setHand] = useState(1), chars = useRef<(HTMLDivElement | null)[]>([]), k = useRef(0), [playing, setPlaying] = useState(false), [done, setDone] = useState(false), [fin, setFin] = useState(false), [rest, setRest] = useState(false), clock = useRef({ ct: -1, w: 0 });
   const toggle = () => {
@@ -48,6 +53,10 @@ export default function Reel() {
       const t = a.paused || a.ended ? a.currentTime : c.ct + Math.min(0.25, (now - c.w) / 1000);
       const j = a.paused || a.ended ? -1 : S.findIndex(s => t >= s.a && t < s.b);
       if (j >= 0) { setI(j); setN(typed(S[j], t + LEAD)); setHand(t >= S[j].open ? 2 : S[j].pose); if (t >= FIN) setFin(true); if (t >= REST) setRest(true); }
+      // story-style progress: one segment per line
+      const end = a.duration || REST;
+      bar.current?.querySelectorAll<HTMLElement>('i').forEach((el, x) => { const from = S[x].a, to = Math.min(S[x].b, end);
+        el.style.setProperty('--p', (a.ended ? 1 : Math.max(0, Math.min(1, (t - from) / (to - from)))).toFixed(3)); });
       // The speaker moves with the voice: only stressed syllables lift them, calm speech leaves them still.
       const want = j >= 0 && t < REST ? Math.pow(stress(t), 1.5) : 0;
       k.current += (want - k.current) * (want > k.current ? 0.35 : 0.12);
@@ -63,7 +72,7 @@ export default function Reel() {
   const line = rest ? null : i >= 0 ? S[i] : null;
   let pos = 0;
 
-  return <div ref={box} className={'rl' + (line ? ' s' + line.who : '') + (fin ? ' fin' : '') + (playing ? ' on' : '')}>
+  return <div ref={box} className={'rl' + (line ? ' s' + line.who : '') + (fin ? ' fin' : '') + (playing ? ' on' : '') + (done ? ' end' : '')}>
     <audio ref={au} preload="auto" src="/sfx/reel.mp3" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setDone(true); setFin(true); setRest(true); setPlaying(false); }} />
     <div className="rl-cam"><div className="rl-h1"><div className="rl-h2">
       <img className="rl-bg" src="/reel/bg.jpg" alt="" draggable={false} />
@@ -71,11 +80,20 @@ export default function Reel() {
         {[0, 1, 2].map(p => <img key={p} src={`/reel/${w ? 't' : 'c'}${p}.webp`} alt="" className={p === (line?.who === w ? hand : 0) ? 'v' : ''} />)}
       </div>)}
     </div></div></div>
-    {line && <p key={i} className="rl-cap" aria-live="off">{line.text.split(' ').map((w, k) => {
-      const at = pos; pos += w.length + 1; const v = Math.max(0, Math.min(w.length, n - at));
-      return <span key={k}>{w.slice(0, v)}<span className="h">{w.slice(v)}</span>{' '}</span>;
-    })}</p>}
+    <div className="rl-grade" aria-hidden="true" />
+    <div className="rl-prog" ref={bar} aria-hidden="true">{S.map((s, x) => <i key={x} style={{ flexGrow: Math.min(s.b, REST) - s.a }} />)}</div>
+    {line && !done && <div key={i} className={'rl-cap w' + line.who}><b>{NAMES[line.who]}</b><p aria-live="off">{line.text.split(' ').map((w, k) => {
+      // the whole line is laid out from the start; words light up as they are said
+      const at = pos; pos += w.length + 1;
+      return <span key={k} className={n >= at + w.length ? 'said' : n > at ? 'now' : ''}>{w}{' '}</span>;
+    })}</p></div>}
     <button type="button" className="rl-btn" onClick={toggle} aria-label={playing ? 'وقّف' : 'شغّل الفيديو'}>
-      {!playing && <span>{done ? <LuRotateCcw /> : <LuPlay />}</span>}{playing && <LuPause className="rl-p" />}</button>
+      {!playing && !done && <span><LuPlay /></span>}{playing && <LuPause className="rl-p" />}</button>
+    {done && <div className="rl-end">
+      <img src="/logo-white.png" alt="صيانة بلس" />
+      <p>عندك عطل؟ اسأل عن سعره قبل ما تصلّح.</p>
+      <a className="rl-wa" data-snd href={wa(shop.whatsapp, 'عايز أعرف سعر تصليح جهازي.')} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" />اسأل على واتساب</a>
+      <button type="button" className="rl-again" onClick={toggle}><LuRotateCcw aria-hidden="true" />شوفه تاني</button>
+    </div>}
   </div>;
 }

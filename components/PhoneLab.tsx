@@ -16,7 +16,7 @@ const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(pr
 type Ask = (text: string) => string;
 
 // The card on the page: a blue repair mat in 3D with a phone lying on it, drawn in white lines. Tap it to open the widget.
-// `fault`: the diagnosed fault of the visitor's device. Its part gets a red outline on the card, and the widget opens on it.
+// `fault`: the diagnosed fault of the visitor's device. Its part is painted red on the card, and the widget opens on it.
 export default function PhoneLab({ ask, device, fallback, fault }: { ask: Ask; device: string; fallback: React.ReactNode; fault?: Diag | null }) {
   const [ok, setOk] = useState(true), [open, setOpen] = useState(false), [origin, setOrigin] = useState({ x: '50%', y: '50%' });
   const cvs = useRef<HTMLCanvasElement>(null), box = useRef<HTMLButtonElement>(null), sc = useRef<PhoneScene | null>(null), openRef = useRef(false), seen = useRef(true);
@@ -44,7 +44,8 @@ export default function PhoneLab({ ask, device, fallback, fault }: { ask: Ask; d
     <button ref={box} type="button" className="pl-card" onClick={openLab} aria-label="افتح الموبايل ثري دي وشوف كل جزء جواه">
       <canvas ref={cvs} className="pl-canvas" aria-hidden="true" />
       
-      <span className="pl-hint"><LuHand aria-hidden="true" />دوس على الموبايل وشوف جواه</span>
+      {fault && <span className="pl-fchip"><i aria-hidden="true" />العطل: {fault.title}</span>}
+      <span className="pl-hint"><LuHand aria-hidden="true" />{fault ? 'دوس وشوف العطل' : 'دوس على الموبايل وشوف جواه'}</span>
     </button>
     {open && createPortal(<Widget ask={ask} device={device} origin={origin} fault={fault ?? undefined} onClose={() => setOpen(false)} />, document.body)}
   </>;

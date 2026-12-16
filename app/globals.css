@@ -750,7 +750,7 @@ button:active,.btn:active,.pick:active,.wa-cta:active,.tiles a:active{transform:
 .pl-card2 small{display:block;color:var(--mute);line-height:1.8}
 .pl-help ul{margin:6px 0 0;padding-inline-start:20px;line-height:1.9;color:var(--ink)}
 .pl-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.pl-ask,.pl-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none}
+.pl-ask,.pl-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;font-weight:400;font-size:14px;text-decoration:none}
 .pl-ask{background:var(--accent);color:#fff}.pl-ask svg{width:18px;height:18px}
 .pl-more{border:2px solid var(--accent);color:var(--deep)}.pl-more svg{width:16px;height:16px}
 

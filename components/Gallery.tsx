@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { LuVolume2, LuVolumeX, LuImageOff, LuImages, LuX, LuChevronRight, LuChevronLeft, LuMaximize2, LuCircleCheck, LuCalendarDays } from 'react-icons/lu';
 import { db, when } from '@/lib/db';
 import { cld, cldSet } from '@/lib/cloud';
@@ -22,7 +23,8 @@ export function Compare({ before, after, device, fit = false, dir = 1 }: { befor
   const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setAnim(false); };
   useEffect(() => {
     const el = box.current; if (!el) return;
-    if (!('IntersectionObserver' in window)) { setNear(true); setP(REST); return; }
+    // In the full-screen view the photos are the whole point: no lazy loading, no demo.
+    if (fit || !('IntersectionObserver' in window)) { setNear(true); setP(REST); return; }
     // Photos are only requested when the card is about to be seen, not when the whole page renders.
     const load = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); load.disconnect(); } }, { rootMargin: '300px 0px' });
     const demo = new IntersectionObserver(([e]) => {
@@ -39,7 +41,9 @@ export function Compare({ before, after, device, fit = false, dir = 1 }: { befor
   const move = (x: number) => { const r = box.current!.getBoundingClientRect(); setP(Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100))); };
   if (bad) return <div className="ba-img ba-bad"><LuImageOff aria-hidden="true" />الصورة مش بتفتح</div>;
   const sizes = fit ? '100vw' : '(min-width:700px) 340px, 100vw', w = fit ? 1600 : 720;
-  const img = (src: string, alt: string, cls?: string) => <img className={cls} src={cld(src, w)} srcSet={cldSet(src, fit ? [960, 1600] : [480, 720, 960])} sizes={sizes} alt={alt} decoding="async" draggable={false} onError={() => setBad(true)} />;
+  const img = (src: string, alt: string, cls?: string) => <img className={cls} src={cld(src, w)} srcSet={cldSet(src, fit ? [960, 1600] : [480, 720, 960])} sizes={sizes} alt={alt} decoding="async" draggable={false} onError={e => { const el = e.currentTarget;
+    // If the resized copy is refused, try the original link once before giving up.
+    if (el.dataset.raw) return setBad(true); el.dataset.raw = '1'; el.removeAttribute('srcset'); el.src = src; }} />;
   // Only the round handle moves the beam. Touching the photo or the line itself does nothing, so scrolling past a card never disturbs it.
   return <div ref={box} className={'ba-img' + (anim ? ' anim' : '') + (fit ? ' fit' : '')} style={{ ['--p' as any]: p + '%' }}>
     {near && <>{img(before, 'قبل: ' + device)}{img(after, 'بعد: ' + device, 'ba-top')}</>}
@@ -63,7 +67,7 @@ function Viewer({ rows, start, origin, onClose }: { rows: any[]; start: number; 
     addEventListener('keydown', key); const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
     return () => { removeEventListener('keydown', key); document.body.style.overflow = prev; };
   }, []);
-  return <div className={'pl-modal' + (out ? ' out' : '')} style={{ ['--ox' as any]: origin.x, ['--oy' as any]: origin.y }} role="dialog" aria-modal="true" aria-label={'قبل وبعد: ' + r.device}>
+  return createPortal(<div className={'pl-modal ba-modal' + (out ? ' out' : '')} style={{ ['--ox' as any]: origin.x, ['--oy' as any]: origin.y }} role="dialog" aria-modal="true" aria-label={'قبل وبعد: ' + r.device}>
     <div className="pl-stage ba-vstage">
       <div className="ba-vwrap"><Compare key={r.id} before={r.before_url} after={r.after_url} device={r.device} fit /></div>
       <div className="pl-top"><button type="button" className="pl-x" onClick={close} aria-label="إغلاق"><LuX aria-hidden="true" /></button><b>قبل وبعد</b></div>
@@ -79,7 +83,7 @@ function Viewer({ rows, start, origin, onClose }: { rows: any[]; start: number; 
         <h4>اللي اتعمل في الجهاز</h4>
         {todo.length ? <ul className="ba-done">{todo.map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}</ul> : <p>صيانة وفحص كامل قبل التسليم.</p>}</div>
     </div>
-  </div>;
+  </div>, document.body);
 }
 
 export default function Gallery({ active }: { active: boolean }) {

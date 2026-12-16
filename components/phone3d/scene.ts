@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
-import { PARTS, W, H, Lines, type PartDef } from './model';
+import { PARTS, W, H, Lines, SOLIDS, rrectPts, type PartDef, type Solid } from './model';
 import { buildMat, SEAT, MAT_W, MAT_D, MAT_TOP } from './matModel';
 
 export const BG_LIGHT = '#eaf5fb', BG_DEEP = '#1779b0', FIRST_EXPLODE = 0.55;
@@ -59,7 +59,7 @@ export class PhoneScene {
   private ray = new THREE.Raycaster(); private ndc = new THREE.Vector2(); private tmp = new THREE.Vector3();
   private down: { x: number; y: number; t: number } | null = null;
 
-  explode = 0; explodeTarget = 0; selected: string | null = null; alertId: string | null = null; private alertLines: { ls: LineSegments2; mat: LineMaterial }[] = [];
+  explode = 0; explodeTarget = 0; selected: string | null = null; alertId: string | null = null; private alertObjs: THREE.Object3D[] = []; private alertFills: THREE.MeshBasicMaterial[] = [];
   private layerOn = [true, true, true, true, true];
   private t = 0; private dir = 1; private time = 0; private opened = false; private closing = 0; private closedFired = false;
   private interacted = false; private tw: { from: Pose; to: Pose; t: number; dur: number } | null = null; private pendingFocus: string | null = null;
@@ -166,20 +166,37 @@ export class PhoneScene {
   setExplode(v: number) { v = clamp01(v); if (this.opts.mode === 'stand' && !this.opened) this.firstExplode = v; else this.explodeTarget = v; }
   setLayer(i: number, on: boolean) { this.layerOn[i] = on; this.layers[i].visible = on; if (!on && this.selected && this.parts.get(this.selected)?.def.layer === i) this.select(null); }
   setAuto(on: boolean) { if (this.controls) { this.controls.autoRotate = on && !this.opts.reduced; if (on) this.interacted = false; } }
-  // The faulty part gets a thin red outline around each of its boxes (the part itself stays white, so red never takes over the picture).
+  // The faulty part itself is painted solid red, with its own details redrawn in white on top. It ignores depth,
+  // so it shows through the glass while the phone is still closed (including on the home card).
   setAlert(id: string | null) {
-    this.alertLines.forEach(a => { a.ls.parent?.remove(a.ls); a.ls.geometry.dispose(); a.mat.dispose(); const i = this.lineMats.indexOf(a.mat); if (i >= 0) this.lineMats.splice(i, 1); });
-    this.alertLines = []; this.alertId = id;
-    const p = id ? this.parts.get(id) : null; if (!p) return;
-    for (const b of p.def.boxes) {
-      const hw = b.s[0] / 2 + 0.14, hh = b.s[1] / 2 + 0.14, r = Math.min(0.22, hw, hh), z = b.c[2] + 0.03, pts: number[][] = [];
-      // rounded rectangle, walked corner by corner
-      for (const [cx, cy, a0] of [[hw - r, hh - r, 0], [-hw + r, hh - r, Math.PI / 2], [-hw + r, -hh + r, Math.PI], [hw - r, -hh + r, Math.PI * 1.5]] as number[][])
-        for (let k = 0; k <= 6; k++) { const a = a0 + (k / 6) * Math.PI / 2; pts.push([b.c[0] + cx + Math.cos(a) * r, b.c[1] + cy + Math.sin(a) * r, z]); }
-      const arr: number[] = []; for (let k = 0; k < pts.length; k++) arr.push(...pts[k], ...pts[(k + 1) % pts.length]);
-      const { ls, mat } = this.lines(arr, 2.4, 0.95, 4, false); mat.color.set(0xff4d3d); mat.fog = false;
-      p.layer.add(ls); this.alertLines.push({ ls, mat });
+    this.alertObjs.forEach((o: any) => { o.parent?.remove(o); o.geometry.dispose(); const i = this.lineMats.indexOf(o.material); if (i >= 0) this.lineMats.splice(i, 1); o.material.dispose(); });
+    this.alertObjs = []; this.alertFills = []; this.alertId = id;
+    const p = id ? this.parts.get(id) : null, solid = id ? SOLIDS[id] : null; if (!p || !solid) return;
+    const add = (geo: THREE.BufferGeometry, color: number, z: number, order: number) => {
+      const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthTest: false, depthWrite: false, fog: false });
+      const m = new THREE.Mesh(geo, mat); m.position.z = z; m.renderOrder = order; m.frustumCulled = false; p.layer.add(m); this.alertObjs.push(m); this.alertFills.push(mat);
+    };
+    for (const { shape, walls } of this.solidShapes(solid)) {
+      add(new THREE.ShapeGeometry(shape, 24), 0xa81d16, solid.z0, 4);
+      for (const w of walls) add(w, 0xc4271f, 0, 4.1);
+      add(new THREE.ShapeGeometry(shape, 24), 0xf0342a, solid.z1, 4.2);
     }
+    const { ls, mat } = this.lines(p.def.main, 1.5, 0.95, 5, false); mat.fog = false; p.layer.add(ls); this.alertObjs.push(ls);
+  }
+  private solidShapes(s: Solid) {
+    const wall = (pts: number[][]) => {
+      const v: number[] = [];
+      pts.forEach(([x, y], i) => { const [u, w] = pts[(i + 1) % pts.length]; v.push(x, y, s.z0, u, w, s.z0, u, w, s.z1, x, y, s.z0, u, w, s.z1, x, y, s.z1); });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return g;
+    };
+    const shapeOf = (pts: number[][]) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+    if (s.ring) {
+      const [x, y, r0, r1] = s.ring, circle = (r: number) => Array.from({ length: 48 }, (_, i) => [x + Math.cos(i / 48 * Math.PI * 2) * r, y + Math.sin(i / 48 * Math.PI * 2) * r]);
+      const shape = shapeOf(circle(r1)); shape.holes.push(new THREE.Path(circle(r0).map(([u, w]) => new THREE.Vector2(u, w))));
+      return [{ shape, walls: [wall(circle(r1)), wall(circle(r0))] }];
+    }
+    const outlines: number[][][] = s.poly ? [s.poly] : s.r!.map(([x, y, w, h, r]) => rrectPts(x, y, w, h, r, 0).map(q => [q[0], q[1]]));
+    return outlines.map(pts => ({ shape: shapeOf(pts), walls: [wall(pts)] }));
   }
   select(id: string | null) {
     const prev = this.selected; this.selected = id;
@@ -281,9 +298,9 @@ export class PhoneScene {
       p.k += ((on ? 1 : 0) - p.k) * (1 - Math.exp(-dt * 10));
       if (p.main) { p.main.linewidth = (stand ? 1.5 : 1.25) + 1.7 * p.k + this.level * 0.9; p.main.opacity = (dim ? 0.32 : 0.92) + (1 - (dim ? 0.32 : 0.92)) * p.k; }
       if (p.faint) p.faint.opacity = (dim ? 0.1 : 0.32) + 0.4 * p.k;
-      p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = p.k * (0.1 + 0.05 * Math.sin(this.time * 4))));
+      p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = (p.def.id === this.alertId ? 0 : p.k) * (0.1 + 0.05 * Math.sin(this.time * 4))));
     });
-    const pulse = 0.72 + 0.28 * Math.sin(this.time * 3); this.alertLines.forEach(a => (a.mat.opacity = this.opts.reduced ? 0.95 : pulse));
+    const pulse = 0.86 + 0.1 * Math.sin(this.time * 3); this.alertFills.forEach(m => (m.opacity = this.opts.reduced ? 0.92 : pulse));
 
     // --- camera
     if (!stand) { this.setPose(this.matPose(reduced ? 0 : Math.sin(this.time * 0.45) * 0.09)); }
