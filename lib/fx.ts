@@ -21,6 +21,6 @@ export function notify(title: string, body = '') {
     const old = document.title; document.title = '● ' + title;
     const back = () => { if (!document.hidden) { document.title = old; document.removeEventListener('visibilitychange', back); } };
     document.addEventListener('visibilitychange', back);
-    try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body, icon: '/icon-192.png', tag: 'siana-status' }); } catch {}
+    try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body, icon: '/icon-192.png', tag: 'syana-status' }); } catch {}
   }
 }

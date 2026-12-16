@@ -1,6 +1,8 @@
 // Photos are only links (for example Cloudinary). These helpers check a link and ask Cloudinary for a lighter copy.
 export const okUrl = (u: string) => /^https:\/\/\S+$/i.test(u.trim());
-export const cld = (u: string, w = 900) => /^https:\/\/res\.cloudinary\.com\//.test(u) ? u.replace(/\/upload\/(v\d+\/)/, `/upload/f_auto,q_auto,w_${w}/$1`) : u;
+export const cld = (u: string, w = 900) => /^https:\/\/res\.cloudinary\.com\//.test(u) ? u.replace(/\/upload\/(v\d+\/)/, `/upload/f_auto,q_auto:eco,w_${w}/$1`) : u;
+// Several widths of the same photo, so a phone downloads the 480 px copy instead of the 900 px one. Empty for links that are not Cloudinary.
+export const cldSet = (u: string, ws = [480, 720, 960]) => /^https:\/\/res\.cloudinary\.com\//.test(u) ? ws.map(w => `${cld(u, w)} ${w}w`).join(', ') : undefined;
 
 // Optional direct upload from the admin: set NEXT_PUBLIC_CLOUDINARY_CLOUD and NEXT_PUBLIC_CLOUDINARY_PRESET (an UNSIGNED preset) and the camera button appears.
 const CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD, PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_PRESET;
@@ -16,7 +18,7 @@ async function shrink(file: File): Promise<Blob> {
 }
 export async function uploadPhoto(file: File): Promise<string> {
   if (!canUpload) throw new Error('not configured');
-  const f = new FormData(); f.append('file', await shrink(file)); f.append('upload_preset', PRESET!); f.append('folder', 'siana-plus');
+  const f = new FormData(); f.append('file', await shrink(file)); f.append('upload_preset', PRESET!); f.append('folder', 'syana-plus');
   const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`, { method: 'POST', body: f }), j = await r.json().catch(() => ({}));
   if (!r.ok || !j.secure_url) throw new Error(j?.error?.message || 'upload failed');
   return j.secure_url as string;

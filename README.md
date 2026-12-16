@@ -331,7 +331,7 @@ Public functions deliberately omit names, phones, IMEI and prices where inapprop
 * **Home** — hero, six common faults, the 3D phone lab, queue summary, the customer's own device card (receipt number is remembered in `localStorage`).
 * **Queue** — refreshes every 20 s while visible and on tab focus (`useQueue`). Alerts the customer (vibration, beep, title flash, system notification if allowed) when their own status changes.
 * **Tracking** (`/track?ref=…&token=…`) — needs **both** the reference and the secret token from the customer's link/QR; lets the customer approve or reject the price.
-* **Before / after** — draggable reveal slider (only the round handle moves it, so scrolling past never disturbs it), full-screen detail viewer, optional voice comment with live captions.
+* **Before / after** — draggable reveal slider (only the round handle moves it, so scrolling past never disturbs it). When a card scrolls into view the beam sweeps across and back twice, then rests in the middle (`REST`, `LEG` in `Gallery.tsx`; skipped with reduced motion). Photos are requested only for cards near the viewport, at 480–960 px (`cldSet`), 8 cards per page; the last gallery is cached in `localStorage` so the tab opens instantly, full-screen detail viewer, optional voice comment with live captions.
 * **Video** (`Reel.tsx`) — a single audio file drives a captioned two-character scene.
 * **Faults** — `lib/faults.ts` holds the copy, `components/phone/*` the illustrations.
 * **Desktop gate** — `PhoneOnly.tsx` shows a "made for mobile" notice when the physical screen is ≥ 600 px.
@@ -353,8 +353,8 @@ Public functions deliberately omit names, phones, IMEI and prices where inapprop
 ## 13. PWA, offline and push notifications
 
 * **Manifest:** `app/manifest.ts` (standalone, RTL, maskable icon).
-* **Service worker:** `public/sw.js`, registered in production only. At install it fetches `public/precache.json` (written by `scripts/precache.mjs` after every build) and caches the listed pages, `public/` files and `.next/static` assets. Navigations are network-first with cache fallback and `/offline.html` as the last resort. Supabase RPC calls (POST) are never cached. Audio is served from cache with HTTP range support.
-* **Cache versioning:** bump the `C = 'siana-v4'` constant in `sw.js` when you need to force-refresh clients.
+* **Service worker:** `public/sw.js`, registered in production only, after the page has loaded. At install it caches only `/` and `/offline.html`; once the page is idle it sends a `warm` message and the worker fetches `public/precache.json` (written by `scripts/precache.mjs` after every build) to cache the remaining pages, `public/` files and `.next/static` assets. Audio under `/sfx/` is warmed only on a 4g connection; nothing is warmed when Data Saver or 2g is on. Navigations are network-first with cache fallback and `/offline.html` as the last resort. Supabase RPC calls (POST) are never cached. Audio is served from cache with HTTP range support.
+* **Cache versioning:** bump the `C = 'syana-v5'` constant in `sw.js` when you need to force-refresh clients.
 * **Admin push:** when a customer answers a quote, a trigger on `quotations` (`push_on_decision`) calls `POST /api/push` through `pg_net` with the registered subscriptions; the route signs and sends with `web-push`. Failure to notify never blocks the customer's answer (the trigger swallows errors). While the app is open, `Decisions.tsx` also polls every 10 s and shows persistent cards.
 * If you add public pages, add them to the `pages` list in `scripts/precache.mjs`.
 
@@ -365,7 +365,7 @@ Public functions deliberately omit names, phones, IMEI and prices where inapprop
 Photos are **never stored in the database or in Supabase Storage** — only `https://` links (constraint `photo_links_https`). Two ways to add them in the ticket page:
 
 * Paste links, or
-* Enable Cloudinary (`NEXT_PUBLIC_CLOUDINARY_*`): the camera button shrinks the image to 1600 px in the browser and uploads it with an **unsigned** preset to the `siana-plus` folder. `cld()` requests lighter copies (`f_auto,q_auto,w_…`) for display.
+* Enable Cloudinary (`NEXT_PUBLIC_CLOUDINARY_*`): the camera button shrinks the image to 1600 px in the browser and uploads it with an **unsigned** preset to the `syana-plus` folder. `cld()` requests lighter copies (`f_auto,q_auto,w_…`) for display.
 
 A job appears publicly only when both photos exist, `show_in_gallery` is true and the status is `ready` or `delivered` (max 30 newest).
 

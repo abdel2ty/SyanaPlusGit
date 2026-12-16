@@ -2,42 +2,53 @@
 import { useEffect, useRef, useState } from 'react';
 import { LuVolume2, LuVolumeX, LuImageOff, LuImages, LuX, LuChevronRight, LuChevronLeft, LuMaximize2, LuCircleCheck, LuCalendarDays } from 'react-icons/lu';
 import { db, when } from '@/lib/db';
-import { cld } from '@/lib/cloud';
+import { cld, cldSet } from '@/lib/cloud';
 import { BEFORE_AFTER, getPref, setPref, unlock } from '@/lib/voice';
 import { useVoice, Caption } from './useVoice';
 import SoundBtn from './SoundBtn';
 import { Loader } from './ui';
 
 const steps = (w?: string | null) => (w || '').split(/[،,+\n/]+/).map(s => s.trim()).filter(Boolean);
-const PER = 20;   // a page holds a full block of rows at 2, 4 or 5 cards across
+const PER = 8;    // cards per page: every card loads two photos, so small pages keep the tab light
 const SHOW = 3;   // checklist chips on a card; the full list is in the detail view
 const day = (d: string) => when(d).split('،')[0];
 
 // "قبل وبعد": real jobs from the shop. The sliding beam reveals the repaired device over the photo of how it arrived.
-// dir: which way the beam sweeps by itself once the card comes into view (1 left to right, -1 right to left); cards alternate.
+// dir: which way the beam starts its demo once the card comes into view (1 left to right, -1 right to left); cards alternate.
+// The demo sweeps across and back twice, then rests in the middle where the handle invites a drag. Change REST to end elsewhere.
+const REST = 50, LEG = 850, GAP = 120;
 export function Compare({ before, after, device, fit = false, dir = 1 }: { before: string; after: string; device: string; fit?: boolean; dir?: 1 | -1 }) {
-  const box = useRef<HTMLDivElement>(null), [p, setP] = useState(dir > 0 ? 0 : 100), [anim, setAnim] = useState(false), [bad, setBad] = useState(false);
+  const box = useRef<HTMLDivElement>(null), timers = useRef<any[]>([]), [p, setP] = useState(dir > 0 ? 0 : 100), [anim, setAnim] = useState(false), [bad, setBad] = useState(false), [near, setNear] = useState(false);
+  const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setAnim(false); };
   useEffect(() => {
-    const el = box.current; if (!el) return; if (!('IntersectionObserver' in window)) { setP(50); return; }
-    const timers: any[] = [];
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return; io.disconnect(); setAnim(true);
-      timers.push(setTimeout(() => setP(dir > 0 ? 92 : 8), 300)); timers.push(setTimeout(() => setAnim(false), 1800));
+    const el = box.current; if (!el) return;
+    if (!('IntersectionObserver' in window)) { setNear(true); setP(REST); return; }
+    // Photos are only requested when the card is about to be seen, not when the whole page renders.
+    const load = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); load.disconnect(); } }, { rootMargin: '300px 0px' });
+    const demo = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return; demo.disconnect();
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setP(REST); return; }
+      const far = dir > 0 ? 92 : 8, back = dir > 0 ? 8 : 92, steps = [far, back, far, back, REST];
+      setAnim(true);
+      steps.forEach((v, i) => timers.current.push(setTimeout(() => setP(v), 350 + i * (LEG + GAP))));
+      timers.current.push(setTimeout(() => setAnim(false), 350 + steps.length * (LEG + GAP)));
     }, { threshold: 0.6 });
-    io.observe(el); return () => { io.disconnect(); timers.forEach(clearTimeout); };
+    load.observe(el); demo.observe(el);
+    return () => { load.disconnect(); demo.disconnect(); timers.current.forEach(clearTimeout); };
   }, []);
   const move = (x: number) => { const r = box.current!.getBoundingClientRect(); setP(Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100))); };
   if (bad) return <div className="ba-img ba-bad"><LuImageOff aria-hidden="true" />الصورة مش بتفتح</div>;
+  const sizes = fit ? '100vw' : '(min-width:700px) 340px, 100vw', w = fit ? 1600 : 720;
+  const img = (src: string, alt: string, cls?: string) => <img className={cls} src={cld(src, w)} srcSet={cldSet(src, fit ? [960, 1600] : [480, 720, 960])} sizes={sizes} alt={alt} decoding="async" draggable={false} onError={() => setBad(true)} />;
   // Only the round handle moves the beam. Touching the photo or the line itself does nothing, so scrolling past a card never disturbs it.
   return <div ref={box} className={'ba-img' + (anim ? ' anim' : '') + (fit ? ' fit' : '')} style={{ ['--p' as any]: p + '%' }}>
-    <img src={cld(before, fit ? 1600 : 900)} alt={'قبل: ' + device} loading="lazy" decoding="async" draggable={false} onError={() => setBad(true)} />
-    <img className="ba-top" src={cld(after, fit ? 1600 : 900)} alt={'بعد: ' + device} loading="lazy" decoding="async" draggable={false} onError={() => setBad(true)} />
+    {near && <>{img(before, 'قبل: ' + device)}{img(after, 'بعد: ' + device, 'ba-top')}</>}
     <span className="ba-tag ba-a">بعد الصيانة</span><span className="ba-tag ba-b">زي ما استلمناه</span>
     <i className="ba-line">
       <b role="slider" tabIndex={0} aria-label={'قبل وبعد: ' + device} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p)}
-        onPointerDown={e => { e.stopPropagation(); setAnim(false); e.currentTarget.setPointerCapture(e.pointerId); }}
+        onPointerDown={e => { e.stopPropagation(); stop(); e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e.clientX); }}
-        onKeyDown={e => { if (e.key === 'ArrowLeft') { e.preventDefault(); setP(v => Math.min(100, v + 5)); } if (e.key === 'ArrowRight') { e.preventDefault(); setP(v => Math.max(0, v - 5)); } }} />
+        onKeyDown={e => { if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); setP(v => Math.min(100, v + 5)); } if (e.key === 'ArrowRight') { e.preventDefault(); stop(); setP(v => Math.max(0, v - 5)); } }} />
     </i>
   </div>;
 }
@@ -76,10 +87,12 @@ export default function Gallery({ active }: { active: boolean }) {
   const [view, setView] = useState<{ i: number; x: string; y: string } | null>(null), [page, setPage] = useState(0), top = useRef<HTMLDivElement>(null);
   const voice = useVoice(BEFORE_AFTER), played = useRef(false);
   useEffect(() => {
+    // Show the last copy straight away, then refresh it in the background: the tab opens instantly on a repeat visit.
+    let cached = false;
+    try { const old = localStorage.getItem('gallery'); if (old) { setRows(JSON.parse(old)); cached = true; } } catch {}
     db.rpc('public_gallery').then(({ data, error }) => {
       if (!error) { setRows(data || []); try { localStorage.setItem('gallery', JSON.stringify(data || [])); } catch {} return; }
-      try { const old = localStorage.getItem('gallery'); if (old) return setRows(JSON.parse(old)); } catch {}
-      setFailed(true); });
+      if (!cached) setFailed(true); });
     fetch(BEFORE_AFTER[0].src, { method: 'HEAD' }).then(r => setHas(r.ok && (r.headers.get('content-type') || '').includes('audio'))).catch(() => {});
     setSnd(getPref() === 'on');
   }, []);
@@ -102,10 +115,10 @@ export default function Gallery({ active }: { active: boolean }) {
         <small className="ba-when"><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</small>
         {steps(r.work).length > 0 && <ul className="ba-done">{steps(r.work).slice(0, SHOW).map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}{steps(r.work).length > SHOW && <li className="more">+{steps(r.work).length - SHOW}</li>}</ul>}
       </div></article>; })}</div>
-    {pages > 1 && <nav className="ba-pager" aria-label="صفحات قبل وبعد">
+    {pages > 1 && <div className="ba-pager" role="navigation" aria-label="صفحات قبل وبعد">
       <button type="button" className="pl-step" disabled={at === 0} onClick={() => goPage(at - 1)} aria-label="الصفحة اللي قبلها"><LuChevronRight aria-hidden="true" /></button>
       {Array.from({ length: pages }, (_, n) => <button key={n} type="button" className="ba-pg" aria-current={n === at ? 'page' : undefined} onClick={() => goPage(n)} aria-label={'صفحة ' + (n + 1)}>{n + 1}</button>)}
-      <button type="button" className="pl-step" disabled={at === pages - 1} onClick={() => goPage(at + 1)} aria-label="الصفحة اللي بعدها"><LuChevronLeft aria-hidden="true" /></button></nav>}
+      <button type="button" className="pl-step" disabled={at === pages - 1} onClick={() => goPage(at + 1)} aria-label="الصفحة اللي بعدها"><LuChevronLeft aria-hidden="true" /></button></div>}
     {view && <Viewer rows={rows} start={view.i} origin={{ x: view.x, y: view.y }} onClose={() => setView(null)} />}
   </div>;
 }

@@ -1,9 +1,15 @@
-// The whole site is cached for offline use. The queue (a Supabase rpc POST) is never cached.
-const C = 'siana-v4';
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(async c => {
-  const list = await fetch('/precache.json', { cache: 'no-store' }).then(r => r.json()).catch(() => ['/', '/offline.html']);
-  await Promise.allSettled(list.map(u => c.add(u)));
-})); });
+// The site is cached for offline use. The queue (a Supabase rpc POST) is never cached.
+// Install only stores the essentials, so the first visit is not competing with a full download.
+// The page asks for the rest ("warm") once it has loaded and the browser is idle; audio only on a good connection.
+const C = 'syana-v5';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => Promise.allSettled(['/', '/offline.html'].map(u => c.add(u))))); });
+self.addEventListener('message', e => {
+  if (e.data?.type !== 'warm') return;
+  e.waitUntil(caches.open(C).then(async c => {
+    const list = await fetch('/precache.json', { cache: 'no-store' }).then(r => r.json()).catch(() => []);
+    for (const u of list) { if (!e.data.audio && u.startsWith('/sfx/')) continue; if (!(await c.match(u))) await c.add(u).catch(() => {}); }
+  }));
+});
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n)))).then(() => clients.claim())));
 const save = (req, res) => { if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(C).then(c => c.put(req, copy)); } return res; };
 self.addEventListener('fetch', e => {

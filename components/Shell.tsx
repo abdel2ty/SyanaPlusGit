@@ -19,7 +19,15 @@ export default function Shell({children}:{children:React.ReactNode}) {
   useEffect(() => { const id = setTimeout(()=>setSplash(false),1400); return () => clearTimeout(id); }, []);
   const [ok,setOk] = useState(false), [mute,setMute] = useState(false), [sheet,setSheet] = useState(false);
   useEffect(() => setSheet(false), [path]);
-  useEffect(() => { if (process.env.NODE_ENV === 'production') navigator.serviceWorker?.register('/sw.js'); }, []);
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production' || !navigator.serviceWorker) return;
+    // Register after the page has loaded, then let the worker fill the offline cache when the browser is idle.
+    const c: any = (navigator as any).connection, light = c?.saveData || /(^|-)2g$/.test(c?.effectiveType || '');
+    const start = () => navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(r => {
+      if (light) return; const warm = () => r.active?.postMessage({ type: 'warm', audio: c?.effectiveType === '4g' });
+      (window as any).requestIdleCallback ? (window as any).requestIdleCallback(warm, { timeout: 8000 }) : setTimeout(warm, 4000); }).catch(() => {});
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+  }, []);
   useEffect(() => { setMute(!!localStorage.getItem('mute'));
     // Sound only on main actions: [data-snd] elements and form submit buttons.
     const tap = (e:any) => { const el = e.target.closest('[data-snd],form button:not([type=button])'); if (el) sound(el.dataset.snd || 'tap'); };

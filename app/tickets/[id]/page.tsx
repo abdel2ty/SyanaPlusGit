@@ -61,7 +61,7 @@ export default function Ticket() {
   else if (s==='in_progress' || s==='testing') { title = 'صلّح وجرّب الجهاز'; hint = 'لو اشتريت أو صرفت قطعة سجّل تكلفتها في «حسابات الجهاز» قبل ما تخلّص.';
     body = B('الجهاز جاهز', s==='testing' ? go('ready') : go('testing','ready')); }
   else if (s==='ready') { title = 'سلّم الجهاز'; hint = left! > 0 ? `المطلوب ${money(left)}` : 'مدفوع بالكامل';
-    body = <div className="btns">{q?.status==='approved' && !inv && <Breakdown price={Number(q.amount)} cost={costSum} pct={pct}/>}{B(left! > 0 ? 'استلمت الفلوس وسلّمت' : 'سلّمت الجهاز', ()=>done(true))}{left! > 0 && B('سلّمت والفلوس عليه', ()=>done(false),'ghost')}</div>; }
+    body = <>{q?.status==='approved' && !inv && <Breakdown price={Number(q.amount)} cost={costSum} pct={pct}/>}<div className="btns">{B(left! > 0 ? 'استلمت الفلوس وسلّمت' : 'سلّمت الجهاز', ()=>done(true))}{left! > 0 && B('سلّمت والفلوس عليه', ()=>done(false),'ghost')}</div></>; }
   else { hint = s==='delivered' ? 'الجهاز اتسلم للعميل.' : 'الجهاز ملغي.'; }
 
   return <><div className="receipt"><h1>إيصال استلام رقم {num(t)}</h1>
