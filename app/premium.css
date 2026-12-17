@@ -348,3 +348,11 @@ body .site .card button.dvc-off{border:0!important;background:none!important}
 body .topbar .logo,body .site .topbar .logo{width:82px}
 .pl-wait{display:grid;place-items:center;min-height:300px}
 .pl-wait::after{content:"بنجهّز الموبايل…";color:var(--mute);font-size:14px}
+
+/* each half only ever shows its own photo; a shimmer holds the place until it arrives */
+.wk-split{background:linear-gradient(100deg,#e3eef4 40%,#f3f9fc 50%,#e3eef4 60%) 0 0/300% 100%;animation:wkload 1.4s linear infinite}
+.wk-split:has(.wk-after.ok):has(.wk-before.ok){animation:none}
+.wk-split img{opacity:0;transition:opacity .25s}
+.wk-split img.ok{opacity:1}
+.wk-split .wk-after{clip-path:polygon(0 0,100% 0,0 100%)}
+@keyframes wkload{from{background-position:100% 0}to{background-position:0 0}}

@@ -36,8 +36,8 @@ export function Compare({ before, after, device, fit = false, demo: play = false
   }, []);
   const move = (x: number) => { const r = box.current!.getBoundingClientRect(); setP(Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100))); };
   if (bad) return <div className="ba-img ba-bad"><LuImageOff aria-hidden="true" />الصورة مش بتفتح</div>;
-  const sizes = fit ? '100vw' : '(min-width:700px) 340px, 100vw', w = fit ? 1600 : 720;
-  const img = (src: string, alt: string, cls?: string) => <img className={cls} src={cld(src, w)} srcSet={cldSet(src, fit ? [960, 1600] : [480, 720, 960])} sizes={sizes} alt={alt} decoding="async" draggable={false} onError={e => { const el = e.currentTarget;
+  const sizes = fit ? '100vw' : '(min-width:700px) 340px, 100vw', w = fit ? 1200 : 720;
+  const img = (src: string, alt: string, cls?: string) => <img className={cls} src={cld(src, w)} srcSet={cldSet(src, fit ? [720, 1200] : [480, 720, 960])} sizes={sizes} alt={alt} decoding="async" draggable={false} onError={e => { const el = e.currentTarget;
     // If the resized copy is refused, try the original link once before giving up.
     if (el.dataset.raw) return setBad(true); el.dataset.raw = '1'; el.removeAttribute('srcset'); el.src = src; }} />;
   // Only the round handle moves the beam. Touching the photo or the line itself does nothing, so scrolling past a card never disturbs it.
@@ -105,7 +105,8 @@ export default function Gallery({ active }: { active: boolean }) {
     <header className="wk-head"><h1>أعمالنا</h1><p>أجهزة صلّحناها. دوس على أي جهاز وشوف قبل وبعد.</p></header>
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}
     <div className="wk-grid">{rows.slice(at * PER, at * PER + PER).map((r, k) => <button key={r.id} type="button" className="wk-tile" data-job={r.id} style={{ ['--k' as any]: k }} onClick={() => setView(at * PER + k)} aria-label={'تفاصيل ' + r.device}>
-      <span className="wk-split">{[r.after_url, r.before_url].map((src, n) => <img key={n} className={n ? 'wk-before' : ''} src={cld(src, 480)} alt="" loading="lazy" decoding="async" onError={e => { const el = e.currentTarget; if (!el.dataset.raw) { el.dataset.raw = '1'; el.src = src; } }} />)}
+      <span className="wk-split">{[r.after_url, r.before_url].map((src, n) => <img key={n} className={n ? 'wk-before' : 'wk-after'} src={cld(src, 300, true)} alt="" loading={k < 9 ? 'eager' : 'lazy'} decoding="async"
+          onLoad={e => e.currentTarget.classList.add('ok')} onError={e => { const el = e.currentTarget; if (!el.dataset.raw) { el.dataset.raw = '1'; el.src = src; } }} />)}
         <i>بعد</i><i>قبل</i></span>
       <span className="wk-name"><bdi>{r.device}</bdi></span></button>)}</div>
     {pages > 1 && <div className="ba-pager" role="navigation" aria-label="صفحات قبل وبعد">

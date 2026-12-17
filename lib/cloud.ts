@@ -1,6 +1,7 @@
 // Photos are only links (for example Cloudinary). These helpers check a link and ask Cloudinary for a lighter copy.
 export const okUrl = (u: string) => /^https:\/\/\S+$/i.test(u.trim());
-export const cld = (u: string, w = 900) => /^https:\/\/res\.cloudinary\.com\//.test(u) ? u.replace(/\/upload\/(v\d+\/)/, `/upload/f_auto,q_auto:eco,w_${w}/$1`) : u;
+// Works with or without a version number in the link. `square` crops on Cloudinary's side, for gallery thumbnails.
+export const cld = (u: string, w = 900, square = false) => /^https:\/\/res\.cloudinary\.com\//.test(u) ? u.replace('/upload/', `/upload/f_auto,q_auto:eco,w_${w}${square ? `,h_${w},c_fill` : ',c_limit'}/`) : u;
 // Several widths of the same photo, so a phone downloads the 480 px copy instead of the 900 px one. Empty for links that are not Cloudinary.
 export const cldSet = (u: string, ws = [480, 720, 960]) => /^https:\/\/res\.cloudinary\.com\//.test(u) ? ws.map(w => `${cld(u, w)} ${w}w`).join(', ') : undefined;
 
