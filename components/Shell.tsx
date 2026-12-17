@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { LuLayoutDashboard, LuWrench, LuClipboardPlus, LuPackage, LuUsers, LuSlidersHorizontal, LuChartColumn, LuLogOut, LuEllipsis, LuHouse, LuImages, LuChevronRight } from 'react-icons/lu';
+import { LuLayoutDashboard, LuWrench, LuClipboardPlus, LuPackage, LuUsers, LuSlidersHorizontal, LuChartColumn, LuLogOut, LuEllipsis, LuHouse, LuBadgeCheck, LuChevronRight } from 'react-icons/lu';
 import { db } from '@/lib/db';
 import Decisions from './Decisions';
 import Logo from './Logo';
@@ -55,7 +55,7 @@ export default function Shell({children}:{children:React.ReactNode}) {
   const isOn = (h:string) => h==='/tickets' ? path==='/tickets' || (path.startsWith('/tickets/') && path!=='/tickets/new') : path===h;
   const moreOn = more.some(([h]) => path===h);
   const out = async () => { await db.auth.signOut(); location.href='/login'; };
-  const tabs = [['/admin','اللوحة',LuLayoutDashboard],['/tickets','الأجهزة',LuWrench],['/tickets/new','استلام',LuClipboardPlus],['/gallery','قبل وبعد',LuImages]] as const;
+  const tabs = [['/admin','اللوحة',LuLayoutDashboard],['/tickets','الأجهزة',LuWrench],['/tickets/new','استلام',LuClipboardPlus],['/gallery','أعمالنا',LuBadgeCheck]] as const;
   return <div className="app appshell site">
     <header className="topbar">
       {nested(path) && <button type="button" className="adm-tool" aria-label="رجوع" onClick={() => router.back()}><LuChevronRight aria-hidden="true"/></button>}

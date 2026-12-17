@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuChevronLeft, LuChevronsUp, LuImages, LuSmartphone, LuWrench, LuHand, LuX } from 'react-icons/lu';
+import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuTimer, LuPhone, LuChevronLeft, LuChevronsUp, LuBadgeCheck, LuSmartphone, LuWrench, LuCpu, LuHand, LuX } from 'react-icons/lu';
 import { db, AR, money, wa, iso, num } from '@/lib/db';
 import { toast, notify } from '@/lib/fx';
 import { useQueue } from '@/lib/useQueue';
@@ -31,7 +31,7 @@ const FAULTS: [string, string, string][] = [
   ['الصوت', 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 010 6', 'sound'],
   ['مش بيفتح', 'M12 3v9M7 6a8 8 0 1010 0', 'power'],
 ];
-const TABS = [['home','الرئيسية',LuHouse],['queue','الطابور',LuListOrdered],['faults','الأعطال',LuWrench],['work','قبل وبعد',LuImages],['help','التواصل',LuPhone]] as const;
+const TABS = [['home','الرئيسية',LuHouse],['queue','دورك',LuTimer],['faults','الصيانة',LuCpu],['work','أعمالنا',LuBadgeCheck],['help','التواصل',LuPhone]] as const;
 const PhoneLab = dynamic(() => import('@/components/PhoneLab'), { ssr: false, loading: () => <div className="pl-card pl-wait" aria-hidden="true"/> });
 const T = ({children}:{children:React.ReactNode}) => <bdi>{children}</bdi>;
 const Icon = ({d}:{d:string}) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} pathLength="1"/></svg>;
@@ -98,9 +98,9 @@ export default function Home() {
       {off ? <Offline/> : track}
       {fault && <div className="c-seefault" data-rv><SeeFault key={me.ref} slug={fault.slug} name={me.device} device={device || me.device} ask={ask}/></div>}
       <div className="card shortcuts" role="navigation" aria-label="أقسام الموقع" data-rv>{([
-        ['queue', LuListOrdered, 'الطابور', rows ? `${rows.length} في القايمة` : 'شوف الدور'],
-        ['faults', LuWrench, 'الأعطال', 'اعرف موبايلك فيه إيه'],
-        ['work', LuImages, 'قبل وبعد', 'شغل خلّصناه'],
+        ['queue', LuTimer, 'دورك', rows ? `${rows.length} في القايمة` : 'تابع الأجهزة'],
+        ['faults', LuCpu, 'الصيانة', 'اعرف موبايلك فيه إيه'],
+        ['work', LuBadgeCheck, 'أعمالنا', 'قبل الصيانة وبعدها'],
       ] as const).map(([k, Ic, n, sub]) => <button key={k} type="button" onClick={() => { setTab(k); scrollTo(0,0); }}>
         <Ic aria-hidden="true"/><span><b>{n}</b><small>{sub}</small></span><LuChevronLeft aria-hidden="true"/></button>)}</div>
       <Tip/>

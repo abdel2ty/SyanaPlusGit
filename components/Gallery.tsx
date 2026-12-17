@@ -1,14 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { LuVolume2, LuVolumeX, LuImageOff, LuImages, LuX, LuChevronRight, LuChevronLeft, LuMaximize2, LuCircleCheck, LuCalendarDays } from 'react-icons/lu';
+import { LuImageOff, LuChevronRight, LuChevronLeft, LuCircleCheck, LuCalendarDays } from 'react-icons/lu';
 import { db, when } from '@/lib/db';
 import { cld, cldSet } from '@/lib/cloud';
 import { Loader } from './ui';
 
 const steps = (w?: string | null) => (w || '').split(/[،,+\n/]+/).map(s => s.trim()).filter(Boolean);
 const PER = 8;    // cards per page: every card loads two photos, so small pages keep the tab light
-const SHOW = 3;   // checklist chips on a card; the full list is in the detail view
 const day = (d: string) => when(d).split('،')[0];
 
 // "قبل وبعد": real jobs from the shop. The sliding beam reveals the repaired device over the photo of how it arrived.
@@ -54,38 +53,33 @@ export function Compare({ before, after, device, fit = false, dir = 1 }: { befor
   </div>;
 }
 
-// Full-screen viewer, opened from a job card with the same circle reveal and chrome as the 3D lab.
-function Viewer({ rows, start, origin, onClose }: { rows: any[]; start: number; origin: { x: string; y: string }; onClose: () => void }) {
-  const [i, setI] = useState(start), [out, setOut] = useState(false), r = rows[i], todo = steps(r.work);
-  const close = () => { if (out) return; setOut(true); setTimeout(onClose, 380); };
-  const go = (d: number) => setI(v => (v + d + rows.length) % rows.length);
+// Job details: a plain full-screen page (photo, facts, work done) with previous / next at the bottom.
+function Viewer({ rows, start, onClose }: { rows: any[]; start: number; onClose: () => void }) {
+  const [i, setI] = useState(start), r = rows[i], todo = steps(r.work), body = useRef<HTMLDivElement>(null);
+  const go = (d: number) => { setI(v => (v + d + rows.length) % rows.length); body.current?.scrollTo(0, 0); };
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') go(1); if (e.key === 'ArrowRight') go(-1); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     addEventListener('keydown', key); const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
     return () => { removeEventListener('keydown', key); document.body.style.overflow = prev; };
   }, []);
-  return createPortal(<div className={'pl-modal ba-modal' + (out ? ' out' : '')} style={{ ['--ox' as any]: origin.x, ['--oy' as any]: origin.y }} role="dialog" aria-modal="true" aria-label={'قبل وبعد: ' + r.device}>
-    <div className="pl-stage ba-vstage">
-      <div className="ba-vwrap"><Compare key={r.id} before={r.before_url} after={r.after_url} device={r.device} fit /></div>
-      <div className="pl-top"><button type="button" className="pl-x" onClick={close} aria-label="إغلاق"><LuX aria-hidden="true" /></button><b>قبل وبعد</b></div>
-      <p className="pl-tip">اسحب الخط وشوف الفرق.</p>
+  return createPortal(<div className="wv" role="dialog" aria-modal="true" aria-label={'تفاصيل ' + r.device}>
+    <header className="wv-bar"><button type="button" onClick={onClose} aria-label="رجوع"><LuChevronRight aria-hidden="true" /></button><b>تفاصيل الصيانة</b><small>{i + 1} من {rows.length}</small></header>
+    <div className="wv-body" ref={body}>
+      <Compare key={r.id} before={r.before_url} after={r.after_url} device={r.device} fit />
+      <div className="wv-head"><h2><bdi>{r.device}</bdi></h2><p><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</p></div>
+      {r.details && <section><h3>عن الحالة</h3><p className="ba-details">{r.details}</p></section>}
+      <section><h3>اللي اتعمل</h3>
+        {todo.length ? <ul>{todo.map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}</ul> : <p>صيانة وفحص كامل قبل التسليم.</p>}</section>
     </div>
-    <div className="pl-panel">
-      <div className="pl-nav"><small>{i + 1} من {rows.length}</small><span className="grow" />
-        <button type="button" className="pl-step" onClick={() => go(1)} aria-label="اللي بعده"><LuChevronRight aria-hidden="true" /></button>
-        <button type="button" className="pl-step" onClick={() => go(-1)} aria-label="اللي قبله"><LuChevronLeft aria-hidden="true" /></button></div>
-      <div key={r.id} className="pl-card2 pl-scroll"><h3><bdi>{r.device}</bdi></h3>
-        <small className="ba-when"><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</small>
-        {r.details && <><h4>التفاصيل</h4><p className="ba-details">{r.details}</p></>}
-        <h4>اللي اتعمل في الجهاز</h4>
-        {todo.length ? <ul className="ba-done">{todo.map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}</ul> : <p>صيانة وفحص كامل قبل التسليم.</p>}</div>
-    </div>
+    {rows.length > 1 && <footer className="wv-foot">
+      <button type="button" onClick={() => go(-1)}><LuChevronRight aria-hidden="true" />السابق</button>
+      <button type="button" onClick={() => go(1)}>التالي<LuChevronLeft aria-hidden="true" /></button></footer>}
   </div>, document.body);
 }
 
 export default function Gallery({ active }: { active: boolean }) {
   const [rows, setRows] = useState<any[] | null>(null), [failed, setFailed] = useState(false);
-  const [view, setView] = useState<{ i: number; x: string; y: string } | null>(null), [page, setPage] = useState(0), top = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState<number | null>(null), [page, setPage] = useState(0), top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Show the last copy straight away, then refresh it in the background: the tab opens instantly on a repeat visit.
     let cached = false;
@@ -94,23 +88,24 @@ export default function Gallery({ active }: { active: boolean }) {
       if (!error) { setRows(data || []); try { localStorage.setItem('gallery', JSON.stringify(data || [])); } catch {} return; }
       if (!cached) setFailed(true); });
   }, []);
-  const openAt = (i: number, el: HTMLElement) => { const b = el.getBoundingClientRect(); setView({ i, x: b.left + b.width / 2 + 'px', y: b.top + b.height / 2 + 'px' }); };
   const pages = Math.max(1, Math.ceil((rows?.length || 0) / PER)), at = Math.min(page, pages - 1);
   const goPage = (n: number) => { setPage(n); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
   if (!rows) return failed ? <p role="alert" className="fail">مقدرناش نحمّل الشغل، جرّب تاني بعد شوية.</p> : <Loader />;
-  return <div className="ba" ref={top}>
+  return <div className="ba works" ref={top}>
+    <header className="wk-head"><h1>أعمالنا</h1><p>أجهزة صلّحناها. اسحب الخط وشوف الفرق.</p></header>
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}
     <div className="ba-list">{rows.slice(at * PER, at * PER + PER).map((r, k) => { const n = at * PER + k; return <article key={r.id} className="ba-stage">
       <div className="ba-frame"><Compare before={r.before_url} after={r.after_url} device={r.device} dir={n % 2 === 0 ? 1 : -1} /></div>
-      <div className="ba-rep">
-        <div className="ba-rh"><h2><bdi>{r.device}</bdi></h2><button type="button" className="ba-open" onClick={e => openAt(n, e.currentTarget)} aria-label={'افتح ' + r.device + ' بالتفصيل'}><LuMaximize2 aria-hidden="true" /><span>بالتفصيل</span></button></div>
-        <small className="ba-when"><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</small>
-        {steps(r.work).length > 0 && <ul className="ba-done">{steps(r.work).slice(0, SHOW).map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}{steps(r.work).length > SHOW && <li className="more">+{steps(r.work).length - SHOW}</li>}</ul>}
+      <div className="wk-info">
+        <h2><bdi>{r.device}</bdi></h2>
+        <p className="ba-when"><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</p>
+        {steps(r.work).length > 0 && <p className="wk-work">{steps(r.work).join('، ')}</p>}
+        <button type="button" onClick={() => setView(n)}>عرض التفاصيل<LuChevronLeft aria-hidden="true" /></button>
       </div></article>; })}</div>
     {pages > 1 && <div className="ba-pager" role="navigation" aria-label="صفحات قبل وبعد">
       <button type="button" className="pl-step" disabled={at === 0} onClick={() => goPage(at - 1)} aria-label="الصفحة اللي قبلها"><LuChevronRight aria-hidden="true" /></button>
       {Array.from({ length: pages }, (_, n) => <button key={n} type="button" className="ba-pg" aria-current={n === at ? 'page' : undefined} onClick={() => goPage(n)} aria-label={'صفحة ' + (n + 1)}>{n + 1}</button>)}
       <button type="button" className="pl-step" disabled={at === pages - 1} onClick={() => goPage(at + 1)} aria-label="الصفحة اللي بعدها"><LuChevronLeft aria-hidden="true" /></button></div>}
-    {view && <Viewer rows={rows} start={view.i} origin={{ x: view.x, y: view.y }} onClose={() => setView(null)} />}
+    {view !== null && <Viewer rows={rows} start={view} onClose={() => setView(null)} />}
   </div>;
 }

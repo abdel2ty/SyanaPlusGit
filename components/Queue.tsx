@@ -1,4 +1,4 @@
-import { LuListOrdered, LuCircleCheck, LuHand } from 'react-icons/lu';
+import { LuTimer, LuCircleCheck, LuHand } from 'react-icons/lu';
 import { AR, num } from '@/lib/db';
 import { groupOf } from '@/lib/stages';
 import { PageHero } from '@/components/ui';
@@ -12,7 +12,7 @@ export default function Queue({ rows, mine, save }: { rows: any[]; mine: string;
       <span className="qx-t"><b><bdi>{r.device}</bdi></b><small>إيصال {num(r)}</small></span>
       <span className="chip" style={{ borderColor: g?.color }}><i style={{ background: g?.color }} />{AR[r.status]}</span></button></li>; })}</ul></section>;
   return <div className="qx">
-    <PageHero icon={LuListOrdered} title="الطابور" sub="دوس على جهازك وشوف دورك.">
+    <PageHero icon={LuTimer} title="دورك" sub="دوس على جهازك وشوف دورك.">
       <span className="phero-stat q-count"><b>{waiting.length}</b>في الدور</span>
       {ready.length > 0 && <span className="phero-stat"><b>{ready.length}</b>جاهز</span>}
     </PageHero>
