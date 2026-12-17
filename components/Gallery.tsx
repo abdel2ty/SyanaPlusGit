@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { LuImageOff, LuChevronRight, LuChevronLeft, LuCircleCheck, LuCalendarDays } from 'react-icons/lu';
 import { db, when } from '@/lib/db';
@@ -7,7 +7,7 @@ import { cld, cldSet } from '@/lib/cloud';
 import { Loader } from './ui';
 
 const steps = (w?: string | null) => (w || '').split(/[،,+\n/]+/).map(s => s.trim()).filter(Boolean);
-const PER = 8;    // cards per page: every card loads two photos, so small pages keep the tab light
+const PER = 15;   // 3 squares a row, 5 rows a page
 const day = (d: string) => when(d).split('،')[0];
 
 // "قبل وبعد": real jobs from the shop. The sliding beam reveals the repaired device over the photo of how it arrived.
@@ -56,21 +56,31 @@ export function Compare({ before, after, device, fit = false, dir = 1 }: { befor
 // Job details: a plain full-screen page (photo, facts, work done) with previous / next at the bottom.
 function Viewer({ rows, start, onClose }: { rows: any[]; start: number; onClose: () => void }) {
   const [i, setI] = useState(start), r = rows[i], todo = steps(r.work), body = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null), closing = useRef(false);
+  // The clip that matches this job's square in the grid (or a small centred one if it sits on another page).
+  const tile = () => { const b = document.querySelector(`[data-job="${rows[i].id}"]`)?.getBoundingClientRect();
+    return b ? `inset(${b.top}px ${innerWidth - b.right}px ${innerHeight - b.bottom}px ${b.left}px round 12px)` : 'inset(30% 30% 30% 30% round 24px)'; };
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const timing = { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' };
+  useLayoutEffect(() => { if (!still()) box.current?.animate([{ clipPath: tile(), opacity: .4 }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }], timing); }, []);
+  const close = () => { if (closing.current) return; closing.current = true;
+    if (still() || !box.current) return onClose();
+    box.current.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }, { clipPath: tile(), opacity: 0 }], { ...timing, duration: 320, fill: 'forwards' }).onfinish = onClose; };
   const go = (d: number) => { setI(v => (v + d + rows.length) % rows.length); body.current?.scrollTo(0, 0); };
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     addEventListener('keydown', key); const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
     return () => { removeEventListener('keydown', key); document.body.style.overflow = prev; };
-  }, []);
-  return createPortal(<div className="wv" role="dialog" aria-modal="true" aria-label={'تفاصيل ' + r.device}>
-    <header className="wv-bar"><button type="button" onClick={onClose} aria-label="رجوع"><LuChevronRight aria-hidden="true" /></button><b>تفاصيل الصيانة</b><small>{i + 1} من {rows.length}</small></header>
-    <div className="wv-body" ref={body}>
+  }, [i]);
+  return createPortal(<div ref={box} className="wv" role="dialog" aria-modal="true" aria-label={'تفاصيل ' + r.device}>
+    <header className="wv-bar"><button type="button" onClick={close} aria-label="رجوع"><LuChevronRight aria-hidden="true" /></button><b>تفاصيل الصيانة</b><small>{i + 1} من {rows.length}</small></header>
+    <div className="wv-body" ref={body}><div key={r.id} className="wv-in">
       <Compare key={r.id} before={r.before_url} after={r.after_url} device={r.device} fit />
       <div className="wv-head"><h2><bdi>{r.device}</bdi></h2><p><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</p></div>
       {r.details && <section><h3>عن الحالة</h3><p className="ba-details">{r.details}</p></section>}
       <section><h3>اللي اتعمل</h3>
         {todo.length ? <ul>{todo.map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}</ul> : <p>صيانة وفحص كامل قبل التسليم.</p>}</section>
-    </div>
+    </div></div>
     {rows.length > 1 && <footer className="wv-foot">
       <button type="button" onClick={() => go(-1)}><LuChevronRight aria-hidden="true" />السابق</button>
       <button type="button" onClick={() => go(1)}>التالي<LuChevronLeft aria-hidden="true" /></button></footer>}
@@ -92,16 +102,11 @@ export default function Gallery({ active }: { active: boolean }) {
   const goPage = (n: number) => { setPage(n); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
   if (!rows) return failed ? <p role="alert" className="fail">مقدرناش نحمّل الشغل، جرّب تاني بعد شوية.</p> : <Loader />;
   return <div className="ba works" ref={top}>
-    <header className="wk-head"><h1>أعمالنا</h1><p>أجهزة صلّحناها. اسحب الخط وشوف الفرق.</p></header>
+    <header className="wk-head"><h1>أعمالنا</h1><p>أجهزة صلّحناها. دوس على أي جهاز وشوف قبل وبعد.</p></header>
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}
-    <div className="ba-list">{rows.slice(at * PER, at * PER + PER).map((r, k) => { const n = at * PER + k; return <article key={r.id} className="ba-stage">
-      <div className="ba-frame"><Compare before={r.before_url} after={r.after_url} device={r.device} dir={n % 2 === 0 ? 1 : -1} /></div>
-      <div className="wk-info">
-        <h2><bdi>{r.device}</bdi></h2>
-        <p className="ba-when"><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</p>
-        {steps(r.work).length > 0 && <p className="wk-work">{steps(r.work).join('، ')}</p>}
-        <button type="button" onClick={() => setView(n)}>عرض التفاصيل<LuChevronLeft aria-hidden="true" /></button>
-      </div></article>; })}</div>
+    <div className="wk-grid">{rows.slice(at * PER, at * PER + PER).map((r, k) => <button key={r.id} type="button" className="wk-tile" data-job={r.id} style={{ ['--k' as any]: k }} onClick={() => setView(at * PER + k)} aria-label={'تفاصيل ' + r.device}>
+      <img src={cld(r.after_url, 480)} alt="" loading="lazy" decoding="async" onError={e => { const el = e.currentTarget; if (!el.dataset.raw) { el.dataset.raw = '1'; el.src = r.after_url; } }} />
+      <span><bdi>{r.device}</bdi></span></button>)}</div>
     {pages > 1 && <div className="ba-pager" role="navigation" aria-label="صفحات قبل وبعد">
       <button type="button" className="pl-step" disabled={at === 0} onClick={() => goPage(at - 1)} aria-label="الصفحة اللي قبلها"><LuChevronRight aria-hidden="true" /></button>
       {Array.from({ length: pages }, (_, n) => <button key={n} type="button" className="ba-pg" aria-current={n === at ? 'page' : undefined} onClick={() => goPage(n)} aria-label={'صفحة ' + (n + 1)}>{n + 1}</button>)}
