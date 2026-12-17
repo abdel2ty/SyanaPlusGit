@@ -22,13 +22,7 @@ body .appshell form :is(input[type=checkbox],input[type=radio]){width:22px;min-h
 body .appshell :is(.actions,.seg){max-width:100%;overflow-x:auto}
 body .appshell table{display:block;max-width:100%;overflow-x:auto}
 body .appshell .topbar .logo{width:88px}
-/* sound button and floating captions */
-body .sb{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:0;margin-inline-start:auto;padding:0 14px;border:1px solid #e6ebef;border-radius:99px;background:#fff;color:#0b1720;font-size:12px;font-weight:600}
-.sb span{display:flex;align-items:center;gap:2px;height:14px}.sb i{width:3px;height:4px;border-radius:3px;background:#64707a}
-.sb[aria-pressed=true] i{height:14px;background:var(--accent);animation:eq .9s ease-in-out infinite alternate}.sb i:nth-child(2){animation-delay:-.5s}.sb i:nth-child(3){animation-delay:-.2s}@keyframes eq{to{transform:scaleY(.3)}}
-body .pl-voice.ba-cap{position:fixed;z-index:11;inset:auto 14px calc(100px + env(safe-area-inset-bottom));margin:0;background:#fff;box-shadow:0 16px 40px -18px #0b172066}
-body .pl-modal .pl-voice{bottom:auto;top:72px}
-body .pl-voice{animation:vin .45s ease both}body .pl-voice.out{animation:vout .5s ease both}
+/* sound button and floating captions */@keyframes eq{to{transform:scaleY(.3)}}
 @keyframes vin{from{opacity:0;transform:translateY(14px)}}@keyframes vout{to{opacity:0;transform:translateY(14px)}}
 /* intro: logo pop, then the curtain rises */
 .ix,.ix>i,.ix>div{position:fixed;inset:0}.ix{z-index:60}
@@ -51,9 +45,7 @@ body main:not(.site-main)>*:nth-child(3){animation-delay:.08s}body main:not(.sit
 /* more sheet: the active icon stays visible */
 body .launch-grid .on span,body .launch-grid .on span svg{color:#fff!important;stroke:#fff!important}
 /* 3D: sound at the bottom; panel rows keep their height */
-.pl-sndb{position:absolute;bottom:34px;inset-inline:0;display:flex;justify-content:center;z-index:3}.pl-sndb .sb{margin:0}
 body .pl-modal .pl-tip{bottom:84px}
-body .pl-modal .pl-voice{top:auto;bottom:84px}
 body .pl-modal .pl-panel{grid-auto-rows:max-content;grid-template-rows:none;gap:12px;padding-top:18px}
 body .pl-modal .pl-panel .pl-chips{min-height:46px;flex:none;align-items:center}
 body .pl-modal .pl-panel.focus{overflow-y:auto}
@@ -61,18 +53,14 @@ body .pl-modal .pl-panel.focus{overflow-y:auto}
 .site .ba .phero{background:none;border:0;box-shadow:none;padding:4px 0;margin:0 0 8px;min-height:0}
 .site .ba .phero :is(p,.phero-stat,svg:first-child,.phero-ic){display:none}
 .site .ba,.site .ba .ba-list{align-content:start;justify-content:flex-start}
-.site .ba .phero .sb svg{display:block}
-/* keep the hint and the sound button below the phone */
-.pl-sndb{bottom:10px}body .pl-modal .pl-tip{bottom:58px;font-size:12px}body .pl-modal .pl-voice{bottom:62px}
+/* keep the hint and the sound button below the phone */body .pl-modal .pl-tip{bottom:58px;font-size:12px}
 /* queue counter: beside the title, opposite side, no box */
 .site .phero:has(.q-count){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px}
 .site .phero:has(.q-count) .phero-end{grid-column:3;grid-row:1;width:auto;margin:0;padding:0}
 body .site .phero .q-count{display:grid;justify-items:center;width:auto;min-width:0;background:none;border:0;box-shadow:none;padding:0}
 /* softer shadow under the before/after caption */
-body .pl-voice.ba-cap{box-shadow:0 4px 12px -8px #0b172033}
 /* sound label sits on the title line; captions stay at the bottom */
-body .pl-modal .pl-top .sb{margin:0;margin-inline-start:auto;pointer-events:auto}
-body .pl-modal .pl-tip{bottom:12px}body .pl-modal .pl-voice{bottom:40px}
+body .pl-modal .pl-tip{bottom:12px}
 /* fault page: no outer frame around the whole page, so nothing touches or overlaps an edge */
 body main .fault{border:0!important;box-shadow:none!important;background:transparent!important}
 body main .fault .f-body>.card{padding:18px}
@@ -118,27 +106,10 @@ body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
 .f-actions .more-h{margin:8px 0 0}.f-actions .more{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0}
 .f-actions .more a{text-decoration:none}
 /* Video tab: the scene fills the whole screen; the logo bar and the tab dock float above it. */
-.rl{position:fixed;inset:0;z-index:5;width:100%;height:100dvh;overflow:hidden;background:#0b1720;isolation:isolate;touch-action:manipulation}
-.rl-cam,.rl-h1,.rl-h2,.rl-btn{position:absolute;inset:0;width:100%;height:100%}
-.rl-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
 /* Camera: one slow, smooth push (zoom + pan) toward whoever is talking. The background never shakes. */
-.rl-cam{transform-origin:50% 62%;will-change:transform}
 /* end: the last frame stays, turns black and white and pushes in on the technician's face (position worked out from the character box) */
-.rl::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:36%;background:linear-gradient(transparent,#000b);pointer-events:none}
-.rl-ch{position:absolute;bottom:calc(172px + env(safe-area-inset-bottom));width:50%;aspect-ratio:610/950}
-.rl-ch::before{content:"";position:absolute;left:10%;right:10%;bottom:-1.5%;height:6%;border-radius:50%;background:radial-gradient(#000a,transparent 70%)}
-.rl-ch.c0{left:-6%}.rl-ch.c1{right:-6%}
-.rl-ch img{position:absolute;inset:0;width:100%;height:100%;opacity:0}.rl-ch img.v{opacity:1}
 /* the line sits above the speakers' heads (heads are lifted by the camera push, hence the vw/dvh terms) */
-.rl-cap{position:absolute;z-index:2;bottom:calc(236px + 101.3vw - 11.4dvh + env(safe-area-inset-bottom));inset-inline:14px;margin:0;text-align:center;color:#fff;font-weight:800;font-size:clamp(15px,4.3vw,18px);line-height:1.6;text-shadow:0 2px 0 #000,0 0 12px #000;pointer-events:none}
-.rl-cap .h{visibility:hidden}
-.rl .rl-btn{z-index:3;margin:0;padding:0;border:0;background:none;display:grid;place-items:center;color:#fff}
-.rl .rl-btn,.rl .rl-btn:hover,.rl .rl-btn:active,.rl .rl-btn:focus-visible{filter:none;outline:0;transform:none}
-.rl-btn span{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:#0006;color:#fff;font-size:30px;animation:rl-fade .35s ease}
-.rl-p{position:absolute;top:calc(env(safe-area-inset-top) + 25px);left:16px;font-size:28px;color:#fff;opacity:.85;filter:drop-shadow(0 1px 3px #0008);animation:rl-fade .35s ease}
 @keyframes rl-fade{from{opacity:0}}
-.topbar.reel-on{position:fixed!important;top:0;inset-inline:0;z-index:12;background:transparent!important;box-shadow:none!important;border:0}
-.topbar.reel-on .logo{background:none!important;box-shadow:none!important;padding:0}
 .off{display:grid;justify-items:center;gap:10px;text-align:center;padding:22px;color:#1599d6;font-weight:600}
 .off.full{min-height:58svh;align-content:center}.off span{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#e3f4fd;font-size:34px}.off p{margin:0;max-width:22ch}
 .ix{z-index:9999!important}
@@ -169,8 +140,6 @@ body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
 .site .ba .ba-stage .ba-done li.more{background:#fff;border:1px solid var(--line);color:var(--mute)}
 
 /* while the closing zoom runs the line rides up out of the face's way */
-.rl-cap{transition:bottom 1.8s cubic-bezier(.45,0,.25,1)}
-.rl.fin .rl-cap{bottom:calc(100dvh - 200px - env(safe-area-inset-top))}
 
 /* 3D lab: the WhatsApp mark on the ask button is solid white */
 .pl-ask,.pl-ask:hover{color:#fff!important}.pl-ask svg{color:#fff!important;fill:#fff!important;stroke:none!important}
@@ -183,7 +152,6 @@ body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
 .gate p{margin:0;font-size:18px;line-height:1.9;color:#64707a}
 body .gate button{min-height:48px;margin-top:8px;padding:0 28px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:700 16px Cairo,sans-serif;cursor:pointer}
 /* before/after: the sound button is the first thing on the tab */
-.ba-sound{display:flex;justify-content:center;margin:6px 0 12px}.ba-sound .sb{margin:0;width:100%;justify-content:center}
 
 /* ===== الحسابات: السعر = القطعة + الربح، والربح = نصيبي + المحل ===== */
 .bk{display:grid;gap:6px;margin:10px 0;padding:12px;border:1px solid #e6ebef;border-radius:14px;background:#f7fafc}
@@ -306,17 +274,13 @@ body .site .card.dvc button.dvc-off{display:flex;align-items:center;justify-cont
 .dvc-off svg{flex:none;width:20px;height:20px}.dvc-off span{display:grid}.dvc-off b{font-size:14px;font-weight:400}.dvc-off small{font-size:12px;color:var(--mute)}
 
 /* reel: film grade, speaker light, story progress, subtitle card and end card */
-.rl .rl-bg{opacity:.82}
-.rl-grade{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 78% at 50% 46%,transparent 52%,#02080ecc 100%),linear-gradient(#02080ebb,transparent 20%,transparent 68%,#02080ee6)}
-.rl .rl-ch img{transition:opacity .09s linear}
-.rl .rl-cap{display:grid;justify-items:center;gap:0;font-weight:400;text-shadow:none;z-index:2;animation:rl-up .35s cubic-bezier(.2,.8,.2,1)}
-.rl-cap>p{margin:0;max-width:440px;padding:0 6px;font-size:1.15em;font-weight:800;line-height:1.85;text-wrap:balance;text-shadow:0 1px 4px #000}
-.rl-cap span{color:#ffffff73;transition:color .25s ease}.rl-cap span.said,.rl-cap span.now{color:#fff}
 @keyframes rl-up{from{opacity:0;translate:0 10px}}
-.rl-end{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 28px 110px;background:#04101acc;color:#fff;text-align:center;animation:rl-fade .8s .5s ease both}
-.rl-end img{width:min(210px,56vw);height:auto}.rl-end p{margin:0 0 6px;font-size:17px;line-height:1.8}
-.rl-wa,body .site .rl .rl-again{display:flex;align-items:center;justify-content:center;gap:8px;width:min(280px,100%);min-height:50px;margin:0;border-radius:999px;font:inherit;font-size:15px;text-decoration:none}
-.rl-wa{background:#1c8f4e;color:#fff}.rl-wa svg{width:21px;height:21px}
-body .site .rl .rl-again{border:1px solid #ffffff55;background:transparent;color:#fff;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.rl .rl-ch img,.rl-cap{animation:none!important}}
-.rl-wa svg,.dvc-reply svg{fill:#fff!important;stroke:none!important}
+.dvc-reply svg{fill:#fff!important;stroke:none!important}
+
+/* Home: one column, one job per block */
+.site:not(.appshell) .page.home{display:flex;flex-direction:column;gap:16px;max-width:600px!important}
+.shortcuts{padding-block:4px}
+.shortcuts button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:0;padding:10px 0;background:none;border:0;border-radius:0;color:inherit;text-align:start;box-shadow:none}
+.shortcuts button+button{border-top:1px solid var(--line)}
+.shortcuts span{flex:1;display:grid}
+.shortcuts svg{flex:none;width:20px;height:20px;color:var(--accent)}

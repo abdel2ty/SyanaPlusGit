@@ -4,9 +4,6 @@ import { createPortal } from 'react-dom';
 import { LuVolume2, LuVolumeX, LuImageOff, LuImages, LuX, LuChevronRight, LuChevronLeft, LuMaximize2, LuCircleCheck, LuCalendarDays } from 'react-icons/lu';
 import { db, when } from '@/lib/db';
 import { cld, cldSet } from '@/lib/cloud';
-import { BEFORE_AFTER, unlock } from '@/lib/voice';
-import { useVoice, Caption } from './useVoice';
-import SoundBtn from './SoundBtn';
 import { Loader } from './ui';
 
 const steps = (w?: string | null) => (w || '').split(/[،,+\n/]+/).map(s => s.trim()).filter(Boolean);
@@ -87,9 +84,8 @@ function Viewer({ rows, start, origin, onClose }: { rows: any[]; start: number; 
 }
 
 export default function Gallery({ active }: { active: boolean }) {
-  const [rows, setRows] = useState<any[] | null>(null), [failed, setFailed] = useState(false), [has, setHas] = useState(false), [snd, setSnd] = useState(false);
+  const [rows, setRows] = useState<any[] | null>(null), [failed, setFailed] = useState(false);
   const [view, setView] = useState<{ i: number; x: string; y: string } | null>(null), [page, setPage] = useState(0), top = useRef<HTMLDivElement>(null);
-  const voice = useVoice(BEFORE_AFTER);
   useEffect(() => {
     // Show the last copy straight away, then refresh it in the background: the tab opens instantly on a repeat visit.
     let cached = false;
@@ -97,18 +93,12 @@ export default function Gallery({ active }: { active: boolean }) {
     db.rpc('public_gallery').then(({ data, error }) => {
       if (!error) { setRows(data || []); try { localStorage.setItem('gallery', JSON.stringify(data || [])); } catch {} return; }
       if (!cached) setFailed(true); });
-    fetch(BEFORE_AFTER[0].src, { method: 'HEAD' }).then(r => setHas(r.ok && (r.headers.get('content-type') || '').includes('audio'))).catch(() => {});
   }, []);
-  // The sound is off every time the tab opens: nothing plays until the visitor taps «شغّل الصوت».
-  useEffect(() => { if (!active || view) { voice.stop(); setSnd(false); } }, [active, view]);
-  const toggle = () => { if (snd) { voice.stop(); setSnd(false); } else { unlock(); setSnd(true); voice.play(); } };
   const openAt = (i: number, el: HTMLElement) => { const b = el.getBoundingClientRect(); setView({ i, x: b.left + b.width / 2 + 'px', y: b.top + b.height / 2 + 'px' }); };
   const pages = Math.max(1, Math.ceil((rows?.length || 0) / PER)), at = Math.min(page, pages - 1);
-  const goPage = (n: number) => { setPage(n); voice.stop(); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
+  const goPage = (n: number) => { setPage(n); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
   if (!rows) return failed ? <p role="alert" className="fail">مقدرناش نحمّل الشغل، جرّب تاني بعد شوية.</p> : <Loader />;
   return <div className="ba" ref={top}>
-    {has && <div className="ba-sound"><SoundBtn on={snd} toggle={toggle}/></div>}
-    <Caption v={voice} className="ba-cap" />
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}
     <div className="ba-list">{rows.slice(at * PER, at * PER + PER).map((r, k) => { const n = at * PER + k; return <article key={r.id} className="ba-stage">
       <div className="ba-frame"><Compare before={r.before_url} after={r.after_url} device={r.device} dir={n % 2 === 0 ? 1 : -1} /></div>

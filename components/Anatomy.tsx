@@ -16,7 +16,7 @@ export default function Anatomy({ ask, device }: { ask: (t: string) => string; d
   return <div className="card anatomy" data-rv><h2>موبايلك من جوه</h2><p className="sub">دوس على اسم أي جزء في الرسم.</p>
     <Blueprint active={on} onPick={setOn}/>
     <div className="an-info" key={on}><h3>{on}</h3><p>{INFO[on][0]}</p><small>أعطال شائعة: {INFO[on][1]}</small>
-      <a className="pick" data-snd href={ask(partMsg(on, device))} target="_blank" rel="noreferrer">اسأل عن {on}</a></div></div>;
+      <a className="pick" href={ask(partMsg(on, device))} target="_blank" rel="noreferrer">اسأل عن {on}</a></div></div>;
 }
 export function Tip() {
   const [i, setI] = useState(0);

@@ -6,5 +6,5 @@ export default function NavBar() {
   const path = usePathname(), router = useRouter(), i = NAV.findIndex(n => n[0] === path);
   if (i < 0) return null;
   return <div className="nb" role="navigation" aria-label="القائمة"><i aria-hidden="true" style={{ transform: `translateX(${-i * 100}%)` }}/>
-    {NAV.map(([h, t, Ic]) => <button key={h} type="button" data-snd aria-current={path === h ? 'page' : undefined} onClick={() => router.push(h)}><Ic aria-hidden="true"/>{t}</button>)}</div>;
+    {NAV.map(([h, t, Ic]) => <button key={h} type="button" aria-current={path === h ? 'page' : undefined} onClick={() => router.push(h)}><Ic aria-hidden="true"/>{t}</button>)}</div>;
 }

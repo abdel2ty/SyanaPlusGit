@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuChevronLeft, LuChevronsUp, LuImages, LuPlay, LuSmartphone, LuWrench, LuHand, LuX } from 'react-icons/lu';
+import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuChevronLeft, LuChevronsUp, LuImages, LuSmartphone, LuWrench, LuHand, LuX } from 'react-icons/lu';
 import { db, AR, money, wa, iso, num } from '@/lib/db';
 import { toast, notify } from '@/lib/fx';
 import { useQueue } from '@/lib/useQueue';
@@ -17,7 +17,6 @@ import { partMsg, quick, hello } from '@/lib/msgs';
 import Anatomy, { Tip } from '@/components/Anatomy';
 import Queue from '@/components/Queue';
 import Gallery from '@/components/Gallery';
-import Reel from '@/components/Reel';
 import Offline, { useOnline } from '@/components/Offline';
 import Install from '@/components/Install';
 import SeeFault from '@/components/SeeFault';
@@ -32,7 +31,7 @@ const FAULTS: [string, string, string][] = [
   ['الصوت', 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 010 6', 'sound'],
   ['مش بيفتح', 'M12 3v9M7 6a8 8 0 1010 0', 'power'],
 ];
-const TABS = [['home','الرئيسية',LuHouse],['queue','الطابور',LuListOrdered],['work','قبل وبعد',LuImages],['reel','الفيديو',LuPlay],['help','التواصل',LuPhone]] as const;
+const TABS = [['home','الرئيسية',LuHouse],['queue','الطابور',LuListOrdered],['faults','الأعطال',LuWrench],['work','قبل وبعد',LuImages],['help','التواصل',LuPhone]] as const;
 const PhoneLab = dynamic(() => import('@/components/PhoneLab'), { ssr: false, loading: () => <div className="pl-card pl-wait" aria-hidden="true"/> });
 const T = ({children}:{children:React.ReactNode}) => <bdi>{children}</bdi>;
 const Icon = ({d}:{d:string}) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} pathLength="1"/></svg>;
@@ -42,7 +41,7 @@ const toNum = (v:string) => Number(v.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥�
 
 export default function Home() {
   const { rows, failed, at, busy, refresh } = useQueue(), [mine,setMine] = useState('');
-  const [tab,setTab] = useState<'home'|'queue'|'work'|'reel'|'help'>('home'), [install,setInstall] = useState<any>(null);
+  const [tab,setTab] = useState<'home'|'queue'|'faults'|'work'|'help'>('home'), [install,setInstall] = useState<any>(null);
   const before = useRef('');
   const tabsRef = useRef<HTMLDivElement>(null), [ind,setInd] = useState({x:0,w:0}), [scrolled,setScrolled] = useState(false);
   const [miss,setMiss] = useState('');
@@ -50,7 +49,7 @@ export default function Home() {
   const ask = (text:string) => wa(shop.whatsapp, text);
   const [intro,setIntro] = useState(true), online = useOnline(), off = !online || (failed && !rows);
   useEffect(() => { const f = () => setIntro(false); if ((window as any).ixDone) f(); addEventListener('ixdone', f); return () => removeEventListener('ixdone', f); }, []);
-  useEffect(() => { const q = new URLSearchParams(location.search).get('tab'); if (q==='queue'||q==='help'||q==='work'||q==='reel') setTab(q);
+  useEffect(() => { const q = new URLSearchParams(location.search).get('tab'); if (q==='queue'||q==='help'||q==='work'||q==='faults') setTab(q);
     try { setMine(localStorage.getItem('myRef') || ''); setDevice(localStorage.getItem('myDevice') || ''); } catch {}
     const offer = (e:any) => { e.preventDefault(); setInstall(e); };
     addEventListener('beforeinstallprompt', offer);
@@ -77,44 +76,47 @@ export default function Home() {
       <div className={'dvc-now' + (waiting ? ' wait' : ready ? ' ok' : '')}><StatusIc aria-hidden="true"/><div><small>حالة الجهاز دلوقتي</small><h1>{AR[me.status]}</h1></div></div>
       <ol className="dvc-steps">{['استلام', waiting ? 'الموافقة' : 'الدور', 'تصليح', 'تجربة', 'جاهز'].map((n,i) => <li key={i} className={i<stage || ready ? 'done' : i===stage ? 'on' : ''} aria-current={i===stage ? 'step' : undefined}><i/>{n}</li>)}</ol>
       <dl className="dvc-facts"><div><dt>دورك</dt><dd>{me.turn ?? 'جاهز'}</dd></div><div><dt>{waiting ? 'السعر المطلوب' : 'التكلفة'}</dt><dd>{me.price==null ? 'بعد الفحص' : <T>{money(me.price)}</T>}</dd></div></dl>
-      {waiting && <a className="dvc-reply" data-snd href={ask(`بخصوص جهازي ${iso(me.device)} إيصال ${num(me)}: عايز أرد على السعر.`)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/>رد على السعر على واتساب</a>}
+      {waiting && <a className="dvc-reply" href={ask(`بخصوص جهازي ${iso(me.device)} إيصال ${num(me)}: عايز أرد على السعر.`)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/>رد على السعر على واتساب</a>}
       <button type="button" className="dvc-off" onClick={() => save('')}><LuX aria-hidden="true"/><span><b>إلغاء متابعة الجهاز ده</b><small>وتقدر تكتب رقم إيصال تاني</small></span></button>
     </> : <>
       <h1>متابعة الجهاز</h1>
       <form onSubmit={find}>
         <input name="n" inputMode="numeric" autoComplete="off" enterKeyHint="search" placeholder="رقم الإيصال" aria-label="رقم الإيصال" required onChange={() => setMiss('')}/><button>شوف</button></form>
-      <p className="tk-hint">اكتب رقم إيصالك وهنعرض جهازك هنا. بعد ما نفحصه هتلاقي العطل متعلّم باللون الأحمر على الموبايل ثري دي اللي فوق، ودوس عليه تشوف الشرح.</p>
+      <p className="tk-hint">اكتب رقم إيصالك وهنعرض جهازك هنا. بعد ما نفحصه هتلاقي العطل متعلّم باللون الأحمر على الموبايل ثري دي، ودوس عليه تشوف الشرح.</p>
       {miss && <p className="miss">مفيش جهاز بالرقم <bdi dir="ltr">{miss}</bdi> في الطابور حاليًا. اتأكد من رقم الإيصال أو راجعنا في الفرع.</p>}
     </>}
   </div>;
 
   return <div className="site">
-    <header className={'topbar' + (scrolled ? ' scrolled' : '') + (tab==='reel' ? ' reel-on' : '')}><Logo/><span className="grow"/>
+    <header className={'topbar' + (scrolled ? ' scrolled' : '')}><Logo/><span className="grow"/>
       <Install/>
       <div className="tabs" ref={tabsRef}><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>{TABS.map(([k,n,Ic]) => <button key={k} aria-current={tab===k} onClick={() => { setTab(k); scrollTo(0,0); }}><Ic aria-hidden="true"/>{n}</button>)}</div></header>
 
     {failed && !off && <p role="alert" className="fail">مقدرناش نحدّث، هنجرب تاني لوحدنا.</p>}
 
-    {tab==='home' && <div className="page">
+    {tab==='home' && <div className="page one home">
+      {off ? <Offline/> : track}
+      {fault && <div className="c-seefault" data-rv><SeeFault key={me.ref} slug={fault.slug} name={me.device} device={device || me.device} ask={ask}/></div>}
+      <div className="card shortcuts" role="navigation" aria-label="أقسام الموقع" data-rv>{([
+        ['queue', LuListOrdered, 'الطابور', rows ? `${rows.length} في القايمة` : 'شوف الدور'],
+        ['faults', LuWrench, 'الأعطال', 'اعرف موبايلك فيه إيه'],
+        ['work', LuImages, 'قبل وبعد', 'شغل خلّصناه'],
+      ] as const).map(([k, Ic, n, sub]) => <button key={k} type="button" onClick={() => { setTab(k); scrollTo(0,0); }}>
+        <Ic aria-hidden="true"/><span><b>{n}</b><small>{sub}</small></span><LuChevronLeft aria-hidden="true"/></button>)}</div>
+      <Tip/>
+    </div>}
+
+    {tab==='faults' && <div className="page">
       <div className="colA">
         <label className="card devcard c-dev" data-rv><span>نوع جهازك <small>(اختياري، بيتكتب في رسالة الواتساب)</small></span>
           <input value={device} onChange={e => saveDevice(e.target.value)} placeholder="مثال: آيفون 13 أو سامسونج A54" maxLength={40} autoComplete="off" dir={dirOf(device)} enterKeyHint="done"/></label>
-        {fault && <div className="c-seefault" data-rv><SeeFault key={me.ref} slug={fault.slug} name={me.device} device={device || me.device} ask={ask}/></div>}
         <div className="o1 c-mat" data-rv><PhoneLab ask={ask} device={device} fault={fault} fallback={<Mat onPick={setPart} active={part} title="اختار الجزء البايظ">
-          {part && <a className="pick" data-snd href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/></div>
-        <div className="card o3 c-tiles" data-rv><h2>نوع العطل</h2><p className="sub">دوس على العطل وشوف إيه اللي بيحصل جوّه جهازك.</p><div className="tiles">
-          {FAULTS.map(([n,d,slug]) => <Link key={n} data-snd href={'/fault/'+slug}><span><Icon d={d}/></span>{n}</Link>)}</div></div>
-        <div className="o3 c-anat"><Anatomy ask={ask} device={device}/></div>
+          {part && <a className="pick" href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/></div>
       </div>
       <div className="colB">
-        <div className="o2">{off ? <Offline/> : track}<Tip/></div>
-        <div className="o4">{off ? null : !rows ? (!failed && <Loader/>) : <div className="card" data-rv>
-          <h2>الأجهزة في الطابور</h2>
-          {!rows.length && <p>مفيش أجهزة دلوقتي.</p>}
-          {rows.slice(0,5).map(r => <button key={r.ref} className={r.ref===mine?'item mine':'item'} onClick={() => { save(r.ref); scrollTo(0,0); }}>
-            <span className="num">{r.turn ?? <LuCircleCheck aria-label="جاهز"/>}</span><span><b><T>{r.device}</T></b><small><T>{r.work || AR[r.status]}</T></small></span><small>{AR[r.status]}<br/>{r.price==null ? '' : <T>{money(r.price)}</T>}</small></button>)}
-          {rows.length > 5 && <button className="link more" onClick={() => setTab('queue')}>شوف الطابور كله ({rows.length})</button>}
-        </div>}</div>
+        <div className="card o3 c-tiles" data-rv><h2>نوع العطل</h2><p className="sub">دوس على العطل وشوف إيه اللي بيحصل جوّه جهازك.</p><div className="tiles">
+          {FAULTS.map(([n,d,slug]) => <Link key={n} href={'/fault/'+slug}><span><Icon d={d}/></span>{n}</Link>)}</div></div>
+        <div className="o3 c-anat"><Anatomy ask={ask} device={device}/></div>
       </div>
     </div>}
 
@@ -122,13 +124,11 @@ export default function Home() {
 
     {tab==='work' && <Gallery active/>}
 
-    {tab==='reel' && <Reel/>}
-
     {tab==='help' && (() => { const Q = quick(me ? me.device : device, me ? num(me) : null);
       return <div className="cpage">
         <PageHero icon={LuPhone} title={'كلّم ' + shop.contact_name} sub="بنرد عليك في أقرب وقت."/>
-        <a className="wa-cta" data-rv data-snd href={ask(hello)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/><span><b>ابدأ محادثة على واتساب</b><small dir="ltr">{shop.whatsapp}</small></span></a>
-        <div className="card quick" data-rv><h2>رسايل جاهزة</h2>{Q.map(q => <a key={q.label} data-snd href={ask(q.text)} target="_blank" rel="noreferrer">{q.label}<LuChevronLeft aria-hidden="true"/></a>)}</div>
+        <a className="wa-cta" data-rv href={ask(hello)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/><span><b>ابدأ محادثة على واتساب</b><small dir="ltr">{shop.whatsapp}</small></span></a>
+        <div className="card quick" data-rv><h2>رسايل جاهزة</h2>{Q.map(q => <a key={q.label} href={ask(q.text)} target="_blank" rel="noreferrer">{q.label}<LuChevronLeft aria-hidden="true"/></a>)}</div>
         <div className="branch" data-rv><Link href="/admin" prefetch={false} className="hid" tabIndex={-1} aria-hidden="true"><LuStore/></Link><p>لو عايز تفاصيل أكتر عن جهازك، عدّي علينا في الفرع.</p></div></div>; })()}
   </div>;
 }

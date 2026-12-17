@@ -37,7 +37,7 @@ export default function FaultPage() {
     <div className="card tipbox"><h2>نصيحة</h2><p>{f.tip}</p></div>
     </div>
     <div className="f-actions">
-    <a className="wa-cta" data-snd href={href} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" />اسأل على واتساب</a>
+    <a className="wa-cta" href={href} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" />اسأل على واتساب</a>
     <Link className="home-btn" href="/"><LuHouse aria-hidden="true" />ارجع للرئيسية</Link>
     <h2 className="more-h">أعطال تانية</h2><div className="more">{FAULTS.filter(x => x.slug !== f.slug).map(x => <Link key={x.slug} href={'/fault/' + x.slug}>{x.title}</Link>)}</div>
     </div>

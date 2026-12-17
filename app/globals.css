@@ -783,14 +783,6 @@ button:active,.btn:active,.pick:active,.wa-cta:active,.tiles a:active{transform:
 .op-chip[aria-pressed=true]{color:var(--deep);border-color:var(--accent)}
 
 /* voice captions in the 3D lab */
-.pl-voice{position:absolute;inset-inline:12px;bottom:12px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:#ffffffee;color:var(--ink);box-shadow:0 10px 28px #0a3c6640;animation:plIn .4s ease both;--lvl:0}
-.pl-voice p{margin:0;flex:1;font-weight:600;font-size:14px;line-height:1.8;min-height:1.8em}
-.pl-voice p i{font-style:normal;visibility:hidden}
-.pl-av{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#1a7bb0;color:#fff}
-.pl-voice[data-who="1"] .pl-av{background:#0b3047}
-.pl-av svg{width:20px;height:20px}
-.pl-eq{flex:none;display:flex;align-items:center;gap:3px;height:30px}
-.pl-eq i{width:4px;border-radius:2px;background:var(--accent);height:calc(5px + var(--lvl) * 24px * var(--f));transition:height .08s linear}
 
 /* before / after gallery */
 .ba{max-width:1100px;margin:0 auto;padding:8px 16px 120px}
@@ -798,7 +790,6 @@ button:active,.btn:active,.pick:active,.wa-cta:active,.tiles a:active{transform:
 .ba-head h1{margin:0 0 4px;font-size:24px}.ba-head p{margin:0;color:var(--mute)}
 .ba-snd{flex:none;display:grid;place-items:center;width:46px;height:46px;min-height:0;padding:0;margin:0;border-radius:50%;background:#fff;color:var(--deep);border:1px solid var(--line);box-shadow:0 4px 14px #0a3c6614;cursor:pointer}
 .ba-snd svg{width:22px;height:22px}.ba-snd[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
-.ba-cap{position:sticky;top:76px;inset-inline:auto;bottom:auto;margin:0 0 14px;z-index:5;box-shadow:0 10px 28px #0a3c6626}
 .ba-empty{text-align:center;color:var(--mute);padding:40px 0}
 .ba-list{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .ba-card{padding:10px;overflow:hidden}
@@ -977,7 +968,6 @@ section.tk2{background:none;border:0;box-shadow:none;border-radius:0}
 /* ===== wide screens ===== */
 
 /* before / after: same light cards, mat blue and chrome as the rest of the site */
-.ba-cap{position:static;inset:auto;margin:0 0 14px;background:#fff;border:1px solid var(--line);box-shadow:none}
 .ba-list{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .ba-stage{position:relative;padding:10px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:none;overflow:hidden}
 .ba-frame{position:relative;border-radius:16px;overflow:hidden}
@@ -995,7 +985,6 @@ section.tk2{background:none;border:0;box-shadow:none;border-radius:0}
 .ba-vwrap{position:absolute;inset:calc(64px + env(safe-area-inset-top)) 12px 40px;display:grid}
 
 /* fade-out of the caption when the voice is done */
-.pl-voice.out{animation:plOut .5s ease both}
 @keyframes plOut{to{opacity:0;transform:translateY(6px)}}
 /* final touch on a job card: a mat-colour edge on top, a soft divider before the report */
 .ba-stage::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--accent),var(--mat-2));z-index:5}
@@ -1150,7 +1139,6 @@ section.tk2{background:none;border:0;box-shadow:none;border-radius:0}
   .ba-tag{top:7px;padding:2px 9px;font-size:11.5px}.ba-a{left:7px}.ba-b{right:7px}
   .ba-line b{width:34px;height:34px;margin:-17px 0 0 -17px}
 }
-.ba-cap{margin:0 0 14px;border-radius:var(--r)}
 
 /* --- public queue: header + cards like the home --- */
 .qx{padding-top:0;padding-bottom:120px;animation:kenter .45s var(--ease)}
