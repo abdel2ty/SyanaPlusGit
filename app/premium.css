@@ -312,11 +312,16 @@ body .site .card.dvc button.dvc-off{display:flex;align-items:center;justify-cont
 .wv section{padding:0;border:0;background:none;box-shadow:none}
 .wv .ba-img .ba-line b::before{border-right-color:var(--deep)}
 .wv .ba-img .ba-line b::after{border-left-color:var(--deep)}
-.wk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.site .wk-tile{position:relative;display:block;width:100%;aspect-ratio:1;min-height:0;margin:0;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--soft);animation:wkin .4s calc(var(--k)*30ms) ease backwards;transition:transform .2s}
-.site .wk-tile:active{transform:scale(.95)}
-.wk-tile img{width:100%;height:100%;object-fit:cover}
-.wk-tile span{position:absolute;inset:auto 0 0;padding:18px 6px 6px;background:linear-gradient(transparent,#0b1f28d0);color:#fff;font:600 11px Cairo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px}
+.site .wk-tile{display:block;width:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:4px;background:none;box-shadow:none;animation:wkin .4s calc(var(--k)*30ms) ease backwards;transition:transform .2s}
+.site .wk-tile:active{transform:scale(.96)}
+.wk-split{position:relative;display:block;aspect-ratio:1;overflow:hidden;border-radius:4px;background:var(--soft);direction:ltr}
+.wk-split img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wk-split .wk-before{clip-path:polygon(100% 0,100% 100%,0 100%)}
+.wk-split::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent calc(50% - 1px),#fff calc(50% - 1px),#fff calc(50% + 1px),transparent calc(50% + 1px))}
+.wk-split i{position:absolute;z-index:1;top:4px;left:4px;padding:0 6px;border-radius:3px;background:#0b1f28b3;color:#fff;font:600 10px/18px Cairo,sans-serif}
+.wk-split i+i{top:auto;left:auto;bottom:4px;right:4px}
+.wk-name{display:block;margin-top:6px;color:var(--ink);font:600 12px Cairo,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wv-in{animation:wkin .4s .1s ease backwards}
 @keyframes wkin{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.site .wk-tile,.wv-in{animation:none}}
@@ -338,3 +343,8 @@ body .site .card.dvc button.dvc-off{display:flex;align-items:center;justify-cont
 .site:not(.appshell) .dvc-off{border:0;background:none}
 .tk2,.fault{padding-top:16px;padding-bottom:40px}
 body .site .card button.dvc-off{border:0!important;background:none!important}
+
+/* slightly smaller header logo */
+body .topbar .logo,body .site .topbar .logo{width:82px}
+.pl-wait{display:grid;place-items:center;min-height:300px}
+.pl-wait::after{content:"بنجهّز الموبايل…";color:var(--mute);font-size:14px}

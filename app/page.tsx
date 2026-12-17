@@ -87,6 +87,9 @@ export default function Home() {
     </>}
   </div>;
 
+  // Fetch the 3D code while the visitor is still on another tab, so the repair tab opens without the wait.
+  useEffect(() => { const t = setTimeout(() => { import('@/components/PhoneLab').catch(() => {}); }, 1200); return () => clearTimeout(t); }, []);
+
   return <div className="site">
     <header className={'topbar' + (scrolled ? ' scrolled' : '')}><Logo/><span className="grow"/>
       <Install/>

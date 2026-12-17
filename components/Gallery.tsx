@@ -14,13 +14,13 @@ const day = (d: string) => when(d).split('،')[0];
 // dir: which way the beam starts its demo once the card comes into view (1 left to right, -1 right to left); cards alternate.
 // The demo sweeps across and back twice, then rests in the middle where the handle invites a drag. Change REST to end elsewhere.
 const REST = 50, LEG = 850, GAP = 120;
-export function Compare({ before, after, device, fit = false, dir = 1 }: { before: string; after: string; device: string; fit?: boolean; dir?: 1 | -1 }) {
+export function Compare({ before, after, device, fit = false, demo: play = false, dir = 1 }: { before: string; after: string; device: string; fit?: boolean; demo?: boolean; dir?: 1 | -1 }) {
   const box = useRef<HTMLDivElement>(null), timers = useRef<any[]>([]), [p, setP] = useState(dir > 0 ? 0 : 100), [anim, setAnim] = useState(false), [bad, setBad] = useState(false), [near, setNear] = useState(false);
   const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setAnim(false); };
   useEffect(() => {
     const el = box.current; if (!el) return;
     // In the full-screen view the photos are the whole point: no lazy loading, no demo.
-    if (fit || !('IntersectionObserver' in window)) { setNear(true); setP(REST); return; }
+    if ((fit && !play) || !('IntersectionObserver' in window)) { setNear(true); setP(REST); return; }
     // Photos are only requested when the card is about to be seen, not when the whole page renders.
     const load = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); load.disconnect(); } }, { rootMargin: '300px 0px' });
     const demo = new IntersectionObserver(([e]) => {
@@ -75,7 +75,7 @@ function Viewer({ rows, start, onClose }: { rows: any[]; start: number; onClose:
   return createPortal(<div ref={box} className="wv" role="dialog" aria-modal="true" aria-label={'تفاصيل ' + r.device}>
     <header className="wv-bar"><button type="button" onClick={close} aria-label="رجوع"><LuChevronRight aria-hidden="true" /></button><b>تفاصيل الصيانة</b><small>{i + 1} من {rows.length}</small></header>
     <div className="wv-body" ref={body}><div key={r.id} className="wv-in">
-      <Compare key={r.id} before={r.before_url} after={r.after_url} device={r.device} fit />
+      <Compare key={r.id} before={r.before_url} after={r.after_url} device={r.device} fit demo />
       <div className="wv-head"><h2><bdi>{r.device}</bdi></h2><p><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</p></div>
       {r.details && <section><h3>عن الحالة</h3><p className="ba-details">{r.details}</p></section>}
       <section><h3>اللي اتعمل</h3>
@@ -105,8 +105,9 @@ export default function Gallery({ active }: { active: boolean }) {
     <header className="wk-head"><h1>أعمالنا</h1><p>أجهزة صلّحناها. دوس على أي جهاز وشوف قبل وبعد.</p></header>
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}
     <div className="wk-grid">{rows.slice(at * PER, at * PER + PER).map((r, k) => <button key={r.id} type="button" className="wk-tile" data-job={r.id} style={{ ['--k' as any]: k }} onClick={() => setView(at * PER + k)} aria-label={'تفاصيل ' + r.device}>
-      <img src={cld(r.after_url, 480)} alt="" loading="lazy" decoding="async" onError={e => { const el = e.currentTarget; if (!el.dataset.raw) { el.dataset.raw = '1'; el.src = r.after_url; } }} />
-      <span><bdi>{r.device}</bdi></span></button>)}</div>
+      <span className="wk-split">{[r.after_url, r.before_url].map((src, n) => <img key={n} className={n ? 'wk-before' : ''} src={cld(src, 480)} alt="" loading="lazy" decoding="async" onError={e => { const el = e.currentTarget; if (!el.dataset.raw) { el.dataset.raw = '1'; el.src = src; } }} />)}
+        <i>بعد</i><i>قبل</i></span>
+      <span className="wk-name"><bdi>{r.device}</bdi></span></button>)}</div>
     {pages > 1 && <div className="ba-pager" role="navigation" aria-label="صفحات قبل وبعد">
       <button type="button" className="pl-step" disabled={at === 0} onClick={() => goPage(at - 1)} aria-label="الصفحة اللي قبلها"><LuChevronRight aria-hidden="true" /></button>
       {Array.from({ length: pages }, (_, n) => <button key={n} type="button" className="ba-pg" aria-current={n === at ? 'page' : undefined} onClick={() => goPage(n)} aria-label={'صفحة ' + (n + 1)}>{n + 1}</button>)}
