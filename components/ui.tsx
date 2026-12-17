@@ -13,7 +13,7 @@ const STAGE: Record<string,number> = {received:0,diagnosing:0,awaiting_approval:
 export function Steps({status}:{status:string}) {
   const at = STAGE[status];
   if (at === undefined) return null;
-  return <ol className="steps">{['استلمناه','السعر','الإصلاح','جاهز'].map((s,i) => <li key={s} className={i<at?'done':i===at?'now':''}>{s}</li>)}</ol>;
+  return <ol className="steps">{['استلام','السعر','التصليح','جاهز'].map((s,i) => <li key={s} className={i<at?'done':i===at?'now':''}>{s}</li>)}</ol>;
 }
 
 // One header for every public tab, so Queue / Work / Help feel like the same app as the 3D home.

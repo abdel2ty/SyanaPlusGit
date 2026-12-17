@@ -23,7 +23,7 @@ export const quick = (device?: string | null, no?: number | string | null) => {
   const m = mine(device), r = receipt(no);
   return [
     { label: 'عايز أسأل عن جهازي', text: `${hi}ممكن أسأل عن ${m}؟${r}` },
-    { label: 'عايز أعرف تكلفة الإصلاح', text: `${hi}عايز أعرف تكلفة إصلاح ${m}.${r}` },
+    { label: 'عايز أعرف تكلفة الصيانة', text: `${hi}عايز أعرف تكلفة إصلاح ${m}.${r}` },
     { label: 'جهازي جاهز؟ أستلمه إمتى؟', text: `${hi}هل ${m} جاهز للاستلام؟ ممكن أستلمه إمتى؟${r}` },
   ];
 };

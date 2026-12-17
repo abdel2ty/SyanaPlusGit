@@ -320,3 +320,21 @@ body .site .card.dvc button.dvc-off{display:flex;align-items:center;justify-cont
 .wv-in{animation:wkin .4s .1s ease backwards}
 @keyframes wkin{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.site .wk-tile,.wv-in{animation:none}}
+
+/* v1: one system for every customer screen. Radius 18 (cards) / 14 (controls), 16px rhythm, one header. */
+.site:not(.appshell) :is(.page,.qx,.cpage,.ba){padding-top:24px!important;padding-bottom:120px}
+.site:not(.appshell) :is(.colA,.colB,.qx-grid,.qx-side,.qx-main,.cpage,.page){gap:16px}
+.site:not(.appshell) .phero,.site:not(.appshell) .phero:has(.q-count){grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:0 0 8px;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+.site:not(.appshell) .phero .phero-ic{display:none}
+.site:not(.appshell) .phero .phero-tx{flex:1 1 auto}
+.site:not(.appshell) .phero h1,.wk-head h1{font-size:28px;line-height:1.4}
+.site:not(.appshell) .phero p,.wk-head p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.site:not(.appshell) .phero .phero-end{width:auto;flex:none;gap:16px}
+.site:not(.appshell) .ba.works{padding-top:24px!important}
+.site:not(.appshell) .card,.tk2 .tk2-card,.fault .card{margin:0;padding:16px;border-radius:18px}
+.site:not(.appshell) .card h2,.fault h2,.tk2 h2{margin:0 0 8px;font-size:17px;line-height:1.5}
+.site:not(.appshell) :is(.wa-cta,.dvc-reply,.tk2-wa,.tk2-yes,.tk2-no,.tk2-quiet,.home-btn),.fault .wa-cta{min-height:52px;border-radius:14px}
+.site:not(.appshell) :is(.wa-cta,.dvc-reply),.tk2 .tk2-wa,.fault .wa-cta{background:#1c8f4e;border-color:#1c8f4e;color:#fff}
+.site:not(.appshell) .dvc-off{border:0;background:none}
+.tk2,.fault{padding-top:16px;padding-bottom:40px}
+body .site .card button.dvc-off{border:0!important;background:none!important}

@@ -36,7 +36,7 @@ export default function Track() {
     </div>
     {SHOW_FAULT_WHEN.includes(t.status) && diagOf(t.fault) && <SeeFault slug={t.fault} name={t.device} device={t.device} ask={text => wa(shop.whatsapp, text)}/>}
     {q && <div className="tk2-card tk2-price" aria-live="polite">
-      <span>سعر الإصلاح</span><b>{money(q.amount)}</b>
+      <span>سعر الصيانة</span><b>{money(q.amount)}</b>
       {ask && (sure
         ? <><p>متأكد إنك مش موافق على السعر؟</p>
             <button className="tk2-no" disabled={sending} onClick={() => decide(false)}>أيوه، مش موافق</button>
@@ -46,7 +46,7 @@ export default function Track() {
       {q.status==='approved' && <p className="tk2-res"><LuCircleCheck aria-hidden="true"/>وصلتنا موافقتك</p>}
       {q.status==='rejected' && <p className="tk2-res no"><LuCircleX aria-hidden="true"/>وصلنا إنك مش موافق</p>}
     </div>}
-    {row?.turn!=null && <Link href="/?tab=queue" className="tk2-card tk2-row"><span>دورك في الطابور<b>{row.turn===1 ? 'جهازك هو الجاي' : `قدامك ${row.turn-1}`}</b></span><LuChevronLeft aria-hidden="true"/></Link>}
+    {row?.turn!=null && <Link href="/?tab=queue" className="tk2-card tk2-row"><span>دورك<b>{row.turn===1 ? 'جهازك هو الجاي' : `قدامك ${row.turn-1}`}</b></span><LuChevronLeft aria-hidden="true"/></Link>}
     <details className="tk2-card"><summary>مشوار جهازك</summary><ol>{t.timeline?.map((h:any,i:number) => <li key={i}><span>{AR[h.status]}</span><small><bdi>{when(h.at)}</bdi></small></li>)}</ol></details>
     <a className="tk2-wa" href={wa(shop.whatsapp, `ممكن أسأل عن جهازي ${t.device}؟ رقم الإيصال ${num(t)}.`)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/>اسأل على واتساب</a>
   </section>;

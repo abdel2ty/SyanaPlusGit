@@ -7,5 +7,5 @@ export function useOnline() {
   return on;
 }
 export default function Offline({ full }: { full?: boolean }) {
-  return <div className={'off ' + (full ? 'full' : 'card')} role="status"><span><LuWifiOff aria-hidden="true" /></span><p>مفيش نت. افتح النت عشان تشوف الطابور.</p></div>;
+  return <div className={'off ' + (full ? 'full' : 'card')} role="status"><span><LuWifiOff aria-hidden="true" /></span><p>مفيش نت. افتح النت عشان تعرف دورك.</p></div>;
 }

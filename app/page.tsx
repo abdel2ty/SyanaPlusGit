@@ -83,7 +83,7 @@ export default function Home() {
       <form onSubmit={find}>
         <input name="n" inputMode="numeric" autoComplete="off" enterKeyHint="search" placeholder="رقم الإيصال" aria-label="رقم الإيصال" required onChange={() => setMiss('')}/><button>شوف</button></form>
       <p className="tk-hint">اكتب رقم إيصالك وهنعرض جهازك هنا. بعد ما نفحصه هتلاقي العطل متعلّم باللون الأحمر على الموبايل ثري دي، ودوس عليه تشوف الشرح.</p>
-      {miss && <p className="miss">مفيش جهاز بالرقم <bdi dir="ltr">{miss}</bdi> في الطابور حاليًا. اتأكد من رقم الإيصال أو راجعنا في الفرع.</p>}
+      {miss && <p className="miss">مفيش جهاز بالرقم <bdi dir="ltr">{miss}</bdi> في قايمة الدور حاليًا. اتأكد من رقم الإيصال أو راجعنا في الفرع.</p>}
     </>}
   </div>;
 
@@ -107,6 +107,7 @@ export default function Home() {
     </div>}
 
     {tab==='faults' && <div className="page">
+      <PageHero icon={LuCpu} title="الصيانة" sub="اعرف موبايلك فيه إيه من جوه."/>
       <div className="colA">
         <label className="card devcard c-dev" data-rv><span>نوع جهازك <small>(اختياري، بيتكتب في رسالة الواتساب)</small></span>
           <input value={device} onChange={e => saveDevice(e.target.value)} placeholder="مثال: آيفون 13 أو سامسونج A54" maxLength={40} autoComplete="off" dir={dirOf(device)} enterKeyHint="done"/></label>
@@ -126,7 +127,7 @@ export default function Home() {
 
     {tab==='help' && (() => { const Q = quick(me ? me.device : device, me ? num(me) : null);
       return <div className="cpage">
-        <PageHero icon={LuPhone} title={'كلّم ' + shop.contact_name} sub="بنرد عليك في أقرب وقت."/>
+        <PageHero icon={LuPhone} title={'كلّم ' + shop.contact_name} sub="ابعتلنا على واتساب وهنرد عليك."/>
         <a className="wa-cta" data-rv href={ask(hello)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/><span><b>ابدأ محادثة على واتساب</b><small dir="ltr">{shop.whatsapp}</small></span></a>
         <div className="card quick" data-rv><h2>رسايل جاهزة</h2>{Q.map(q => <a key={q.label} href={ask(q.text)} target="_blank" rel="noreferrer">{q.label}<LuChevronLeft aria-hidden="true"/></a>)}</div>
         <div className="branch" data-rv><Link href="/admin" prefetch={false} className="hid" tabIndex={-1} aria-hidden="true"><LuStore/></Link><p>لو عايز تفاصيل أكتر عن جهازك، عدّي علينا في الفرع.</p></div></div>; })()}

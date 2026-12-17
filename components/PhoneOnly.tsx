@@ -8,7 +8,7 @@ export default function PhoneOnly({ children }: { children: React.ReactNode }) {
   if (!big) return <>{children}</>;
   return <main className="gate">
     <h1>الموقع ده معمول للموبايل</h1>
-    <p>افتحه من تليفونك عشان تتابع جهازك ودورك في الطابور.</p>
+    <p>افتحه من تليفونك عشان تتابع جهازك ودورك.</p>
     <button type="button" onClick={() => navigator.clipboard?.writeText(location.origin).then(() => setDone(true))}>{done ? 'اتنسخ الرابط' : 'انسخ الرابط'}</button>
   </main>;
 }
