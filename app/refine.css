@@ -1,0 +1,175 @@
+/* ===================================================================
+   Refinement layer. Loaded last, so it only adds to / corrects the sheets before it.
+   Sections: 1 tokens · 2 accessibility · 3 feedback (toasts, forms, empty states)
+             4 navigation & shell · 5 admin lists (parts, customers, tickets)
+             6 customer pages · 7 larger screens
+   =================================================================== */
+
+/* ---------- 1. tokens ---------- */
+:root{
+  /* Text-safe version of the brand blue: 4.5:1 or better on white and on the pale tints used for chips and tiles. */
+  --accent-text:#12608c;
+  --danger:#b83b37;--danger-soft:#fbeceb;
+  --warn:#8a5a00;--warn-soft:#fff4dc;
+  --ring:#0f6fa3;
+  --touch:44px;
+}
+
+/* ---------- 2. accessibility ---------- */
+/* The earlier sheets remove every focus outline; keyboard users need to see where they are. */
+:is(a,button,summary,select,textarea,[role=button],[tabindex]:not([tabindex="-1"]),input[type=checkbox],input[type=radio],input[type=range],input[type=file]):focus-visible{
+  outline:3px solid var(--ring)!important;outline-offset:2px!important}
+main:focus,main:focus-visible{outline:none!important}
+
+.skip{position:fixed;z-index:100;top:8px;inset-inline-start:8px;padding:12px 18px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none;transform:translateY(-200%);transition:transform .15s}
+.skip:focus{transform:none}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Placeholders were ~2.8:1. */
+.site input::placeholder,.site textarea::placeholder,input::placeholder{color:var(--mute);opacity:1}
+
+/* Brand-blue text on tinted backgrounds fell between 3.3:1 and 4.4:1. */
+.num,.steps li.now,.tk .steps .now,.todo a span,.tabs .tab[aria-current=true] .tab-t,.seg button em,.ba-fold summary em:not(.on),.bk-r.mine,.bk-r.mine *,.oitem .num,.trow .num{color:var(--accent-text)!important}
+.seg button[aria-pressed=true] em{color:#fff}
+
+/* Motion: also covers transitions and smooth scrolling, not only keyframes. */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+
+/* Small controls get a comfortable touch area without changing how they look. */
+.adm-tool{min-width:var(--touch);min-height:var(--touch)}
+.seg button,.appshell .quick-chips button,.dec .tab{min-height:var(--touch)}
+.fin-x{position:relative}.fin-x::after{content:"";position:absolute;inset:-8px}
+
+/* The screen-reader copy of each chart is clipped, not scrolled (a hidden scroller is a keyboard trap for assistive tech). */
+table.sr{overflow:visible!important;clip-path:inset(50%)}
+
+/* Numbers line up in columns and lists. */
+b,dd,.num,.kpi,.net,.flow-r,td,.tk2-price{font-variant-numeric:tabular-nums lining-nums}
+h1,h2,h3{text-wrap:balance}
+
+/* ---------- 3. feedback ---------- */
+/* Messages stack instead of covering each other, and errors no longer look like successes. */
+.toasts{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top));inset-inline:12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
+.toasts .toast{position:static;max-width:min(420px,100%);border-radius:12px;box-shadow:0 8px 24px #0b1f2840;line-height:1.6;pointer-events:auto;cursor:pointer;animation:toast-in .22s cubic-bezier(.2,.8,.2,1)}
+.toasts .toast.bad{background:var(--danger);color:#fff}
+@keyframes toast-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+.form-err{margin:0;padding:10px 14px;border-radius:12px;background:var(--danger-soft);color:#8f2420;font-size:14px;font-weight:600;line-height:1.7}
+.auth-card input[aria-invalid=true]{border-color:var(--danger)}
+.pw{position:relative;display:block}
+.pw input{padding-inline-end:52px!important}
+.pw-eye{position:absolute;inset-block:0;inset-inline-end:0;width:var(--touch)!important;min-height:0!important;margin:0!important;padding:0;display:grid;place-items:center;background:none!important;border:0;color:var(--mute)!important;border-radius:12px}
+.pw-eye svg{width:20px;height:20px}
+
+/* Fields: a visible edge (the pale fill alone was about 1.1:1 against the card). */
+.site :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){border:1px solid #b7cbd8}
+.site :is(input,select,textarea)[aria-invalid=true]{border-color:var(--danger)}
+.hint{display:block;margin-top:10px;color:var(--mute);font-size:13px;line-height:1.7}
+
+/* Empty states */
+.zero{display:grid;justify-items:center;gap:10px;padding:34px 20px;text-align:center;color:var(--mute)}
+.zero p{margin:0;display:grid;gap:4px}.zero b{color:var(--ink);font-size:16px}.zero small{font-size:14px;line-height:1.7}
+.zero-ic{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--soft);color:var(--accent-text)}
+.zero-ic svg{width:26px;height:26px}
+.zero button{min-height:var(--touch);padding:0 22px}
+
+/* Settings: the checkbox row that used inline styles */
+.pct .check{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;gap:10px;line-height:1.7}
+.pct .check input{min-height:0;width:20px;height:20px;flex:none}
+
+/* ---------- 4. navigation & shell ---------- */
+/* Notification prompt: quiet, dismissible. */
+.dec-ask{display:flex;gap:8px}.dec-ask .dec-on{flex:1}
+.dec .dec-skip{flex:none;width:var(--touch);padding:0;display:grid;place-items:center;background:var(--soft);color:var(--mute)}
+.dec-skip svg{width:18px;height:18px}
+/* The install button is useful once; in the admin bar it should not out-shout the page. */
+body .appshell .inst,.inst-row .inst{background:var(--soft);color:var(--accent-text);box-shadow:inset 0 0 0 1px #cfe3ef}
+/* Sign-out asks twice. */
+.launch .out.sure{background:var(--danger-soft);color:#8f2420}.launch .out.sure span{background:#fff}
+.sheet-in:focus{outline:none}
+/* Strip of filters: no scrollbar, snaps, so a half-visible pill reads as "more this way". */
+.seg{scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain}.seg::-webkit-scrollbar{display:none}.seg button{scroll-snap-align:center}
+.list-page .search{font-size:16px}
+
+/* ---------- 5. admin lists ---------- */
+.newpart form,.part-card form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.newpart form>label,.part-card form>label{display:grid;gap:6px;flex:1 1 130px;margin:0;font-size:13px;color:var(--mute);font-weight:600}
+.newpart form>label input,.part-card form>label input{margin:0}
+.newpart form>button,.part-card form>button{flex:1 1 120px;margin:0;min-height:50px}
+.part-card{display:grid;gap:12px}
+.part-card header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.part-card header b{font-size:16px;line-height:1.5}
+.part-low{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-size:12px;font-weight:700;white-space:nowrap}
+.part-low svg{width:14px;height:14px}
+.part-card.low{box-shadow:inset 3px 0 0 #e0a100,var(--sh)!important}
+.part-facts{display:flex;gap:10px;margin:0}
+.part-facts>div{flex:1;display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:#f3f8fb}
+.part-facts dt{font-size:12px;color:var(--mute)}.part-facts dd{margin:0;font-size:16px;font-weight:700}
+.part-card form{margin:0}
+
+.cust-grid summary{display:grid;gap:6px;list-style:none;cursor:pointer;padding:2px 0}
+.cust-grid summary::-webkit-details-marker{display:none}
+.cust-grid summary{position:relative;padding-inline-end:30px}
+.cust-grid summary::after{content:"";position:absolute;inset-inline-end:6px;top:10px;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.cust-grid details[open] summary::after{transform:rotate(-135deg);top:14px}
+.cu-id{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.cu-id b{font-size:16px}.cu-ph{color:var(--mute);font-size:14px}
+.cu-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
+.cu-due{color:var(--danger);font-weight:700}
+.cust-grid details[open] summary{margin-bottom:8px}
+.cust-grid details>p{margin:0 0 8px}
+.cust-grid details>p a{display:inline-flex;align-items:center;min-height:var(--touch);color:var(--accent-text);font-weight:700}
+
+/* A filtered list that comes back empty keeps the page height steady. */
+.list-page .zero{grid-column:1/-1}
+
+/* ---------- 6. customer pages ---------- */
+/* The tracking page sat on a white page with borderless white cards, so nothing separated one block from the next. */
+body:has(.tk2){background:var(--bg)}
+.tk2-card{border:1px solid var(--line);box-shadow:var(--sh)}
+.tk2-lost{display:grid;gap:14px;text-align:center}
+.tk2-lost h1{margin:0;font-size:20px}.tk2-lost p{margin:0;color:var(--mute);line-height:1.8}
+.tk2-lost button{min-height:50px;border-radius:14px;background:var(--deep);color:#fff;border:0;font-weight:700}
+.tk2-lost .tk2-quiet{display:grid;place-items:center;min-height:48px;border-radius:14px;text-decoration:none;font-weight:600}
+.gate-url{direction:ltr}.gate-url bdi{font-weight:700;color:var(--ink)}
+.gate p.gate-url{font-size:16px}
+
+/* ---------- 7. larger screens (admin) ---------- */
+/* Admin pages are no longer gated on tablets and desktops, so give them room to breathe and keep line lengths readable. */
+@media (min-width:768px){
+  .toasts{inset-inline-start:20px;inset-inline-end:auto}
+  .zero{padding:48px 24px}
+  .auth{min-height:100dvh}
+}
+/* Tablet and up: page headers keep their button at the end instead of stretching it across the page. */
+@media (min-width:768px){
+  .phero{flex-wrap:nowrap;padding:18px 22px;gap:16px}
+  .phero-end{flex:none;width:auto}
+  .phero-end .btn{width:auto;padding-inline:24px}
+}
+/* Laptop and desktop: the main navigation moves into the top bar (the floating bottom pill is a phone idiom) and the dashboard
+   uses two columns: open devices beside the accounts. */
+@media (min-width:1024px){
+  .appshell .topbar{flex-wrap:nowrap;align-items:center;gap:14px;padding-block:14px 10px}
+  .appshell .topbar>.grow{order:2}.appshell .topbar>.inst{order:3}
+  .appshell .topbar .tabs{order:1;position:relative;inset:auto!important;margin:0!important;width:auto!important;max-width:none!important;padding:4px;gap:2px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);z-index:1}
+  .appshell .topbar .tabs button{flex:none;flex-direction:row;gap:8px;min-height:44px;padding:0 16px!important;font-size:14px}
+  .appshell .topbar .tabs .tab-t{font-size:14px}
+  .appshell .topbar .tabs svg{width:20px;height:20px}
+  .appshell .tab-ind{inset-block:4px}
+  .appshell main{padding-bottom:56px}
+  .dash-grid{grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:20px;align-items:start}
+  .dash-grid>.open-panel{position:sticky;top:84px;max-height:calc(100dvh - 104px);overflow:auto}
+  .appshell .todo a{min-height:88px}
+}
+@media (min-width:1400px){:root{--wrap:1280px}}
+
+/* Intake form on tablet and up: two columns, and the quick-pick chips wrap instead of running off the edge. */
+@media (min-width:768px){
+  .appshell .intake .grp{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .appshell .intake .quick-chips{flex-wrap:wrap;overflow:visible}
+  .appshell .cq .intake{max-width:860px}
+}

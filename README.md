@@ -238,6 +238,7 @@ app/                    Next.js App Router pages (almost all are client componen
   api/push/route.ts     The only server route: sends Web Push (called by Postgres)
   globals.css           Base design system
   premium.css           Later overrides and newer components (loaded after globals.css)
+  refine.css            Final refinement layer (loaded last): accessible focus rings, contrast-safe text colour, stacked toasts, empty states, desktop navigation
   manifest.ts           PWA manifest
 components/
   Shell.tsx             Auth gate, admin top bar/tabs, "more" sheet, page transitions
@@ -335,7 +336,7 @@ Public functions deliberately omit names, phones, IMEI and prices where inapprop
 * **Before / after** — draggable reveal slider (only the round handle moves it, so scrolling past never disturbs it). When a card scrolls into view the beam sweeps across and back twice, then rests in the middle (`REST`, `LEG` in `Gallery.tsx`; skipped with reduced motion). Photos are requested only for cards near the viewport, at 480–960 px (`cldSet`), 8 cards per page; the last gallery is cached in `localStorage` so the tab opens instantly, full-screen detail viewer, optional voice comment with live captions.
 * **Video** (`Reel.tsx`) — a single audio file drives a captioned two-character scene.
 * **Faults** — `lib/faults.ts` holds the copy, `components/phone/*` the illustrations.
-* **Desktop gate** — `PhoneOnly.tsx` shows a "made for mobile" notice when the physical screen is ≥ 600 px.
+* **Desktop gate** — `PhoneOnly.tsx` shows a "made for mobile" notice when the physical screen is ≥ 600 px, on the customer pages only (`/`, `/track`, `/fault/*`). The login and every admin screen are never gated: tablets get the phone layout in columns, laptops and desktops get the top navigation bar and the two-column dashboard (`refine.css`, last section).
 
 ---
 

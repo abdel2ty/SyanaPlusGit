@@ -16,6 +16,11 @@ export function Steps({status}:{status:string}) {
   return <ol className="steps">{['استلام','السعر','التصليح','جاهز'].map((s,i) => <li key={s} className={i<at?'done':i===at?'now':''}>{s}</li>)}</ol>;
 }
 
+// One empty state for lists: icon, a line, and an optional action.
+export function Empty({ icon: Ic, title, sub, children }: { icon?: React.ComponentType<any>; title: string; sub?: string; children?: React.ReactNode }) {
+  return <div className="zero" role="status">{Ic && <span className="zero-ic"><Ic aria-hidden="true"/></span>}<p><b>{title}</b>{sub && <small>{sub}</small>}</p>{children}</div>;
+}
+
 // One header for every public tab, so Queue / Work / Help feel like the same app as the 3D home.
 export function PageHero({ icon: Ic, title, sub, children, plain = false }: { icon: React.ComponentType<any>; title: string; sub?: string; children?: React.ReactNode; plain?: boolean }) {
   // plain: no scroll-reveal (the admin has no reveal observer, a hidden header would stay invisible)

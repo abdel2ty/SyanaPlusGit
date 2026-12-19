@@ -2,7 +2,7 @@
 import { quoteMsg, statusMsg } from '@/lib/msgs';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader, Steps } from '@/components/ui';
 import { db, run, values, useData, money, when, AR, wa, iso, num } from '@/lib/db';
 import { groupOf, NEXT } from '@/lib/stages';
@@ -22,6 +22,8 @@ export default function Ticket() {
   const [moves,reloadMoves] = useData(() => db.from('stock_movements').select('*,parts(name)').eq('ticket_id',id).order('created_at'),[id]);
   const [costs,reloadCosts] = useData(() => db.from('ticket_costs').select('*').eq('ticket_id',id).order('created_at'),[id]);
   const [busy,setBusy] = useState(false), [sure,setSure] = useState(false);
+  // The second tap to cancel lapses on its own, so a stray tap later cannot cancel a device.
+  useEffect(() => { if (!sure) return; const id = setTimeout(() => setSure(false), 4000); return () => clearTimeout(id); }, [sure]);
   if (!t || !moves || !costs) return <Loader/>;
   const s: string = t.status, g = groupOf(s);
   const q = [...t.quotations].sort((a:any,b:any)=>b.version-a.version)[0];
@@ -69,20 +71,20 @@ export default function Ticket() {
       {[['التاريخ',when(t.received_at)],['العميل',t.customers.full_name+' - '+t.customers.phone],['الجهاز',t.brand+' '+t.model],['IMEI',t.imei],['الشكوى',t.complaint],['الحالة عند الاستلام',t.condition_in],['الملحقات',t.accessories],['السعر',q ? money(q.amount) : 'بعد الفحص'],['المدفوع',money(paid)]].map(([k,v])=><p key={k}><b>{k}: </b>{v||'-'}</p>)}<p>توقيع العميل: ........................</p></div>
 
     <div className="tk cq">
-      <Link href="/tickets" className="back">← كل الأجهزة</Link>
+      <Link href="/tickets" className="back"><span aria-hidden="true">→ </span>كل الأجهزة</Link>
       <div className="tk-head"><div><h1><bdi>{t.brand} {t.model}</bdi></h1><p>إيصال {num(t)} · <bdi>{t.customers.full_name}</bdi> · <a href={'tel:'+t.customers.phone}><bdi dir="ltr">{t.customers.phone}</bdi></a></p><p className="cmp">{t.complaint}</p></div>
         <span className="chip" style={{ borderColor: g?.color }}><i style={{ background: g?.color }}/>{AR[s]}</span></div>
       <Steps status={s}/>
 
       <div className="tk-cols"><div className="tk-main">
       <section className="next"><small>الخطوة الجاية</small><h2>{title}</h2>{hint && <p>{hint}</p>}{body}
-        {CANCELABLE.includes(s) && <button className="link danger" onClick={()=> sure ? go('cancelled')() : setSure(true)}>{sure ? 'متأكد؟ اضغط تاني للإلغاء' : 'إلغاء الجهاز'}</button>}</section>
+        {CANCELABLE.includes(s) && <button className="link danger" disabled={busy} onClick={()=> sure ? go('cancelled')() : setSure(true)}>{sure ? 'متأكد؟ اضغط تاني للإلغاء' : 'إلغاء الجهاز'}</button>}</section>
 
       {!['delivered','cancelled'].includes(s) && <FaultPicker value={t.fault} busy={busy} onPick={slug=>act(db.from('repair_tickets').update({fault:slug}).eq('id',id))}/>}
 
       <div className="tk-tools">
         <button onClick={()=>open(wa(t.customers.phone, statusMsg(t.customers.full_name, t.brand+' '+t.model, num(t), AR[s], link)))}>إرسال الحالة واتساب</button>
-        <button className="ghost" onClick={()=>navigator.clipboard?.writeText(link).then(()=>run(Promise.resolve({data:true})))}>نسخ رابط المتابعة</button>
+        <button className="ghost" onClick={()=>(navigator.clipboard?.writeText(link) ?? Promise.reject()).then(()=>toast('اتنسخ رابط المتابعة'),()=>toast('مقدرناش ننسخ الرابط، انسخه بإيدك: '+link,false))}>نسخ رابط المتابعة</button>
         <button className="ghost" onClick={()=>print()}>طباعة الإيصال</button></div>
       </div><div className="tk-side">
 

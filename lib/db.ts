@@ -6,13 +6,17 @@ export const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.en
 export const AR: Record<string,string> = {received:'استلمناه',diagnosing:'بيتفحص',awaiting_approval:'مستني الموافقة',queued:'في الطابور',awaiting_parts:'مستني قطعة غيار',in_progress:'بيتصلح',testing:'بنجربه',ready:'جاهز للتسليم',delivered:'اتسلّم',cancelled:'اتلغى',pending:'مستنية',approved:'موافق عليه',rejected:'مرفوض'};
 // Wrap free text (device names, IMEI, phones) so Arabic/English/digits never reorder the sentence around them.
 export const iso = (s:any) => '\u2068' + s + '\u2069';
-export const money = (n:any) => Number(n||0).toFixed(2)+' ج.م';
-export const when = (d:string) => new Date(d).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'});
+// 1,250.00 ج.م — grouped thousands, Latin digits (same as the rest of the UI). A negative amount gets a left-to-right mark so the minus sign stays in front of the number inside Arabic text.
+export const money = (n:any) => { const v = Math.round(Number(n||0)*100)/100; return (v<0 ? '\u200E\u2212' : '') + Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ج.م'; };
+// Cairo time, Latin digits, no seconds: "19 ديسمبر 2026، 3:22 م".
+export const when = (d:string) => new Date(d).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
+// Search helper: ignores case, extra spaces and Arabic-Indic digits, so "samsung" finds "Samsung" and ٠١٠ finds 010.
+export const fold = (s:any) => String(s ?? '').toLowerCase().replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\s+/g,' ').trim();
 const ERR: Record<string,string> = { quotation_not_approved:'لازم العميل يوافق على السعر الأول', invoice_required:'اعمل الفاتورة قبل التسليم', overpayment:'المبلغ أكبر من المتبقي على العميل', invalid_transition:'الخطوة دي مش متاحة في الحالة الحالية', not_ready:'الجهاز لسه مش جاهز', refund_exceeds_paid:'الاسترداد أكبر من المدفوع' };
-export async function run(q: PromiseLike<any>) {
+export async function run(q: PromiseLike<any>, success: string | false = 'تمام، اتعملت') {
   const { data, error } = await q;
   if (error) { console.error(error); const k = Object.keys(ERR).find(x => String(error.message).includes(x)); toast(k ? ERR[k] : 'العملية متمتش: '+error.message,false); return null; }
-  toast('تمام، اتعملت');
+  if (success) toast(success);
   return data ?? true;
 }
 export function useData(fn: () => PromiseLike<any>, deps: any[] = []) {

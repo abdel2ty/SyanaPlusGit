@@ -17,14 +17,14 @@ function ProfitSplit() {
   const current = r2(100 - Number(rules[0].technician_pct));
   const shopPct = input ?? current;
 
-  return <section><h3>نسبة المحل من الربح</h3>
+  return <section><h3 aria-level={2}>نسبة المحل من الربح</h3>
     <form className="pct" onSubmit={async e => {
       e.preventDefault();
       if (await run(db.rpc('set_profit_split', { p_shop_pct: shopPct, p_apply_open: applyOpen }))) { setInput(null); setApplyOpen(false); reload(); } }}>
       <div className="pct-two"><span>المحل<b>{pctText(shopPct)}%</b></span><span>نصيبي<b>{pctText(100 - shopPct)}%</b></span></div>
       <input type="range" min="0" max="100" step="1" value={shopPct} aria-label="نسبة المحل من الربح" onChange={e => setInput(Number(e.target.value))}/>
-      <label style={{ gridColumn: '1/-1', flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <input type="checkbox" checked={applyOpen} onChange={e => setApplyOpen(e.target.checked)} style={{ minHeight: 0 }}/>
+      <label className="check">
+        <input type="checkbox" checked={applyOpen} onChange={e => setApplyOpen(e.target.checked)}/>
         طبّق النسبة الجديدة على الأجهزة المفتوحة اللي لسه معملتلهاش فاتورة
       </label>
       <small>من غير الاختيار ده النسبة الجديدة هتمشي على الأجهزة اللي هتستلمها من دلوقتي. الفواتير القديمة مش بتتغير.</small>
@@ -39,7 +39,7 @@ export default function Settings() {
   if (!s) return <Loader/>;
   return <div className="set-page cq"><PageHero plain icon={LuSlidersHorizontal} title="الإعدادات" sub="نسبة الربح وبيانات التواصل."/><div className="set-grid">
     <ProfitSplit/>
-    <section><h3>بيانات التواصل</h3><form className="fields" onSubmit={async e => { const v = values(e);
+    <section><h3 aria-level={2}>بيانات التواصل</h3><form className="fields" onSubmit={async e => { const v = values(e);
       if (await run(db.from('shop_settings').update({ contact_name: v.name.trim(), whatsapp: v.phone.replace(/[\s-]/g, '') }).eq('id', true).select().single())) reload(); }}>
       <label>الاسم<input name="name" defaultValue={s.contact_name} required/></label>
       <label>رقم الواتساب<input name="phone" type="tel" dir="ltr" defaultValue={s.whatsapp} required/></label>

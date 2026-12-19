@@ -23,7 +23,11 @@ export default function Track() {
   };
   useEffect(() => { load(); const id = setInterval(() => { if (!document.hidden) load(); }, 20000); const back = () => { if (!document.hidden) load(); }; document.addEventListener('visibilitychange',back); return () => { clearInterval(id); document.removeEventListener('visibilitychange',back); }; }, []);
   if (t===undefined) return <Loader/>;
-  if (!t) return <section className="tk2"><p className="tk2-card">مش عارفين نفتح الصفحة، اتأكد من اللينك.</p></section>;
+  if (!t) return <section className="tk2"><Logo/><div className="tk2-card tk2-lost"><h1>مش قادرين نفتح صفحة جهازك</h1>
+    <p>اتأكد إن اللينك اتفتح كامل زي ما وصلك، أو إن النت شغال، وجرّب تاني.</p>
+    <button type="button" onClick={() => { set(undefined); load(); }}>جرّب تاني</button>
+    <a className="tk2-wa" href={wa(shop.whatsapp, 'مش عارف أفتح صفحة متابعة جهازي، ممكن تساعدوني؟')} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/>كلّمنا على واتساب</a>
+    <Link className="tk2-quiet" href="/">الرئيسية</Link></div></section>;
   const q = t.quotation, ask = t.status==='awaiting_approval' && q?.status==='pending';
   const decide = async (a:boolean) => { setSending(true); if (await run(db.rpc('decide_quote',{p_quote:q.id,p_approve:a,p_token:args().get('token')}))) await load(); setSending(false); setSure(false); };
 

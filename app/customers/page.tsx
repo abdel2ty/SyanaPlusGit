@@ -1,18 +1,21 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { useData, money, all, total, wa, cairoDay, AR, num } from '@/lib/db';
-import { Loader, PageHero } from '@/components/ui';
+import { useData, money, all, total, wa, cairoDay, AR, num, fold } from '@/lib/db';
+import { Empty, Loader, PageHero } from '@/components/ui';
 import { LuUsers } from 'react-icons/lu';
 export default function Customers() {
   const [q,setQ] = useState('');
   const [rows] = useData(() => all('customers','*,repair_tickets(id,ref,brand,model,status,received_at,invoices(revenue),payments(amount))'));
   if (!rows) return <Loader/>;
-  return <div className="cust-page cq"><PageHero plain icon={LuUsers} title="العملاء" sub={rows.length + ' عميل'}/><form className="cust-search" onSubmit={e=>e.preventDefault()}><input type="search" placeholder="بحث بالاسم أو الموبايل" onChange={e=>setQ(e.target.value)}/></form>
-    <div className="cust-grid">{rows.filter((c:any)=>(c.full_name+' '+c.phone).includes(q)).map((c:any) => {
+  const needle = fold(q), list = rows.filter((c:any) => fold(c.full_name+' '+c.phone).includes(needle));
+  return <div className="cust-page cq"><PageHero plain icon={LuUsers} title="العملاء" sub={rows.length + ' عميل'}/><form className="cust-search" role="search" onSubmit={e=>e.preventDefault()}><input type="search" enterKeyHint="search" aria-label="بحث في العملاء" placeholder="بحث بالاسم أو الموبايل" value={q} onChange={e=>setQ(e.target.value)}/></form>
+    {!list.length && <Empty icon={LuUsers} title={q.trim() ? 'مفيش عميل بالاسم أو الرقم ده' : 'لسه مفيش عملاء'} sub={q.trim() ? undefined : 'العميل بيتسجل أول ما تستلم له جهاز.'}>{q.trim() && <button type="button" className="ghost" onClick={()=>setQ('')}>امسح البحث</button>}</Empty>}
+    <div className="cust-grid">{list.map((c:any) => {
       const tickets = c.repair_tickets, billed = tickets.filter((t:any)=>[].concat(t.invoices||[]).length);
       const spent = total(billed.flatMap((t:any)=>[].concat(t.invoices)),'revenue'), due = spent - total(billed.flatMap((t:any)=>t.payments),'amount');
-      return <section key={c.id}><details><summary><b><bdi>{c.full_name}</bdi></b> <bdi dir="ltr">{c.phone}</bdi> | <bdi>{tickets.length}</bdi> زيارة | تعامل <bdi>{money(spent)}</bdi>{due>0 && ' | عليه '+money(due)}</summary>
+      return <section key={c.id}><details><summary><span className="cu-id"><b><bdi>{c.full_name}</bdi></b><bdi dir="ltr" className="cu-ph">{c.phone}</bdi></span>
+          <span className="cu-meta"><span><bdi>{tickets.length}</bdi> زيارة</span><span>تعامل <bdi>{money(spent)}</bdi></span>{due>0 && <span className="cu-due">عليه <bdi>{money(due)}</bdi></span>}</span></summary>
         <p><a href={wa(c.phone)} target="_blank" rel="noreferrer">مراسلة واتساب</a></p>
         {tickets.map((t:any) => <Link className="row" key={t.id} href={'/tickets/'+t.id}><b>{num(t)}</b><span><bdi>{t.brand} {t.model}</bdi></span><span>{AR[t.status]}</span><span>{cairoDay(t.received_at)}</span></Link>)}</details></section>; })}</div></div>;
 }

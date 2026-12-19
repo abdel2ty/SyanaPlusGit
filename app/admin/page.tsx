@@ -76,7 +76,7 @@ export default function Dashboard() {
     <div className="todo">{todo.map(([h, n, l, hot]) => <Link key={l} href={h} className={hot ? 'hot' : ''}><b>{n}</b><span>{l}</span></Link>)}</div>
 
     <div className="dash-grid">
-    <section className="panel open-panel"><h3>الأجهزة المفتوحة ({open.length})</h3>{!open.length && <p>مفيش أجهزة مفتوحة.</p>}
+    <section className="panel open-panel"><h3 aria-level={2}>الأجهزة المفتوحة ({open.length})</h3>{!open.length && <p>مفيش أجهزة مفتوحة.</p>}
       <div className="open-list">{open.map((x: any) => { const g = groupOf(x.status), isLate = x.expected_at && Date.parse(x.expected_at) < Date.now(), age = Math.floor((Date.now() - Date.parse(x.received_at)) / 864e5);
         return <Link className="oitem" key={x.id} href={'/tickets/' + x.id}><span className="num" style={{ background: g?.color + '33' }}>{num(x)}</span>
           <span><b><bdi>{x.brand} {x.model}</bdi></b><small>{isLate ? 'متأخر عن الموعد' : NEXT[x.status]}</small></span>
