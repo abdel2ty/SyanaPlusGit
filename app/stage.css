@@ -92,3 +92,8 @@ html.in-phone body{overscroll-behavior:none}
 .ps3-sync.on i{background:#16a34a;box-shadow:0 0 0 4px #16a34a2e}
 .ps3-sync:focus-visible{outline:3px solid #0d4a6e;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.ps3-wrap,.ps3-pane{transition:none}}
+
+/* the funnel that joins the phone's screen to the enlarged copy */
+.ps3-beam{position:absolute;left:0;top:0;z-index:1;pointer-events:none;opacity:0;clip-path:inset(0 100% 0 0);transition:opacity .4s ease .25s,clip-path .8s cubic-bezier(.22,.8,.2,1) .25s}
+.ps3-beam.on{opacity:1;clip-path:inset(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.ps3-beam{transition:none}}

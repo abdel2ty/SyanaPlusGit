@@ -15,29 +15,58 @@ const clock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', mi
 const dateText = () => new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' });
 
 // ---- keeps the phone's copy of the site and the large copy moving together --------------------------------------------------------
-// Both frames are same-origin and have exactly the same 430 x 854 viewport, so a scroll offset in css px means the same thing in both.
-const NAV = '.tabs button, .shortcuts button';
+// Both frames are same-origin and render the very same page, so whatever a person does in one is replayed in the other:
+// scroll, taps, typing, choices in lists, form submits and page changes. Only real user events are mirrored (isTrusted), so a replayed
+// event can never bounce back. Links are left to the page-change sync, and actions that write data (marked data-nosync) are done once,
+// in the frame that was used; the other frame then just reloads to show the result.
+// Finding the same element in the other frame: first by its position under <main> (the page itself), and if the two pages differ a little
+// (an install button that only one of them shows, say) by what it is: same tag, same classes, same text, same turn among its twins.
+const rootOf = (d: Document, inMain: boolean) => (inMain ? d.getElementById('main') : d.documentElement);
+const pathOf = (el: Element) => { const main = el.closest('#main'), p: number[] = []; for (let n: Element | null = el; n && n.parentElement && n !== (main || n.ownerDocument.documentElement); n = n.parentElement) p.push(Array.prototype.indexOf.call(n.parentElement.children, n)); return { main: !!main && main !== el, p: p.reverse() }; };
+const same = (a: Element, b: Element) => a.tagName === b.tagName && a.getAttribute('class') === b.getAttribute('class') && (a.textContent || '').trim() === (b.textContent || '').trim();
+const find = (d: Document, from: Element) => {
+  const { main, p } = pathOf(from); let n: Element | undefined | null = rootOf(d, main);
+  for (const i of p) n = n?.children[i];
+  if (n && same(n, from)) return n;
+  const mine = [...from.ownerDocument.querySelectorAll(from.tagName)].filter(x => same(x, from)), at = mine.indexOf(from);
+  return [...d.querySelectorAll(from.tagName)].filter(x => same(x, from))[at] || (n && n.tagName === from.tagName ? n : null);
+};
 function syncFrames(getA: () => HTMLIFrameElement | null, getB: () => HTMLIFrameElement | null, on: () => boolean) {
   const mute = new WeakMap<Window, number>(), seen = new WeakMap<Window, string>();
   const wire = (me: HTMLIFrameElement, other: HTMLIFrameElement) => {
     let w: Window | null = null, d: Document | null = null;
     try { w = me.contentWindow; d = me.contentDocument; } catch { return; }
-    if (!w || !d || !d.documentElement || (w as any).__sx) return;
-    (w as any).__sx = 1;
-    const peer = () => { try { return other.contentWindow; } catch { return null; } };
+    // The window object can survive a page load while its document is replaced, so each is marked on its own.
+    if (!w || !d || !d.documentElement || !d.body || (d as any).__sx) return;
+    (d as any).__sx = 1;
+    const peer = () => { try { const o = other.contentWindow; return o && o.document.body ? o : null; } catch { return null; } };
+    const twin = (e: Event, tag?: string, to?: Element | null) => { const o = peer(), t = (to || e.target) as Element | null; if (!o || !t || !on() || !e.isTrusted) return null; const el = find(o.document, t); return el && (!tag || el.tagName === tag) ? { o, el: el as any, t: t as any } : null; };
     // scroll
-    w.addEventListener('scroll', () => {
+    if (!(w as any).__sxs) { (w as any).__sxs = 1; w.addEventListener('scroll', () => {
       const o = peer(), mine = w!; if (!o || !on() || performance.now() < (mute.get(mine) || 0)) return;
       if (Math.abs(o.scrollY - mine.scrollY) < 1) return;
       mute.set(o, performance.now() + 140); o.scrollTo({ top: mine.scrollY, left: 0, behavior: 'instant' as ScrollBehavior });
-    }, { passive: true });
-    // tab / shortcut taps (only real taps by a person, so the mirrored click is never mirrored back)
+    }, { passive: true }); }
+    // taps on anything that is not a link, a field or a submit button (those have their own mirrors below)
     d.addEventListener('click', e => {
-      const o = peer(); if (!o || !on() || !e.isTrusted) return;
-      const hit = (e.target as Element | null)?.closest?.(NAV); if (!hit) return;
-      const i = [...d!.querySelectorAll(NAV)].indexOf(hit); const t = o.document.querySelectorAll<HTMLElement>(NAV)[i];
-      if (t) setTimeout(() => t.click(), 0);
+      const t = e.target as Element | null; if (!t?.closest || t.closest('a[href],input,textarea,select,label,canvas')) return;
+      const btn = t.closest('button') as HTMLButtonElement | null; if (btn?.form && btn.type !== 'button') return;
+      const m = twin(e, undefined, btn || t.closest('summary,[role=button]') || t); if (!m) return;
+      if (t.closest('[data-nosync]')) { setTimeout(() => { try { m.o.location.reload(); } catch {} }, 1400); return; }
+      setTimeout(() => (m.el as HTMLElement).click?.(), 0);
     }, true);
+    // typing, choosing, ticking
+    const field = (e: Event) => {
+      const m = twin(e); if (!m) return; const { el, t } = m, o = m.o as any, type = (t.type || '').toLowerCase();
+      if (type === 'checkbox' || type === 'radio') { if (el.checked !== t.checked) el.click(); return; }
+      if (el.value === t.value) return;
+      const proto = el.tagName === 'SELECT' ? o.HTMLSelectElement.prototype : el.tagName === 'TEXTAREA' ? o.HTMLTextAreaElement.prototype : o.HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(el, t.value);
+      el.dispatchEvent(new o.Event('input', { bubbles: true })); el.dispatchEvent(new o.Event('change', { bubbles: true }));
+    };
+    d.addEventListener('input', field, true); d.addEventListener('change', field, true);
+    // forms: the fields are already mirrored, so the same submit runs in the other frame
+    d.addEventListener('submit', e => { const m = twin(e, 'FORM'); if (!m || (e.target as Element).closest('[data-nosync]')) return; setTimeout(() => (m.el as HTMLFormElement).requestSubmit(), 60); }, true);
   };
   const tick = () => {
     const a = getA(), b = getB(); if (!a || !b) return;
@@ -48,7 +77,7 @@ function syncFrames(getA: () => HTMLIFrameElement | null, getB: () => HTMLIFrame
       const pa = seen.get(wa), pb = seen.get(wb);
       if (ua !== ub) {
         // whichever frame moved since the last look is the leader; the other one follows
-        const [from, to, url] = pa !== undefined && pa !== ua ? [wa, wb, ua] : pb !== undefined && pb !== ub ? [wb, wa, ub] : [null, null, ''] as any;
+        const [, to, url] = pa !== undefined && pa !== ua ? [wa, wb, ua] : pb !== undefined && pb !== ub ? [wb, wa, ub] : [null, null, ''] as any;
         if (to) { const r = (to as any).next?.router; if (r?.push) r.push(url); else to.location.assign(url); }
       }
       seen.set(wa, ua); seen.set(wb, ub);
@@ -63,9 +92,8 @@ export default function PhoneStage({ src: first }: { src: string }) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [open, setOpen] = useState(false), [rect, setRect] = useState<Rect | null>(null), [loaded, setLoaded] = useState(false), [late, setLate] = useState(false);
   const [now, setNow] = useState({ t: '', d: '' });
-  const [sync, setSync] = useState(true), [vp, setVp] = useState({ w: 1280, h: 800 });
-  const host = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), scr = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null), big = useRef<HTMLIFrameElement>(null), syncOn = useRef(true);
-  syncOn.current = sync;
+  const [vp, setVp] = useState({ w: 1280, h: 800 });
+  const host = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), scr = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null), big = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     let dead = false;
@@ -104,7 +132,7 @@ export default function PhoneStage({ src: first }: { src: string }) {
   }, [open]);
   useEffect(() => { const f = () => setVp({ w: innerWidth, h: innerHeight }); f(); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
   const show = open && (loaded || late);
-  useEffect(() => { if (!show) return; return syncFrames(() => frame.current, () => big.current, () => syncOn.current); }, [show]);
+  useEffect(() => { if (!show) return; return syncFrames(() => frame.current, () => big.current, () => true); }, [show]);
   useEffect(() => { if (show) frame.current?.focus(); }, [show]);
 
   if (status === 'fallback') return <PhoneStageLite src={src}/>;
@@ -112,12 +140,13 @@ export default function PhoneStage({ src: first }: { src: string }) {
   const k = rect ? (rect.width + 1.2) / CSS.w : 1;
   // Side by side: the phone on the left, the large copy on the right, the pair centred. The copy is the same 430 x 854 page scaled up
   // (never re-laid-out), and as tall as the window allows.
-  const VIEW = { w: CSS.w, h: CSS.h - 78 }, phoneW = rect ? rect.width * 1.06 : 300, GAP = 56, M = 24;
+  const VIEW = { w: CSS.w, h: CSS.h - 78 }, phoneW = rect ? rect.width * 1.06 : 300, GAP = 128, M = 24;
   // Scale: as tall as the window allows (identical layout to the phone) when there is room; on a short window (a laptop with browser bars,
   // ~600px) it never drops below 1, so the copy is still bigger than the phone, and it simply shows a shorter slice of the same page.
   const sTall = (vp.h - 2 * M) / VIEW.h, sWide = (vp.w - 2 * M - phoneW - GAP) / VIEW.w;
   const sc = Math.min(1.6, sWide, Math.max(sTall, 1)), twin = show && !!rect && sc >= 0.8;
   const lh = Math.min(VIEW.h, (vp.h - 2 * M) / sc), pw = VIEW.w * sc, ph = lh * sc, group = twin ? phoneW + GAP + pw : phoneW, x0 = (vp.w - group) / 2;
+  const beamY = rect ? rect.top + rect.height / 2 : vp.h / 2;
   const shift = twin ? x0 + phoneW / 2 - vp.w / 2 : 0;
   return <div className={'ps ps3' + (show ? ' is-open' : '') + (twin ? ' is-twin' : '')} role="main" id="main">
     <h1 className="sr-only">صيانة بلس</h1>
@@ -137,11 +166,14 @@ export default function PhoneStage({ src: first }: { src: string }) {
       <i className="ps-island" aria-hidden="true"/><i className="ps-home" aria-hidden="true"/>
     </div>}
     </div>
+    {rect && <svg className={'ps3-beam' + (twin ? ' on' : '')} aria-hidden="true" style={{ width: vp.w, height: vp.h }} viewBox={`0 0 ${vp.w} ${vp.h}`}>
+      <defs><linearGradient id="beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#1f9ad3" stopOpacity=".75"/><stop offset="1" stopColor="#1f9ad3" stopOpacity=".16"/></linearGradient></defs>
+      <polygon points={`${x0 + phoneW - 2},${beamY - 34} ${x0 + phoneW + GAP + 2},${(vp.h - ph) / 2} ${x0 + phoneW + GAP + 2},${(vp.h + ph) / 2} ${x0 + phoneW - 2},${beamY + 34}`} fill="url(#beam)"/>
+      <path d={`M${x0 + phoneW - 2} ${beamY - 34}L${x0 + phoneW + GAP + 2} ${(vp.h - ph) / 2}M${x0 + phoneW - 2} ${beamY + 34}L${x0 + phoneW + GAP + 2} ${(vp.h + ph) / 2}`} stroke="#1f9ad3" strokeOpacity=".8" strokeWidth="2" fill="none"/>
+    </svg>}
     {open && <div className={'ps3-pane' + (twin ? ' on' : '')} aria-hidden={!twin} style={{ left: x0 + phoneW + GAP, top: (vp.h - ph) / 2, width: pw, height: ph }}>
       <div className="ps3-pane-in" style={{ width: VIEW.w, height: lh, transform: `scale(${sc})` }}>{twin && <iframe ref={big} src={src} title="نسخة مكبّرة من الموقع" tabIndex={-1}/>}</div>
     </div>}
-    {twin && <button type="button" className={'ps3-sync' + (sync ? ' on' : '')} style={{ left: x0 + phoneW / 2 }} aria-pressed={sync} onClick={() => setSync(v => !v)}><i aria-hidden="true"/>{sync ? 'التزامن شغّال' : 'التزامن واقف'}</button>}
     <button type="button" className="ps3-key" onClick={() => stage.current?.enter()} disabled={open || status !== 'ready'}>ادخل الموقع</button>
-    <p className="ps-hint" aria-hidden={open}>{status === 'loading' ? 'جاري تجهيز التليفون…' : !open ? 'اسحب التليفون عشان تلفّه، وبعدين اضغط «ادخل الموقع» على الشاشة' : ''}</p>
   </div>;
 }

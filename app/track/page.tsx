@@ -53,9 +53,9 @@ export default function Track() {
       <span>سعر الصيانة</span><b>{money(q.amount)}</b>
       {ask && (sure
         ? <><p>متأكد إنك مش موافق على السعر؟</p>
-            <button className="tk2-no" disabled={sending} onClick={() => decide(false)}>أيوه، مش موافق</button>
+            <button data-nosync className="tk2-no" disabled={sending} onClick={() => decide(false)}>أيوه، مش موافق</button>
             <button className="tk2-quiet" disabled={sending} onClick={() => setSure(false)}>رجوع</button></>
-        : <><button className="tk2-yes" disabled={sending} onClick={() => decide(true)}>{sending ? 'بنسجّل ردك…' : 'موافق على السعر'}</button>
+        : <><button data-nosync className="tk2-yes" disabled={sending} onClick={() => decide(true)}>{sending ? 'بنسجّل ردك…' : 'موافق على السعر'}</button>
             <button className="tk2-quiet" disabled={sending} onClick={() => setSure(true)}>مش موافق</button></>)}
       {q.status==='approved' && <p className="tk2-res"><LuCircleCheck aria-hidden="true"/>وصلتنا موافقتك</p>}
       {q.status==='rejected' && <p className="tk2-res no"><LuCircleX aria-hidden="true"/>وصلنا إنك مش موافق</p>}
