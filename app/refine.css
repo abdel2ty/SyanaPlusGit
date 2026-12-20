@@ -173,3 +173,12 @@ body:has(.tk2){background:var(--bg)}
   .appshell .intake .quick-chips{flex-wrap:wrap;overflow:visible}
   .appshell .cq .intake{max-width:860px}
 }
+
+/* ---------- admin: no phantom scroll space on small screens ----------
+   The shell used to stack three things: main{min-height:100dvh} (on top of the topbar above it),
+   main's own bottom padding for the floating tab pill, and .site{padding-bottom} on the wrapper.
+   Together the page was always taller than its content. Now the shell is a column that is at least one
+   screen high, main takes only the leftover space, and the pill clearance is paid once (by main). */
+.app.appshell.site{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:0}
+.appshell>main{flex:1 0 auto;width:100%;min-height:0;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+@media (min-width:1024px){.appshell>main{padding-bottom:56px}}

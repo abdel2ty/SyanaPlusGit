@@ -1,0 +1,70 @@
+/* stage.css - the 3D phone shown on big screens (see components/PhoneStage.tsx).
+   Body is 456 x 958 (screen 430 x 932 + 13px bezel), corner radius 72, thickness 46. Keep in sync with the constants in the component. */
+
+/* inside the phone the page is a normal phone page, but desktops draw a scrollbar that would eat 15px of the 430 */
+html.in-phone{scrollbar-width:none}
+html.in-phone::-webkit-scrollbar{display:none}
+html.in-phone body{overscroll-behavior:none}
+
+.ps{position:fixed;inset:0;z-index:20;overflow:hidden;background:radial-gradient(1100px 760px at 50% 38%,#fff 0,#eaf4fa 55%,#d3e6f1 100%);color:#0c2a3b;font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;-webkit-user-select:none;user-select:none}
+.ps-fit{position:absolute;left:50%;top:calc(50% - 26px);width:456px;height:958px;margin:-479px 0 0 -228px;transform:scale(var(--s,1))}
+.ps-cam{position:absolute;inset:0;perspective:2400px;cursor:grab;touch-action:none}
+.ps-cam:active{cursor:grabbing}
+.ps-body{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 50% -23px;will-change:transform}
+.ps-shadow{position:absolute;left:8%;right:8%;bottom:-34px;height:46px;border-radius:50%;background:#0a2a40;opacity:.28;filter:blur(24px);transition:opacity .6s}
+
+/* rim: flat panels set around the outline, see buildWalls() */
+.ps-w{position:absolute;left:50%;top:50%;height:46px;margin-top:-23px}
+.ps-btn{position:absolute;left:50%;top:50%;width:22px;margin-left:-11px;border-radius:4px;background:linear-gradient(#0005,#fff6 30%,#0000 60%,#0004),hsl(208 22% 58%)}
+
+/* front glass */
+.ps-front{position:absolute;inset:0;border-radius:72px;backface-visibility:hidden;background:#06080a;transform:translateZ(.5px);box-shadow:inset 0 0 0 2.5px hsl(208 20% 64%),inset 0 0 0 5px #10151a}
+.ps-screen{position:absolute;inset:13px;border-radius:59px;overflow:hidden;isolation:isolate;background:var(--sbg,#f5f7fb);transition:background-color .3s}
+.ps-view{position:absolute;left:0;right:0;top:54px;bottom:24px;background:var(--sbg,#f5f7fb)}
+.ps-view iframe{display:block;width:100%;height:100%;border:0;background:var(--sbg,#f5f7fb)}
+.ps-sb{position:absolute;inset:0 0 auto;height:54px;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:6px 40px 0;color:var(--sfg,#0b1f28);pointer-events:none}
+.ps-sb b{font:600 17px/1 Cairo,sans-serif;letter-spacing:.01em}
+.ps-ind{display:flex;align-items:center;gap:7px}
+.ps-island{position:absolute;z-index:4;top:11px;left:50%;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000;pointer-events:none}
+.ps-home{position:absolute;z-index:4;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:var(--sfg,#0b1f28);opacity:.85;pointer-events:none}
+.ps-glare{position:absolute;inset:0;border-radius:72px;pointer-events:none;background:linear-gradient(112deg,#fff0 calc(var(--gx,50%) - 16%),#ffffff2b var(--gx,50%),#fff0 calc(var(--gx,50%) + 16%))}
+
+/* lock screen shown until the site is opened */
+.ps-lock{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding:78px 28px 56px;color:#fff;text-align:center;
+  background:radial-gradient(520px 420px at 82% 6%,#69c9f2 0,#1f9ad3 40%,#0000 72%),radial-gradient(620px 520px at 8% 72%,#0f5a8a 0,#0000 70%),linear-gradient(172deg,#1a8fca,#0b4468 60%,#072c45);
+  transition:opacity .45s ease,visibility .45s}
+.ps-lock.gone{opacity:0;visibility:hidden;pointer-events:none}
+.ps-date{margin:0;font:600 20px/1.4 Cairo,sans-serif;opacity:.92}
+.ps-time{margin:0;font:300 116px/1.05 Alexandria,Cairo,sans-serif;letter-spacing:-.02em}
+.ps-lockmark{margin:auto 0;width:190px;height:auto;opacity:.95;pointer-events:none}
+.ps .ps-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;margin:0;padding:0 38px;border:0;border-radius:999px;background:#fff;color:#0d4a6e;font:700 21px/1 Cairo,sans-serif;cursor:pointer;box-shadow:0 16px 34px -12px #00000099;animation:ps-pulse 2.2s ease-out infinite}
+.ps .ps-go svg{width:22px;height:22px;stroke-width:2.6}
+.ps .ps-go:hover{filter:none;transform:translateY(-1px)}
+.ps .ps-go:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@keyframes ps-pulse{0%{box-shadow:0 16px 34px -12px #00000099,0 0 0 0 #ffffffaa}70%,100%{box-shadow:0 16px 34px -12px #00000099,0 0 0 22px #fff0}}
+
+/* back of the phone: deep blue titanium to match the brand, with a camera plateau */
+.ps-back{position:absolute;inset:0;border-radius:72px;backface-visibility:hidden;transform:translateZ(-46.5px) rotateY(180deg);
+  background:linear-gradient(158deg,hsl(208 34% 40%),hsl(208 38% 26%) 55%,hsl(208 40% 20%));box-shadow:inset 0 0 0 2.5px hsl(208 20% 64%),inset 0 0 70px #0007}
+.ps-plat{position:absolute;left:14px;right:14px;top:14px;height:292px;border-radius:60px 60px 40px 40px;background:linear-gradient(160deg,hsl(208 30% 46%),hsl(208 36% 30%));box-shadow:inset 0 0 0 1.5px #ffffff2e,0 10px 22px -8px #0009}
+.ps-lens{position:absolute;width:104px;height:104px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#05080c 0 22%,#1b2c4a 30%,#04060a 46%,#10141a 56%,#2b313a 61%,#a8b4c1 64%,#4a5361 70%,#12161c 100%);box-shadow:0 8px 16px -4px #000a,inset 0 0 0 3px #b7c3cf99}
+.ps-lens::after{content:'';position:absolute;left:34%;top:30%;width:14px;height:14px;border-radius:50%;background:radial-gradient(#fff9,#fff0 70%)}
+.ps-flash,.ps-lidar,.ps-mic{position:absolute;border-radius:50%}
+.ps-flash{right:46px;top:34px;width:38px;height:38px;background:radial-gradient(circle,#fff6d8 0 34%,#c9b98a 60%,#3a3a3a 100%);box-shadow:inset 0 0 0 3px #ffffff33}
+.ps-lidar{right:46px;top:112px;width:38px;height:38px;background:radial-gradient(circle,#000 0 40%,#161c24 70%,#2b323c 100%);box-shadow:inset 0 0 0 3px #ffffff22}
+.ps-mic{right:56px;top:176px;width:12px;height:12px;background:#0b1118}
+.ps-mark{position:absolute;left:50%;top:62%;transform:translateX(-50%);opacity:.8;pointer-events:none}
+
+/* hint under the phone */
+.ps-hint{position:absolute;left:0;right:0;bottom:24px;margin:0;text-align:center;font:600 15px/1.6 Cairo,sans-serif;color:#4d6b7c;pointer-events:none}
+
+/* open: the phone is fixed, front-on and flat, so text in the screen is rendered crisp and nothing is left to hit-test in 3D */
+.ps.is-open .ps-cam{perspective:none;cursor:auto}
+.ps.is-open .ps-body{transform:none!important;transform-style:flat}
+.ps.is-open .ps-front{transform:none}
+.ps.is-open .ps-w,.ps.is-open .ps-btn,.ps.is-open .ps-back,.ps.is-open .ps-glare{display:none}
+.ps.is-open .ps-front{box-shadow:inset 0 0 0 2.5px hsl(208 20% 64%),inset 0 0 0 5px #10151a,0 0 0 1px hsl(208 24% 36%),0 40px 80px -30px #0a2c4299,0 16px 34px -16px #0a2c4266}
+.ps.is-open .ps-shadow{opacity:.18}
+
+@media (prefers-reduced-motion:reduce){.ps .ps-go{animation:none}.ps-lock{transition:none}}
