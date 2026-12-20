@@ -88,12 +88,15 @@ function syncFrames(getA: () => HTMLIFrameElement | null, getB: () => HTMLIFrame
   return () => clearInterval(id);
 }
 
+const TB = 46;   // height of the browser-style bar on top of the enlarged copy
+
 export default function PhoneStage({ src: first }: { src: string }) {
   const [src] = useState(first);
   const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [open, setOpen] = useState(false), [rect, setRect] = useState<Rect | null>(null), [loaded, setLoaded] = useState(false), [late, setLate] = useState(false);
   const [now, setNow] = useState({ t: '', d: '' });
-  const [vp, setVp] = useState({ w: 1280, h: 800 });
+  const [vp, setVp] = useState({ w: 1280, h: 800 }), [closed, setClosed] = useState(false), [gone, setGone] = useState(false), [url, setUrl] = useState({ h: '', p: '' });
+  const lay = useRef({ left: 0, top: 0, w: 0, h: 0, sx: 0 });
   const host = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), scr = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null), big = useRef<HTMLIFrameElement>(null), waves = useRef<HTMLCanvasElement>(null), rectRef = useRef<Rect | null>(null), openRef = useRef(false);
 
   useEffect(() => {
@@ -141,20 +144,29 @@ export default function PhoneStage({ src: first }: { src: string }) {
   const show = open && (loaded || late);
   useEffect(() => { if (!show) return; return syncFrames(() => frame.current, () => big.current, () => true); }, [show]);
   useEffect(() => { if (show) frame.current?.focus(); }, [show]);
+  // the address bar of the enlarged copy shows whatever page is open in it
+  useEffect(() => {
+    if (!show) return;
+    const read = () => { try { const l = big.current?.contentWindow?.location; if (!l || l.href === 'about:blank') return; const p = (l.pathname === '/' ? '' : l.pathname) + l.search; setUrl(u => u.h === l.host && u.p === p ? u : { h: l.host, p }); } catch {} };
+    read(); const id = setInterval(read, 300); return () => clearInterval(id);
+  }, [show]);
+  const closePane = () => { setClosed(true); setTimeout(() => setGone(true), 900); };
+  const navBig = (what: 'back' | 'reload') => { try { const w = big.current?.contentWindow; if (!w) return; what === 'back' ? w.history.back() : w.location.reload(); } catch {} };
 
   if (status === 'fallback') return <PhoneStageLite src={src}/>;
   // the overlay is a hair larger than the 3D screen so no edge of the lock screen shows around it
   const k = rect ? (rect.width + 1.2) / CSS.w : 1;
-  // Side by side: the phone on the left, the large copy on the right, the pair centred. The copy is the same 430 x 854 page scaled up
-  // (never re-laid-out), and as tall as the window allows.
-  const VIEW = { w: CSS.w, h: CSS.h - 78 }, phoneW = rect ? rect.width * 1.06 : 300, GAP = 128, M = 24;
-  // Scale: as tall as the window allows (identical layout to the phone) when there is room; on a short window (a laptop with browser bars,
-  // ~600px) it never drops below 1, so the copy is still bigger than the phone, and it simply shows a shorter slice of the same page.
-  const sTall = (vp.h - 2 * M) / VIEW.h, sWide = (vp.w - 2 * M - phoneW - GAP) / VIEW.w;
-  const sc = Math.min(1.6, sWide, Math.max(sTall, 1)), twin = show && !!rect && sc >= 0.8;
-  const lh = Math.min(VIEW.h, (vp.h - 2 * M) / sc), pw = VIEW.w * sc, ph = lh * sc, group = twin ? phoneW + GAP + pw : phoneW, x0 = (vp.w - group) / 2;
-  // the wide end covers only the middle of the panel's edge, so it never runs into the panel's rounded corners
-  const beamTop = vp.h / 2 - ph * 0.27, beamBot = vp.h / 2 + ph * 0.27;
+  // Side by side: the phone on the left, the enlarged copy on the right (a browser-style window), the pair centred. The copy is the same
+  // 430 x 854 page scaled up (never re-laid-out), and it never drops below scale 1, so it is always bigger than the phone's screen.
+  const VIEW = { w: CSS.w, h: CSS.h - 78 }, phoneW = rect ? rect.width * 1.06 : 300, GAP = 128, M = 52;
+  const avail = vp.h - 2 * M - TB, sWide = (vp.w - 2 * M - phoneW - GAP) / VIEW.w;
+  const sc = Math.min(1.6, sWide, Math.max(avail / VIEW.h, 1)), fits = show && !!rect && sc >= 0.8, twin = fits && !closed, mounted = fits && !gone;
+  const lh = Math.min(VIEW.h, avail / sc), pw = VIEW.w * sc, ph = lh * sc, group = twin ? phoneW + GAP + pw : phoneW, x0 = (vp.w - group) / 2;
+  // once the window is closed it keeps its last position while it fades out, instead of jumping to where the centred phone would put it
+  if (twin) lay.current = { left: x0 + phoneW + GAP, top: (vp.h - ph - TB) / 2, w: pw, h: ph + TB, sx: x0 + phoneW };
+  const L = lay.current.w ? lay.current : { left: x0 + phoneW + GAP, top: (vp.h - ph - TB) / 2, w: pw, h: ph + TB, sx: x0 + phoneW };
+  // the wide end covers only the middle of the window's edge, so it stays clear of the corners
+  const beamTop = L.top + L.h / 2 - L.h * 0.27, beamBot = L.top + L.h / 2 + L.h * 0.27, bx = L.left + 1;
   const beamY = rect ? rect.top + rect.height / 2 : vp.h / 2;
   const shift = twin ? x0 + phoneW / 2 - vp.w / 2 : 0;
   return <div className={'ps ps3' + (show ? ' is-open' : '') + (twin ? ' is-twin' : '')} role="main" id="main">
@@ -177,12 +189,30 @@ export default function PhoneStage({ src: first }: { src: string }) {
     </div>}
     </div>
     {rect && <svg className={'ps3-beam' + (twin ? ' on' : '')} aria-hidden="true" style={{ width: vp.w, height: vp.h }} viewBox={`0 0 ${vp.w} ${vp.h}`}>
-      <defs><linearGradient id="beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#1f9ad3" stopOpacity=".75"/><stop offset="1" stopColor="#1f9ad3" stopOpacity=".16"/></linearGradient></defs>
-      <polygon points={`${x0 + phoneW - 2},${beamY - 34} ${x0 + phoneW + GAP + 2},${beamTop} ${x0 + phoneW + GAP + 2},${beamBot} ${x0 + phoneW - 2},${beamY + 34}`} fill="url(#beam)"/>
-      <path d={`M${x0 + phoneW - 2} ${beamY - 34}L${x0 + phoneW + GAP + 2} ${beamTop}M${x0 + phoneW - 2} ${beamY + 34}L${x0 + phoneW + GAP + 2} ${beamBot}`} stroke="#1f9ad3" strokeOpacity=".8" strokeWidth="2" fill="none"/>
+      <defs>
+        <linearGradient id="beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#1f9ad3" stopOpacity=".75"/><stop offset="1" stopColor="#1f9ad3" stopOpacity=".16"/></linearGradient>
+        <linearGradient id="beamShine" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0"/><stop offset=".5" stopColor="#fff" stopOpacity=".55"/><stop offset="1" stopColor="#fff" stopOpacity="0"/>
+          <animateTransform attributeName="gradientTransform" type="translate" from="-1 0" to="1 0" dur="2.6s" repeatCount="indefinite"/></linearGradient>
+      </defs>
+      <polygon points={`${L.sx - 2},${beamY - 34} ${bx},${beamTop} ${bx},${beamBot} ${L.sx - 2},${beamY + 34}`} fill="url(#beam)"/>
+      <polygon points={`${L.sx - 2},${beamY - 34} ${bx},${beamTop} ${bx},${beamBot} ${L.sx - 2},${beamY + 34}`} fill="url(#beamShine)"/>
+      <path d={`M${L.sx - 2} ${beamY - 34}L${bx} ${beamTop}M${L.sx - 2} ${beamY + 34}L${bx} ${beamBot}`} stroke="#1f9ad3" strokeOpacity=".8" strokeWidth="2" fill="none"/>
     </svg>}
-    {open && <div className={'ps3-pane' + (twin ? ' on' : '')} aria-hidden={!twin} style={{ left: x0 + phoneW + GAP, top: (vp.h - ph) / 2, width: pw, height: ph }}>
-      <div className="ps3-pane-in" style={{ width: VIEW.w, height: lh, transform: `scale(${sc})` }}>{twin && <iframe ref={big} src={src} title="نسخة مكبّرة من الموقع" tabIndex={-1}/>}</div>
+    {open && <div className={'ps3-pane' + (twin ? ' on' : '')} aria-hidden={!twin} style={{ left: L.left, top: L.top, width: L.w, height: L.h }}>
+      <div className="ps3-bar" dir="ltr">
+        <div className="ps3-nav">
+          <button type="button" aria-label="رجوع" onClick={() => navBig('back')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+          <button type="button" aria-label="تحديث" onClick={() => navBig('reload')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg></button>
+        </div>
+        <div className="ps3-addr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span><b>{url.h}</b>{url.p}</span>
+        </div>
+        <button type="button" className="ps3-x" aria-label="إغلاق" onClick={closePane}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div className="ps3-view" style={{ height: L.h - TB }}>
+        <div className="ps3-pane-in" style={{ width: VIEW.w, height: lh, transform: `scale(${sc})` }}>{mounted && <iframe ref={big} src={src} title="نسخة مكبّرة من الموقع" tabIndex={-1}/>}</div>
+      </div>
     </div>}
     <button type="button" className="ps3-key" onClick={() => stage.current?.enter()} disabled={open || status !== 'ready'}>ادخل الموقع</button>
   </div>;

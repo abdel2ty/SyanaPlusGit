@@ -40,15 +40,11 @@ export async function createStage(host: HTMLElement, cb: StageCb): Promise<Stage
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.direction = 'rtl'; c.font = '600 42px Cairo, sans-serif'; c.globalAlpha = 0.92; c.fillText(clock.d, CW / 2, 250); c.globalAlpha = 1;
     c.direction = 'ltr'; c.font = '600 230px Alexandria, Cairo, sans-serif'; c.fillText(clock.t, CW / 2, 470);
     if (logoImg) { const lw = 400, lh = lw * logoImg.height / logoImg.width; c.globalAlpha = 0.96; c.drawImage(logoImg, CW / 2 - lw / 2, 980 - lh / 2, lw, lh); c.globalAlpha = 1; }
-    // enter button: label and arrow are measured and laid out as one centred group, so they can never touch or drift off-centre
-    c.save(); c.shadowColor = '#0009'; c.shadowBlur = 50; c.shadowOffsetY = 26; c.fillStyle = hoverBtn ? '#e9f6fd' : '#fff';
-    c.beginPath(); c.roundRect(BTN.x - BTN.w / 2, BTN.y - BTN.h / 2, BTN.w, BTN.h, BTN.h / 2); c.fill(); c.restore();
-    c.fillStyle = '#0d4a6e'; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.font = '700 52px Cairo, sans-serif';
-    const label = 'ادخل الموقع', tw = c.measureText(label).width, AW = 54, GAP = 30, gw = tw + GAP + AW, gx = BTN.x - gw / 2;
-    c.fillText(label, gx + gw, BTN.y + 4);
-    c.strokeStyle = '#0d4a6e'; c.lineWidth = 7; c.lineCap = 'round'; c.lineJoin = 'round';
-    const ay = BTN.y, ax0 = gx, ax1 = gx + AW;                  // arrow points left (the reading direction of Arabic)
-    c.beginPath(); c.moveTo(ax1, ay); c.lineTo(ax0, ay); c.moveTo(ax0 + 20, ay - 19); c.lineTo(ax0, ay); c.lineTo(ax0 + 20, ay + 19); c.stroke();
+    // enter button: a flat white pill with a centred label (no arrow, no shadow)
+    c.fillStyle = hoverBtn ? '#e9f6fd' : '#fff';
+    c.beginPath(); c.roundRect(BTN.x - BTN.w / 2, BTN.y - BTN.h / 2, BTN.w, BTN.h, BTN.h / 2); c.fill();
+    c.fillStyle = '#0d4a6e'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 54px Cairo, sans-serif';
+    c.fillText('ادخل الموقع', BTN.x, BTN.y + 4);
     c.textBaseline = 'alphabetic';
     // home indicator
     c.fillStyle = '#fff'; c.globalAlpha = 0.85; c.beginPath(); c.roundRect(CW / 2 - 140, CH - 52, 280, 10, 5); c.fill(); c.globalAlpha = 1;
