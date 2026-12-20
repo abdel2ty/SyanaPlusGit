@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import PhoneStageLite from './PhoneStageLite';
 import type { Rect, Stage } from './phone3d/stage';
+import { startWaves } from './phone3d/waves';
 
 // Big screens: an empty stage with a real 3D phone (three.js, see components/phone3d). Drag to turn it; tap "ادخل الموقع" on its
 // screen and it turns front-on and locks, and the site opens inside the screen. The site runs in an iframe laid exactly over the
@@ -93,7 +94,7 @@ export default function PhoneStage({ src: first }: { src: string }) {
   const [open, setOpen] = useState(false), [rect, setRect] = useState<Rect | null>(null), [loaded, setLoaded] = useState(false), [late, setLate] = useState(false);
   const [now, setNow] = useState({ t: '', d: '' });
   const [vp, setVp] = useState({ w: 1280, h: 800 });
-  const host = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), scr = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null), big = useRef<HTMLIFrameElement>(null);
+  const host = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), scr = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null), big = useRef<HTMLIFrameElement>(null), waves = useRef<HTMLCanvasElement>(null), rectRef = useRef<Rect | null>(null), openRef = useRef(false);
 
   useEffect(() => {
     let dead = false;
@@ -131,6 +132,12 @@ export default function PhoneStage({ src: first }: { src: string }) {
     read(); const id = setInterval(read, 700); return () => clearInterval(id);
   }, [open]);
   useEffect(() => { const f = () => setVp({ w: innerWidth, h: innerHeight }); f(); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
+  rectRef.current = rect; openRef.current = open;
+  // the waves are an ad-style flourish for the lock screen only: they stop once the visitor has entered
+  useEffect(() => {
+    const cv = waves.current; if (!cv) return;
+    return startWaves(cv, () => rectRef.current && { x: rectRef.current.left + rectRef.current.width / 2, y: rectRef.current.top + rectRef.current.height / 2 }, () => !openRef.current, matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }, []);
   const show = open && (loaded || late);
   useEffect(() => { if (!show) return; return syncFrames(() => frame.current, () => big.current, () => true); }, [show]);
   useEffect(() => { if (show) frame.current?.focus(); }, [show]);
@@ -152,6 +159,7 @@ export default function PhoneStage({ src: first }: { src: string }) {
   const shift = twin ? x0 + phoneW / 2 - vp.w / 2 : 0;
   return <div className={'ps ps3' + (show ? ' is-open' : '') + (twin ? ' is-twin' : '')} role="main" id="main">
     <h1 className="sr-only">صيانة بلس</h1>
+    <canvas ref={waves} className={'ps3-waves' + (open ? ' off' : '')} aria-hidden="true"/>
     <div className="ps3-wrap" style={{ transform: `translateX(${shift}px)` }}>
     <div className="ps3-host" ref={host}/>
     {rect && <div ref={scr} className={'ps3-scr' + (show ? ' on' : '')} aria-hidden={!show}

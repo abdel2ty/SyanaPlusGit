@@ -97,3 +97,7 @@ html.in-phone body{overscroll-behavior:none}
 .ps3-beam{position:absolute;left:0;top:0;z-index:1;pointer-events:none;opacity:0;clip-path:inset(0 100% 0 0);transition:opacity .4s ease .25s,clip-path .8s cubic-bezier(.22,.8,.2,1) .25s}
 .ps3-beam.on{opacity:1;clip-path:inset(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){.ps3-beam{transition:none}}
+
+/* ad-style waves behind the phone on the lock screen */
+.ps3-waves{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;transition:opacity .7s ease}
+.ps3-waves.off{opacity:0}
