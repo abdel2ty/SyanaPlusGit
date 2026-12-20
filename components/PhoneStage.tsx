@@ -95,7 +95,10 @@ export default function PhoneStage({ src: first }: { src: string }) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [open, setOpen] = useState(false), [rect, setRect] = useState<Rect | null>(null), [loaded, setLoaded] = useState(false), [late, setLate] = useState(false);
   const [now, setNow] = useState({ t: '', d: '' });
-  const [vp, setVp] = useState({ w: 1280, h: 800 }), [closed, setClosed] = useState(false), [gone, setGone] = useState(false), [url, setUrl] = useState({ h: '', p: '' });
+  const [vp, setVp] = useState({ w: 1280, h: 800 }), [closed, setClosed] = useState(false), [gone, setGone] = useState(false), [url, setUrl] = useState({ h: '', p: '' }), [canBack, setCanBack] = useState(false);
+  // The window keeps its own list of the pages it has shown. The browser's own back would walk the history shared with the phone's copy
+  // (which is also being moved by the sync), and so undo the wrong frame.
+  const trail = useRef<string[]>([]), pending = useRef<{ url: string; until: number } | null>(null);
   const lay = useRef({ left: 0, top: 0, w: 0, h: 0, sx: 0 });
   const host = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), scr = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null), big = useRef<HTMLIFrameElement>(null), waves = useRef<HTMLCanvasElement>(null), rectRef = useRef<Rect | null>(null), openRef = useRef(false);
 
@@ -147,7 +150,17 @@ export default function PhoneStage({ src: first }: { src: string }) {
   // the address bar of the enlarged copy shows whatever page is open in it
   useEffect(() => {
     if (!show) return;
-    const read = () => { try { const l = big.current?.contentWindow?.location; if (!l || l.href === 'about:blank') return; const p = (l.pathname === '/' ? '' : l.pathname) + l.search; setUrl(u => u.h === l.host && u.p === p ? u : { h: l.host, p }); } catch {} };
+    const read = () => {
+      try {
+        const l = big.current?.contentWindow?.location; if (!l || l.href === 'about:blank') return;
+        const p = (l.pathname === '/' ? '' : l.pathname) + l.search; setUrl(u => u.h === l.host && u.p === p ? u : { h: l.host, p });
+        const full = l.pathname + l.search, t = trail.current, pend = pending.current;
+        if (pend && (full === pend.url || performance.now() > pend.until)) pending.current = null;   // the page we sent it back to has arrived
+        else if (pend) return;                                                                         // still on its way: do not record the old page again
+        if (t[t.length - 1] !== full) { t.push(full); if (t.length > 40) t.shift(); }
+        setCanBack(t.length > 1);
+      } catch {}
+    };
     read(); const id = setInterval(read, 300); return () => clearInterval(id);
   }, [show]);
   // Closing the window takes the visitor all the way back to the first screen: the window and funnel go away, the phone glides back to the
@@ -156,10 +169,19 @@ export default function PhoneStage({ src: first }: { src: string }) {
     if (closed) return; setClosed(true);
     setTimeout(() => setGone(true), 650);
     setTimeout(() => {
-      stage.current?.leave(); setOpen(false); setLoaded(false); setLate(false); setUrl({ h: '', p: '' }); setClosed(false); setGone(false);
+      stage.current?.leave(); setOpen(false); setLoaded(false); setLate(false); setUrl({ h: '', p: '' }); setClosed(false); setGone(false); trail.current = []; pending.current = null; setCanBack(false);
     }, 850);
   };
-  const navBig = (what: 'back' | 'reload') => { try { const w = big.current?.contentWindow; if (!w) return; what === 'back' ? w.history.back() : w.location.reload(); } catch {} };
+  const navBig = (what: 'back' | 'reload') => {
+    try {
+      const w = big.current?.contentWindow; if (!w) return;
+      if (what === 'reload') { w.location.reload(); return; }
+      const t = trail.current; if (t.length < 2) return;
+      t.pop(); const target = t[t.length - 1]; setCanBack(t.length > 1);
+      pending.current = { url: target, until: performance.now() + 3500 };
+      const r = (w as any).next?.router; if (r?.push) r.push(target); else w.location.assign(target);   // the phone's copy follows through the sync
+    } catch {}
+  };
 
   if (status === 'fallback') return <PhoneStageLite src={src}/>;
   // the overlay is a hair larger than the 3D screen so no edge of the lock screen shows around it
@@ -209,7 +231,7 @@ export default function PhoneStage({ src: first }: { src: string }) {
     {open && <div className={'ps3-pane' + (twin ? ' on' : '')} aria-hidden={!twin} style={{ left: L.left, top: L.top, width: L.w, height: L.h }}>
       <div className="ps3-bar" dir="ltr">
         <div className="ps3-nav">
-          <button type="button" aria-label="رجوع" onClick={() => navBig('back')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+          <button type="button" aria-label="رجوع" disabled={!canBack} onClick={() => navBig('back')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
           <button type="button" aria-label="تحديث" onClick={() => navBig('reload')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg></button>
         </div>
         <div className="ps3-addr">
