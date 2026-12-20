@@ -146,6 +146,8 @@ export default function PhoneStage({ src: first }: { src: string }) {
   const sTall = (vp.h - 2 * M) / VIEW.h, sWide = (vp.w - 2 * M - phoneW - GAP) / VIEW.w;
   const sc = Math.min(1.6, sWide, Math.max(sTall, 1)), twin = show && !!rect && sc >= 0.8;
   const lh = Math.min(VIEW.h, (vp.h - 2 * M) / sc), pw = VIEW.w * sc, ph = lh * sc, group = twin ? phoneW + GAP + pw : phoneW, x0 = (vp.w - group) / 2;
+  // the wide end covers only the middle of the panel's edge, so it never runs into the panel's rounded corners
+  const beamTop = vp.h / 2 - ph * 0.27, beamBot = vp.h / 2 + ph * 0.27;
   const beamY = rect ? rect.top + rect.height / 2 : vp.h / 2;
   const shift = twin ? x0 + phoneW / 2 - vp.w / 2 : 0;
   return <div className={'ps ps3' + (show ? ' is-open' : '') + (twin ? ' is-twin' : '')} role="main" id="main">
@@ -168,8 +170,8 @@ export default function PhoneStage({ src: first }: { src: string }) {
     </div>
     {rect && <svg className={'ps3-beam' + (twin ? ' on' : '')} aria-hidden="true" style={{ width: vp.w, height: vp.h }} viewBox={`0 0 ${vp.w} ${vp.h}`}>
       <defs><linearGradient id="beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#1f9ad3" stopOpacity=".75"/><stop offset="1" stopColor="#1f9ad3" stopOpacity=".16"/></linearGradient></defs>
-      <polygon points={`${x0 + phoneW - 2},${beamY - 34} ${x0 + phoneW + GAP + 2},${(vp.h - ph) / 2} ${x0 + phoneW + GAP + 2},${(vp.h + ph) / 2} ${x0 + phoneW - 2},${beamY + 34}`} fill="url(#beam)"/>
-      <path d={`M${x0 + phoneW - 2} ${beamY - 34}L${x0 + phoneW + GAP + 2} ${(vp.h - ph) / 2}M${x0 + phoneW - 2} ${beamY + 34}L${x0 + phoneW + GAP + 2} ${(vp.h + ph) / 2}`} stroke="#1f9ad3" strokeOpacity=".8" strokeWidth="2" fill="none"/>
+      <polygon points={`${x0 + phoneW - 2},${beamY - 34} ${x0 + phoneW + GAP + 2},${beamTop} ${x0 + phoneW + GAP + 2},${beamBot} ${x0 + phoneW - 2},${beamY + 34}`} fill="url(#beam)"/>
+      <path d={`M${x0 + phoneW - 2} ${beamY - 34}L${x0 + phoneW + GAP + 2} ${beamTop}M${x0 + phoneW - 2} ${beamY + 34}L${x0 + phoneW + GAP + 2} ${beamBot}`} stroke="#1f9ad3" strokeOpacity=".8" strokeWidth="2" fill="none"/>
     </svg>}
     {open && <div className={'ps3-pane' + (twin ? ' on' : '')} aria-hidden={!twin} style={{ left: x0 + phoneW + GAP, top: (vp.h - ph) / 2, width: pw, height: ph }}>
       <div className="ps3-pane-in" style={{ width: VIEW.w, height: lh, transform: `scale(${sc})` }}>{twin && <iframe ref={big} src={src} title="نسخة مكبّرة من الموقع" tabIndex={-1}/>}</div>
