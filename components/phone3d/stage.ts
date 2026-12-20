@@ -9,7 +9,7 @@ export interface Rect { left: number; top: number; width: number; height: number
 export interface StageCb { onLocked: (r: Rect) => void; onRect: (r: Rect) => void }
 export interface Stage { enter: () => void; screenRect: () => Rect; setNow: (time: string, date: string) => void; dispose: () => void; readonly locked: boolean }
 
-const BTN = { x: 430, y: 1640, w: 600, h: 132 };           // the "enter" button, in screen-canvas pixels (860 x 1864)
+const BTN = { x: 430, y: 1640, w: 620, h: 136 };           // the "enter" button, in screen-canvas pixels (860 x 1864)
 const CW = 860, CH = 1864;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -40,11 +40,16 @@ export async function createStage(host: HTMLElement, cb: StageCb): Promise<Stage
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.direction = 'rtl'; c.font = '600 42px Cairo, sans-serif'; c.globalAlpha = 0.92; c.fillText(clock.d, CW / 2, 250); c.globalAlpha = 1;
     c.direction = 'ltr'; c.font = '600 230px Alexandria, Cairo, sans-serif'; c.fillText(clock.t, CW / 2, 470);
     if (logoImg) { const lw = 400, lh = lw * logoImg.height / logoImg.width; c.globalAlpha = 0.96; c.drawImage(logoImg, CW / 2 - lw / 2, 980 - lh / 2, lw, lh); c.globalAlpha = 1; }
-    // enter button
+    // enter button: label and arrow are measured and laid out as one centred group, so they can never touch or drift off-centre
     c.save(); c.shadowColor = '#0009'; c.shadowBlur = 50; c.shadowOffsetY = 26; c.fillStyle = hoverBtn ? '#e9f6fd' : '#fff';
     c.beginPath(); c.roundRect(BTN.x - BTN.w / 2, BTN.y - BTN.h / 2, BTN.w, BTN.h, BTN.h / 2); c.fill(); c.restore();
-    c.fillStyle = '#0d4a6e'; c.direction = 'rtl'; c.textAlign = 'center'; c.font = '700 50px Cairo, sans-serif'; c.fillText('ادخل الموقع', BTN.x + 26, BTN.y + 18);
-    c.strokeStyle = '#0d4a6e'; c.lineWidth = 7; c.lineCap = 'round'; c.lineJoin = 'round'; const ax = BTN.x - 142, ay = BTN.y; c.beginPath(); c.moveTo(ax + 26, ay); c.lineTo(ax - 26, ay); c.moveTo(ax - 6, ay - 18); c.lineTo(ax - 26, ay); c.lineTo(ax - 6, ay + 18); c.stroke();
+    c.fillStyle = '#0d4a6e'; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.font = '700 52px Cairo, sans-serif';
+    const label = 'ادخل الموقع', tw = c.measureText(label).width, AW = 54, GAP = 30, gw = tw + GAP + AW, gx = BTN.x - gw / 2;
+    c.fillText(label, gx + gw, BTN.y + 4);
+    c.strokeStyle = '#0d4a6e'; c.lineWidth = 7; c.lineCap = 'round'; c.lineJoin = 'round';
+    const ay = BTN.y, ax0 = gx, ax1 = gx + AW;                  // arrow points left (the reading direction of Arabic)
+    c.beginPath(); c.moveTo(ax1, ay); c.lineTo(ax0, ay); c.moveTo(ax0 + 20, ay - 19); c.lineTo(ax0, ay); c.lineTo(ax0 + 20, ay + 19); c.stroke();
+    c.textBaseline = 'alphabetic';
     // home indicator
     c.fillStyle = '#fff'; c.globalAlpha = 0.85; c.beginPath(); c.roundRect(CW / 2 - 140, CH - 52, 280, 10, 5); c.fill(); c.globalAlpha = 1;
     phone.screenTex.needsUpdate = true; dirty = true;
@@ -91,12 +96,12 @@ export async function createStage(host: HTMLElement, cb: StageCb): Promise<Stage
     const pt = (x: number, y: number) => { v.set(x, y, 0); phone.screen.localToWorld(v); v.project(camera); return [((v.x + 1) / 2) * vw, ((1 - v.y) / 2) * vh]; };
     const [x0, y0] = pt(-SCREEN.w / 2, SCREEN.h / 2), [x1, y1] = pt(SCREEN.w / 2, -SCREEN.h / 2);
     rig.rotation.set(rx, ry, 0); bob.position.y = by; scene.updateMatrixWorld(true);
-    const r = host.getBoundingClientRect(), w = x1 - x0;
-    return { left: r.left + x0, top: r.top + y0, width: w, height: y1 - y0, k: w / CSS.w };
+    const w = x1 - x0;   // relative to the host (the stage wrapper may be shifted by CSS, so page coordinates would be wrong)
+    return { left: x0, top: y0, width: w, height: y1 - y0, k: w / CSS.w };
   }
 
   // --- interaction: drag to turn, inertia, a slow drift until the pointer is over the phone ----------------------------------------
-  let locked = false, turning = false, dirty = true, hover = false, drag = false, cap = false, moved = 0, px = 0, py = 0, vy = 0, vx = 0, t0 = 0, fy = 0, fx = 0, ty = 0, raf = 0, last = performance.now();
+  let lastTouch = 0, locked = false, turning = false, dirty = true, hover = false, drag = false, cap = false, moved = 0, px = 0, py = 0, vy = 0, vx = 0, t0 = 0, fy = 0, fx = 0, ty = 0, raf = 0, last = performance.now();
   rig.rotation.set(-0.1, -0.5, 0);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), el = renderer.domElement;
   const hit = (e: PointerEvent) => {
@@ -104,9 +109,9 @@ export async function createStage(host: HTMLElement, cb: StageCb): Promise<Stage
     const h = ray.intersectObject(phone.screen, false)[0]; if (!h || !h.uv) return null;
     return { x: h.uv.x * CW, y: (1 - h.uv.y) * CH };
   };
-  const onBtn = (p: { x: number; y: number } | null) => !!p && Math.abs(p.x - BTN.x) < BTN.w / 2 + 24 && Math.abs(p.y - BTN.y) < BTN.h / 2 + 24;
+  const onBtn = (p: { x: number; y: number } | null) => !!p && Math.abs(p.x - BTN.x) < BTN.w / 2 + 40 && Math.abs(p.y - BTN.y) < BTN.h / 2 + 60;
   const onHit = (e: PointerEvent) => { const over = onBtn(hit(e)); if (over !== hoverBtn) { hoverBtn = over; draw(); } el.style.cursor = over ? 'pointer' : drag && cap ? 'grabbing' : 'grab'; };
-  const down = (e: PointerEvent) => { if (locked || turning || e.button) return; drag = true; cap = false; moved = 0; px = e.clientX; py = e.clientY; vx = vy = 0; };
+  const down = (e: PointerEvent) => { if (locked || turning || e.button) return; lastTouch = performance.now(); drag = true; cap = false; moved = 0; px = e.clientX; py = e.clientY; vx = vy = 0; };
   const move = (e: PointerEvent) => {
     if (locked || turning) return;
     if (!drag) { onHit(e); return; }
@@ -116,7 +121,7 @@ export async function createStage(host: HTMLElement, cb: StageCb): Promise<Stage
     vy = dx * 0.0085; vx = dy * 0.006; rig.rotation.y += vy; rig.rotation.x = Math.max(-0.7, Math.min(0.7, rig.rotation.x + vx)); dirty = true;
   };
   const up = (e: PointerEvent) => {
-    if (!drag) return; drag = false; el.style.cursor = 'grab';
+    if (!drag) return; drag = false; lastTouch = performance.now(); el.style.cursor = 'grab';
     if (!cap && onBtn(hit(e))) enter();                      // a tap (not a drag) on the button
     cap = false;
   };
@@ -141,8 +146,15 @@ export async function createStage(host: HTMLElement, cb: StageCb): Promise<Stage
       if (k >= 1) { turning = false; locked = true; rig.rotation.set(0, ty, 0); bob.position.y = LIFT; dirty = true; cb.onLocked(screenRect()); }
     } else if (!locked) {
       if (!drag) {
-        rig.rotation.y += vy * dt + (reduced || hover ? 0 : 0.0032 * dt); rig.rotation.x = Math.max(-0.7, Math.min(0.7, rig.rotation.x + vx * dt));
-        const d = Math.pow(0.94, dt); vy *= d; vx *= d; rig.rotation.x += (-0.1 - rig.rotation.x) * 0.03 * dt; dirty = true;
+        // After a drag the phone coasts, then (if nobody touches it for a moment) it eases back to face the viewer and just sways a little,
+        // so the \"enter\" button is always on screen instead of the phone slowly spinning to its back.
+        rig.rotation.y += vy * dt; rig.rotation.x = Math.max(-0.7, Math.min(0.7, rig.rotation.x + vx * dt));
+        const d = Math.pow(0.94, dt); vy *= d; vx *= d; rig.rotation.x += (-0.1 - rig.rotation.x) * 0.03 * dt;
+        if (Math.abs(vy) < 0.0008 && now - lastTouch > 1800) {
+          const base = Math.round(rig.rotation.y / (Math.PI * 2)) * Math.PI * 2, goal = base + (reduced ? -0.3 : -0.3 + Math.sin(now * 0.0007) * 0.32);
+          rig.rotation.y += (goal - rig.rotation.y) * 0.05 * dt;
+        }
+        dirty = true;
       }
       if (!reduced) bob.position.y = LIFT + Math.sin(now * 0.0011) * 0.9; else bob.position.y = LIFT;
     }

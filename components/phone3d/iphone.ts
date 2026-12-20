@@ -32,15 +32,17 @@ export function buildPhone(screenCanvas: HTMLCanvasElement, logo: THREE.Texture 
   const track = <T extends { dispose: () => void }>(x: T) => (disposables.push(x), x);
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0) => { track(geo); const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); group.add(m); return m; };
 
-  // --- materials -------------------------------------------------------------------------------------------------------
-  const titanium = track(new THREE.MeshPhysicalMaterial({ color: 0x566b80, metalness: 1, roughness: 0.3, clearcoat: 0.2, clearcoatRoughness: 0.4, envMapIntensity: 1.25 }));
-  const titaniumLight = track(new THREE.MeshPhysicalMaterial({ color: 0x8394a6, metalness: 1, roughness: 0.22, envMapIntensity: 1.3 }));
-  const blackGlass = track(new THREE.MeshPhysicalMaterial({ color: 0x020305, metalness: 0, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1 }));
-  const backGlass = track(new THREE.MeshPhysicalMaterial({ color: 0x1f4768, metalness: 0.1, roughness: 0.5, clearcoat: 0.55, clearcoatRoughness: 0.32, envMapIntensity: 0.9 }));
-  const plateau = track(new THREE.MeshPhysicalMaterial({ color: 0x2a5a80, metalness: 0.1, roughness: 0.36, clearcoat: 0.8, clearcoatRoughness: 0.2, envMapIntensity: 1 }));
-  const lensGlass = track(new THREE.MeshPhysicalMaterial({ color: 0x03050a, metalness: 0.3, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.6 }));
-  const lensCoat = track(new THREE.MeshPhysicalMaterial({ color: 0x14204a, metalness: 0.7, roughness: 0.12, clearcoat: 1, envMapIntensity: 1.8 }));
-  const dark = track(new THREE.MeshStandardMaterial({ color: 0x050607, roughness: 0.7, metalness: 0.2 }));
+  // --- materials (natural titanium iPhone Pro) ----------------------------------------------------------------------------
+  const titanium = track(new THREE.MeshPhysicalMaterial({ color: 0x9b968d, metalness: 1, roughness: 0.34, clearcoat: 0.15, clearcoatRoughness: 0.45, envMapIntensity: 1.1 }));
+  const titaniumLight = track(new THREE.MeshPhysicalMaterial({ color: 0xb4afa6, metalness: 1, roughness: 0.24, envMapIntensity: 1.2 }));
+  const blackGlass = track(new THREE.MeshPhysicalMaterial({ color: 0x020203, metalness: 0, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1 }));
+  // frosted back glass: matte, slightly warm grey; the camera plateau is the same glass but polished
+  const backGlass = track(new THREE.MeshPhysicalMaterial({ color: 0x8d887f, metalness: 0.05, roughness: 0.62, clearcoat: 0.25, clearcoatRoughness: 0.6, envMapIntensity: 0.8 }));
+  const plateau = track(new THREE.MeshPhysicalMaterial({ color: 0x9a958c, metalness: 0.05, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1 }));
+  const lensGlass = track(new THREE.MeshPhysicalMaterial({ color: 0x02030a, metalness: 0.3, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.6 }));
+  const lensCoat = track(new THREE.MeshPhysicalMaterial({ color: 0x1a1f3a, metalness: 0.7, roughness: 0.12, clearcoat: 1, envMapIntensity: 1.8 }));
+  const dark = track(new THREE.MeshStandardMaterial({ color: 0x08090a, roughness: 0.7, metalness: 0.2 }));
+  const band = track(new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.8, metalness: 0.1 }));
 
   // --- frame: one bevelled titanium slab for the whole body ---------------------------------------------------------------
   add(slab(W, H, R, D, 1.15, 10), titanium);
@@ -62,33 +64,35 @@ export function buildPhone(screenCanvas: HTMLCanvasElement, logo: THREE.Texture 
   // --- back glass + camera plateau --------------------------------------------------------------------------------------------
   const zb = -(D / 2 + 0.06);
   add(slab(W - 1.3, H - 1.3, R - 0.65, gT, 0.18, 5), backGlass, 0, 0, zb + gT / 2);
-  const pT = 1.15, pW = W - 3.2, pH = 38, pY = H / 2 - 1.9 - pH / 2, zp = zb - pT;
-  add(slab(pW, pH, 9.5, pT, 0.32, 6), plateau, 0, pY, zb - pT / 2);
+  // A real iPhone Pro has a rounded-square plateau in the top corner (not a full-width bar): about 37 x 38.5 mm, 1 mm proud.
+  // Seen from the back it is top-left, i.e. x > 0 in these (front) coordinates.
+  const pT = 1.0, pW = 37, pH = 38.5, pX = W / 2 - 1.5 - pW / 2, pY = H / 2 - 1.5 - pH / 2, zp = zb - pT;
+  add(slab(pW, pH, 9.2, pT, 0.3, 6), plateau, pX, pY, zb - pT / 2);
 
-  // lenses sit on the plateau; seen from the back they are top-left, i.e. x > 0 in these (front) coordinates
   const lens = (x: number, y: number) => {
     const g = new THREE.Group(); g.position.set(x, y, zp);
     const part = (geo: THREE.BufferGeometry, mat: THREE.Material, z: number) => { track(geo); const m = new THREE.Mesh(geo, mat); m.position.z = z; g.add(m); };
-    part(along(new THREE.CylinderGeometry(8.7, 8.9, 1.0, 72)), titaniumLight, -0.5);        // outer metal ring
-    part(along(new THREE.CylinderGeometry(7.3, 7.3, 1.08, 72)), dark, -0.54);                // gap
-    part(along(new THREE.CylinderGeometry(6.7, 6.7, 1.15, 72)), lensGlass, -0.575);         // front glass
-    part(new THREE.TorusGeometry(5.0, 0.26, 16, 72), titaniumLight, -1.16);           // inner ring
-    part(along(new THREE.CylinderGeometry(3.7, 3.7, 0.3, 64)), lensCoat, -1.1);              // coated element
-    part(along(new THREE.CylinderGeometry(1.2, 1.2, 0.32, 40)), lensGlass, -1.12);
+    part(along(new THREE.CylinderGeometry(7.4, 7.5, 1.6, 72)), titaniumLight, -0.8);          // outer metal ring (stands 1.6 mm proud of the plateau)
+    part(along(new THREE.CylinderGeometry(6.35, 6.35, 1.7, 72)), dark, -0.85);                // gap
+    part(along(new THREE.CylinderGeometry(5.9, 5.9, 1.74, 72)), lensGlass, -0.87);            // front glass
+    part(new THREE.TorusGeometry(4.3, 0.2, 16, 72), titaniumLight, -1.74);                    // inner ring
+    part(along(new THREE.CylinderGeometry(3.2, 3.2, 0.3, 64)), lensCoat, -1.7);               // coated element
+    part(along(new THREE.CylinderGeometry(1.0, 1.0, 0.32, 40)), lensGlass, -1.72);
     group.add(g);
   };
-  lens(18.6, pY + 9.6); lens(18.6, pY - 9.6); lens(1.2, pY);
-  const flash = new THREE.Mesh(track(along(new THREE.CylinderGeometry(3.1, 3.1, 0.5, 40))), track(new THREE.MeshStandardMaterial({ color: 0xfff1cf, roughness: 0.35, metalness: 0.1, emissive: 0x6a5a30, emissiveIntensity: 0.4 })));
-  flash.position.set(-15, pY + 10.2, zp - 0.22); group.add(flash);
-  const ring = new THREE.Mesh(track(new THREE.TorusGeometry(3.3, 0.28, 12, 40)), titaniumLight); ring.position.set(-15, pY + 10.2, zp - 0.3); group.add(ring);
-  const lidar = new THREE.Mesh(track(along(new THREE.CylinderGeometry(2.5, 2.5, 0.5, 40))), lensGlass); lidar.position.set(-15, pY - 3, zp - 0.22); group.add(lidar);
-  const mic = new THREE.Mesh(track(along(new THREE.CylinderGeometry(0.7, 0.7, 0.4, 20))), dark); mic.position.set(-15, pY - 12, zp - 0.2); group.add(mic);
+  lens(pX + 9.3, pY + 9.4); lens(pX + 9.3, pY - 9.4); lens(pX - 8.4, pY);
+  const fx = pX - 11.6;
+  const flash = new THREE.Mesh(track(along(new THREE.CylinderGeometry(2.6, 2.6, 0.5, 40))), track(new THREE.MeshStandardMaterial({ color: 0xf3ead2, roughness: 0.4, metalness: 0.1, emissive: 0x4a4228, emissiveIntensity: 0.3 })));
+  flash.position.set(fx, pY + 13.2, zp - 0.2); group.add(flash);
+  const ring = new THREE.Mesh(track(new THREE.TorusGeometry(2.8, 0.22, 12, 40)), titaniumLight); ring.position.set(fx, pY + 13.2, zp - 0.26); group.add(ring);
+  const lidar = new THREE.Mesh(track(along(new THREE.CylinderGeometry(2.3, 2.3, 0.5, 40))), lensGlass); lidar.position.set(fx, pY - 13.2, zp - 0.2); group.add(lidar);
+  const mic = new THREE.Mesh(track(along(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 20))), dark); mic.position.set(fx, pY + 5.6, zp - 0.18); group.add(mic);
 
   // brand mark on the back glass
   if (logo) {
     const ar = (logo.image?.width || 4) / (logo.image?.height || 1), lw = 30;
     const m = new THREE.Mesh(track(new THREE.PlaneGeometry(lw, lw / ar)), track(new THREE.MeshBasicMaterial({ map: logo, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false })));
-    m.position.set(0, -14, zb - 0.02); m.rotation.y = Math.PI; group.add(m);
+    m.position.set(0, -22, zb - 0.02); m.rotation.y = Math.PI; group.add(m);
   }
 
   // --- side buttons -----------------------------------------------------------------------------------------------------------
@@ -98,6 +102,14 @@ export function buildPhone(screenCanvas: HTMLCanvasElement, logo: THREE.Texture 
   };
   key(-1, 27, 7); key(-1, 40, 11.5); key(-1, 55, 11.5);    // action button, volume up, volume down
   key(1, 48, 17); key(1, 118, 11);                          // power, camera control
+
+  // antenna cuts: thin dark bands that run across the frame, like on the real phone
+  for (const sx of [-1, 1]) for (const y of [H / 2 - 24, -H / 2 + 24]) {
+    const g = track(new THREE.BoxGeometry(0.14, 0.55, D - 2.6)), m = new THREE.Mesh(g, band); m.position.set(sx * (W / 2 + 0.01), y, 0); group.add(m);
+  }
+  for (const sy of [-1, 1]) for (const x of [-W / 2 + 20, W / 2 - 20]) {
+    const g = track(new THREE.BoxGeometry(0.55, 0.14, D - 2.6)), m = new THREE.Mesh(g, band); m.position.set(x, sy * (H / 2 + 0.01), 0); group.add(m);
+  }
 
   // --- bottom edge: USB-C and the two speaker grilles ---------------------------------------------------------------------------
   add(new RoundedBoxGeometry(8.8, 0.7, 3.0, 2, 0.3), dark, 0, -H / 2 + 0.28, 0);

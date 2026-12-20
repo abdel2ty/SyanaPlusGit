@@ -6,18 +6,66 @@ import type { Rect, Stage } from './phone3d/stage';
 // Big screens: an empty stage with a real 3D phone (three.js, see components/phone3d). Drag to turn it; tap "ادخل الموقع" on its
 // screen and it turns front-on and locks, and the site opens inside the screen. The site runs in an iframe laid exactly over the
 // 3D screen, which is 430 x 932 css px - the phone viewport - so every phone style, media query and fixed bar behaves as on a phone.
+// Once the phone is locked it glides to the left and a second, larger copy of the site (same phone layout, scaled up so it is readable)
+// opens on the right. The two copies are kept in sync (scroll, tab taps, page changes) by syncFrames() below.
 // three.js is only downloaded here (dynamic import), never on phones. Without WebGL we fall back to the lighter CSS-only phone.
 const CSS = { w: 430, h: 932, r: 57 };
 const hasGL = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
 const clock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' });
 const dateText = () => new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' });
 
+// ---- keeps the phone's copy of the site and the large copy moving together --------------------------------------------------------
+// Both frames are same-origin and have exactly the same 430 x 854 viewport, so a scroll offset in css px means the same thing in both.
+const NAV = '.tabs button, .shortcuts button';
+function syncFrames(getA: () => HTMLIFrameElement | null, getB: () => HTMLIFrameElement | null, on: () => boolean) {
+  const mute = new WeakMap<Window, number>(), seen = new WeakMap<Window, string>();
+  const wire = (me: HTMLIFrameElement, other: HTMLIFrameElement) => {
+    let w: Window | null = null, d: Document | null = null;
+    try { w = me.contentWindow; d = me.contentDocument; } catch { return; }
+    if (!w || !d || !d.documentElement || (w as any).__sx) return;
+    (w as any).__sx = 1;
+    const peer = () => { try { return other.contentWindow; } catch { return null; } };
+    // scroll
+    w.addEventListener('scroll', () => {
+      const o = peer(), mine = w!; if (!o || !on() || performance.now() < (mute.get(mine) || 0)) return;
+      if (Math.abs(o.scrollY - mine.scrollY) < 1) return;
+      mute.set(o, performance.now() + 140); o.scrollTo({ top: mine.scrollY, left: 0, behavior: 'instant' as ScrollBehavior });
+    }, { passive: true });
+    // tab / shortcut taps (only real taps by a person, so the mirrored click is never mirrored back)
+    d.addEventListener('click', e => {
+      const o = peer(); if (!o || !on() || !e.isTrusted) return;
+      const hit = (e.target as Element | null)?.closest?.(NAV); if (!hit) return;
+      const i = [...d!.querySelectorAll(NAV)].indexOf(hit); const t = o.document.querySelectorAll<HTMLElement>(NAV)[i];
+      if (t) setTimeout(() => t.click(), 0);
+    }, true);
+  };
+  const tick = () => {
+    const a = getA(), b = getB(); if (!a || !b) return;
+    wire(a, b); wire(b, a);
+    if (!on()) return;
+    try {
+      const wa = a.contentWindow!, wb = b.contentWindow!, ua = wa.location.pathname + wa.location.search, ub = wb.location.pathname + wb.location.search;
+      const pa = seen.get(wa), pb = seen.get(wb);
+      if (ua !== ub) {
+        // whichever frame moved since the last look is the leader; the other one follows
+        const [from, to, url] = pa !== undefined && pa !== ua ? [wa, wb, ua] : pb !== undefined && pb !== ub ? [wb, wa, ub] : [null, null, ''] as any;
+        if (to) { const r = (to as any).next?.router; if (r?.push) r.push(url); else to.location.assign(url); }
+      }
+      seen.set(wa, ua); seen.set(wb, ub);
+    } catch {}
+  };
+  const id = setInterval(tick, 350); tick();
+  return () => clearInterval(id);
+}
+
 export default function PhoneStage({ src: first }: { src: string }) {
   const [src] = useState(first);
   const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [open, setOpen] = useState(false), [rect, setRect] = useState<Rect | null>(null), [loaded, setLoaded] = useState(false), [late, setLate] = useState(false);
   const [now, setNow] = useState({ t: '', d: '' });
-  const host = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), scr = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null);
+  const [sync, setSync] = useState(true), [vp, setVp] = useState({ w: 1280, h: 800 });
+  const host = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), scr = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null), big = useRef<HTMLIFrameElement>(null), syncOn = useRef(true);
+  syncOn.current = sync;
 
   useEffect(() => {
     let dead = false;
@@ -54,14 +102,23 @@ export default function PhoneStage({ src: first }: { src: string }) {
     };
     read(); const id = setInterval(read, 700); return () => clearInterval(id);
   }, [open]);
+  useEffect(() => { const f = () => setVp({ w: innerWidth, h: innerHeight }); f(); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
   const show = open && (loaded || late);
+  useEffect(() => { if (!show) return; return syncFrames(() => frame.current, () => big.current, () => syncOn.current); }, [show]);
   useEffect(() => { if (show) frame.current?.focus(); }, [show]);
 
   if (status === 'fallback') return <PhoneStageLite src={src}/>;
   // the overlay is a hair larger than the 3D screen so no edge of the lock screen shows around it
   const k = rect ? (rect.width + 1.2) / CSS.w : 1;
-  return <div className={'ps ps3' + (show ? ' is-open' : '')} role="main" id="main">
+  // Side by side: the phone on the left, the large copy on the right, the pair centred. The copy is the same 430 x 854 page scaled up
+  // (never re-laid-out), and as tall as the window allows.
+  const VIEW = { w: CSS.w, h: CSS.h - 78 }, phoneW = rect ? rect.width * 1.06 : 300, GAP = 56, M = 24;
+  const sMax = Math.min(1.6, (vp.h - 2 * M) / VIEW.h, (vp.w - 2 * M - phoneW - GAP) / VIEW.w), twin = show && !!rect && sMax >= 0.72, sc = Math.max(0.72, sMax);
+  const pw = VIEW.w * sc, ph = VIEW.h * sc, group = twin ? phoneW + GAP + pw : phoneW, x0 = (vp.w - group) / 2;
+  const shift = twin ? x0 + phoneW / 2 - vp.w / 2 : 0;
+  return <div className={'ps ps3' + (show ? ' is-open' : '') + (twin ? ' is-twin' : '')} role="main" id="main">
     <h1 className="sr-only">صيانة بلس</h1>
+    <div className="ps3-wrap" style={{ transform: `translateX(${shift}px)` }}>
     <div className="ps3-host" ref={host}/>
     {rect && <div ref={scr} className={'ps3-scr' + (show ? ' on' : '')} aria-hidden={!show}
       style={{ left: rect.left - 0.6, top: rect.top - 0.6, width: CSS.w, height: CSS.h, borderRadius: CSS.r, transform: `scale(${k})` }}>
@@ -76,6 +133,11 @@ export default function PhoneStage({ src: first }: { src: string }) {
       </div>
       <i className="ps-island" aria-hidden="true"/><i className="ps-home" aria-hidden="true"/>
     </div>}
+    </div>
+    {open && <div className={'ps3-pane' + (twin ? ' on' : '')} aria-hidden={!twin} style={{ left: x0 + phoneW + GAP, top: (vp.h - ph) / 2, width: pw, height: ph }}>
+      <div className="ps3-pane-in" style={{ width: VIEW.w, height: VIEW.h, transform: `scale(${sc})` }}>{twin && <iframe ref={big} src={src} title="نسخة مكبّرة من الموقع" tabIndex={-1}/>}</div>
+    </div>}
+    {twin && <button type="button" className={'ps3-sync' + (sync ? ' on' : '')} style={{ left: x0 + phoneW / 2 }} aria-pressed={sync} onClick={() => setSync(v => !v)}><i aria-hidden="true"/>{sync ? 'التزامن شغّال' : 'التزامن واقف'}</button>}
     <button type="button" className="ps3-key" onClick={() => stage.current?.enter()} disabled={open || status !== 'ready'}>ادخل الموقع</button>
     <p className="ps-hint" aria-hidden={open}>{status === 'loading' ? 'جاري تجهيز التليفون…' : !open ? 'اسحب التليفون عشان تلفّه، وبعدين اضغط «ادخل الموقع» على الشاشة' : ''}</p>
   </div>;
