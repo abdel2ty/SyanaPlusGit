@@ -174,7 +174,7 @@ export default function PhoneStage({ src: first }: { src: string }) {
   if (twin) lay.current = { left: x0 + phoneW + GAP, top: (vp.h - ph - TB) / 2, w: pw, h: ph + TB, sx: x0 + phoneW };
   const L = lay.current.w ? lay.current : { left: x0 + phoneW + GAP, top: (vp.h - ph - TB) / 2, w: pw, h: ph + TB, sx: x0 + phoneW };
   // the wide end covers only the middle of the window's edge, so it stays clear of the corners
-  const beamTop = L.top + L.h / 2 - L.h * 0.27, beamBot = L.top + L.h / 2 + L.h * 0.27, bx = L.left + 1;
+  const beamTop = L.top + L.h / 2 - L.h * 0.45, beamBot = L.top + L.h / 2 + L.h * 0.45, bx = L.left + 1;
   const beamY = rect ? rect.top + rect.height / 2 : vp.h / 2;
   const shift = twin ? x0 + phoneW / 2 - vp.w / 2 : 0;
   return <div className={'ps ps3' + (show ? ' is-open' : '') + (twin ? ' is-twin' : '')} role="main" id="main">
@@ -202,9 +202,9 @@ export default function PhoneStage({ src: first }: { src: string }) {
         <linearGradient id="beamShine" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0"/><stop offset=".5" stopColor="#fff" stopOpacity=".55"/><stop offset="1" stopColor="#fff" stopOpacity="0"/>
           <animateTransform attributeName="gradientTransform" type="translate" from="-1 0" to="1 0" dur="2.6s" repeatCount="indefinite"/></linearGradient>
       </defs>
-      <polygon points={`${L.sx - 2},${beamY - 34} ${bx},${beamTop} ${bx},${beamBot} ${L.sx - 2},${beamY + 34}`} fill="url(#beam)"/>
-      <polygon points={`${L.sx - 2},${beamY - 34} ${bx},${beamTop} ${bx},${beamBot} ${L.sx - 2},${beamY + 34}`} fill="url(#beamShine)"/>
-      <path d={`M${L.sx - 2} ${beamY - 34}L${bx} ${beamTop}M${L.sx - 2} ${beamY + 34}L${bx} ${beamBot}`} stroke="#1f9ad3" strokeOpacity=".8" strokeWidth="2" fill="none"/>
+      <polygon points={`${L.sx - 2},${beamY - 62} ${bx},${beamTop} ${bx},${beamBot} ${L.sx - 2},${beamY + 62}`} fill="url(#beam)"/>
+      <polygon points={`${L.sx - 2},${beamY - 62} ${bx},${beamTop} ${bx},${beamBot} ${L.sx - 2},${beamY + 62}`} fill="url(#beamShine)"/>
+      <path d={`M${L.sx - 2} ${beamY - 62}L${bx} ${beamTop}M${L.sx - 2} ${beamY + 62}L${bx} ${beamBot}`} stroke="#1f9ad3" strokeOpacity=".8" strokeWidth="2" fill="none"/>
     </svg>}
     {open && <div className={'ps3-pane' + (twin ? ' on' : '')} aria-hidden={!twin} style={{ left: L.left, top: L.top, width: L.w, height: L.h }}>
       <div className="ps3-bar" dir="ltr">

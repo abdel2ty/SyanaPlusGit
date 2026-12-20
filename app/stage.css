@@ -96,13 +96,18 @@ html.in-phone body{overscroll-behavior:none}
 .ps3-pane.on{opacity:1;transform:none;pointer-events:auto;transition:opacity .5s ease .25s,transform .85s cubic-bezier(.16,1.1,.3,1) .25s}
 .ps3-bar{flex:none;height:46px;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;background:#e9eef3;border-bottom:1px solid #d3dde6}
 .ps3-nav{display:flex;gap:2px}
-.ps3-bar button{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:#4a5b68;cursor:pointer;transition:background .15s,color .15s,transform .15s}
-.ps3-bar button:hover{background:#d5dee6;color:#0b1f28}
-.ps3-bar button:active{transform:scale(.9)}
-.ps3-bar button:focus-visible{outline:2px solid #0d4a6e;outline-offset:1px}
-.ps3-bar button svg{width:17px;height:17px}
-.ps3-bar .ps3-x{border-radius:6px}
-.ps3-x:hover{background:#f6d3d3!important;color:#b3261e!important}
+/* The hover shape is drawn by a fixed 30 x 30 pseudo-element centred in the button, so it is always an exact circle (back, reload) or an
+   exact square (close), whatever box the button itself ends up with. */
+.ps3-bar button{position:relative;flex:0 0 34px;display:grid;place-items:center;box-sizing:border-box;width:34px;height:34px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:#4a5b68;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;transition:color .15s}
+.ps3-bar button::before{content:'';position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:transparent;transition:background .15s,transform .12s}
+.ps3-bar .ps3-x::before{border-radius:7px}
+.ps3-bar button:hover{color:#0b1f28}
+.ps3-bar button:hover::before{background:#d5dee6}
+.ps3-bar .ps3-x:hover{color:#b3261e}
+.ps3-bar .ps3-x:hover::before{background:#f6d3d3}
+.ps3-bar button:active::before{transform:scale(.88)}
+.ps3-bar button:focus-visible::before{box-shadow:0 0 0 2px #0d4a6e}
+.ps3-bar button svg{position:relative;width:17px;height:17px}
 .ps3-addr{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;background:#fff;color:#6b7b88;font:500 13.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:inset 0 0 0 1px #d3dde6}
 .ps3-addr svg{flex:none;width:14px;height:14px;color:#5d6d7a}
 .ps3-addr span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
