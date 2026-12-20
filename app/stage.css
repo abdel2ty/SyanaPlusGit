@@ -68,3 +68,14 @@ html.in-phone body{overscroll-behavior:none}
 .ps.is-open .ps-shadow{opacity:.18}
 
 @media (prefers-reduced-motion:reduce){.ps .ps-go{animation:none}.ps-lock{transition:none}}
+
+/* ---- real 3D phone (three.js) ---- */
+.ps3-host{position:absolute;inset:0}
+.ps3-gl{display:block;position:absolute;left:0;top:0}
+.ps3-scr{position:fixed;z-index:2;overflow:hidden;isolation:isolate;transform-origin:0 0;background:var(--sbg,#f5f7fb);opacity:0;pointer-events:none;transition:opacity .45s ease,background-color .3s}
+.ps3-scr.on{opacity:1;pointer-events:auto}
+.ps3-scr::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(115deg,#fff0 30%,#ffffff12 46%,#fff0 60%)}
+.ps3 .ps-view{top:54px;bottom:24px}
+.ps3-key{position:absolute;z-index:3;left:50%;bottom:56px;transform:translateX(-50%);width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0;white-space:nowrap}
+.ps3-key:focus-visible{width:auto;height:auto;overflow:visible;clip:auto;padding:12px 28px;border-radius:999px;background:#0d4a6e;color:#fff;font:700 16px Cairo,sans-serif;outline:3px solid #fff;box-shadow:0 0 0 6px #0d4a6e}
+.ps3.is-open .ps-hint{display:none}
