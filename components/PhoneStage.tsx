@@ -150,7 +150,15 @@ export default function PhoneStage({ src: first }: { src: string }) {
     const read = () => { try { const l = big.current?.contentWindow?.location; if (!l || l.href === 'about:blank') return; const p = (l.pathname === '/' ? '' : l.pathname) + l.search; setUrl(u => u.h === l.host && u.p === p ? u : { h: l.host, p }); } catch {} };
     read(); const id = setInterval(read, 300); return () => clearInterval(id);
   }, [show]);
-  const closePane = () => { setClosed(true); setTimeout(() => setGone(true), 900); };
+  // Closing the window takes the visitor all the way back to the first screen: the window and funnel go away, the phone glides back to the
+  // middle, locks off and turns to face the viewer again, and the waves come back. Entering again starts the site from scratch.
+  const closePane = () => {
+    if (closed) return; setClosed(true);
+    setTimeout(() => setGone(true), 650);
+    setTimeout(() => {
+      stage.current?.leave(); setOpen(false); setLoaded(false); setLate(false); setUrl({ h: '', p: '' }); setClosed(false); setGone(false);
+    }, 850);
+  };
   const navBig = (what: 'back' | 'reload') => { try { const w = big.current?.contentWindow; if (!w) return; what === 'back' ? w.history.back() : w.location.reload(); } catch {} };
 
   if (status === 'fallback') return <PhoneStageLite src={src}/>;

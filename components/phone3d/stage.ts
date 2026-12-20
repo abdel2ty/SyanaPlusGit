@@ -7,7 +7,7 @@ import { buildPhone, BODY, SCREEN, CSS } from './iphone';
 
 export interface Rect { left: number; top: number; width: number; height: number; k: number }
 export interface StageCb { onLocked: (r: Rect) => void; onRect: (r: Rect) => void }
-export interface Stage { enter: () => void; screenRect: () => Rect; setNow: (time: string, date: string) => void; dispose: () => void; readonly locked: boolean }
+export interface Stage { enter: () => void; leave: () => void; screenRect: () => Rect; setNow: (time: string, date: string) => void; dispose: () => void; readonly locked: boolean }
 
 const BTN = { x: 430, y: 1640, w: 620, h: 136 };           // the "enter" button, in screen-canvas pixels (860 x 1864)
 const CW = 860, CH = 1864;
@@ -133,6 +133,12 @@ export async function createStage(host: HTMLElement, cb: StageCb): Promise<Stage
     if (reduced) t0 -= 1e4;
   }
 
+  // back to the very first screen: the lock screen with the enter button, the phone drifting and swaying again
+  function leave() {
+    if (!locked) return;
+    locked = false; turning = false; hover = false; hoverBtn = false; vx = vy = 0; lastTouch = 0; dirty = true; draw();
+  }
+
   const tick = (now: number) => {
     const dt = Math.min(3, (now - last) / 16.67); last = now;
     if (turning) {
@@ -164,7 +170,7 @@ export async function createStage(host: HTMLElement, cb: StageCb): Promise<Stage
   raf = requestAnimationFrame(tick);
 
   return {
-    enter, screenRect,
+    enter, leave, screenRect,
     get locked() { return locked; },
     setNow(t, d) { clock = { t, d }; draw(); },
     dispose() {
