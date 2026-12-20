@@ -113,8 +113,11 @@ export default function PhoneStage({ src: first }: { src: string }) {
   // Side by side: the phone on the left, the large copy on the right, the pair centred. The copy is the same 430 x 854 page scaled up
   // (never re-laid-out), and as tall as the window allows.
   const VIEW = { w: CSS.w, h: CSS.h - 78 }, phoneW = rect ? rect.width * 1.06 : 300, GAP = 56, M = 24;
-  const sMax = Math.min(1.6, (vp.h - 2 * M) / VIEW.h, (vp.w - 2 * M - phoneW - GAP) / VIEW.w), twin = show && !!rect && sMax >= 0.72, sc = Math.max(0.72, sMax);
-  const pw = VIEW.w * sc, ph = VIEW.h * sc, group = twin ? phoneW + GAP + pw : phoneW, x0 = (vp.w - group) / 2;
+  // Scale: as tall as the window allows (identical layout to the phone) when there is room; on a short window (a laptop with browser bars,
+  // ~600px) it never drops below 1, so the copy is still bigger than the phone, and it simply shows a shorter slice of the same page.
+  const sTall = (vp.h - 2 * M) / VIEW.h, sWide = (vp.w - 2 * M - phoneW - GAP) / VIEW.w;
+  const sc = Math.min(1.6, sWide, Math.max(sTall, 1)), twin = show && !!rect && sc >= 0.8;
+  const lh = Math.min(VIEW.h, (vp.h - 2 * M) / sc), pw = VIEW.w * sc, ph = lh * sc, group = twin ? phoneW + GAP + pw : phoneW, x0 = (vp.w - group) / 2;
   const shift = twin ? x0 + phoneW / 2 - vp.w / 2 : 0;
   return <div className={'ps ps3' + (show ? ' is-open' : '') + (twin ? ' is-twin' : '')} role="main" id="main">
     <h1 className="sr-only">صيانة بلس</h1>
@@ -135,7 +138,7 @@ export default function PhoneStage({ src: first }: { src: string }) {
     </div>}
     </div>
     {open && <div className={'ps3-pane' + (twin ? ' on' : '')} aria-hidden={!twin} style={{ left: x0 + phoneW + GAP, top: (vp.h - ph) / 2, width: pw, height: ph }}>
-      <div className="ps3-pane-in" style={{ width: VIEW.w, height: VIEW.h, transform: `scale(${sc})` }}>{twin && <iframe ref={big} src={src} title="نسخة مكبّرة من الموقع" tabIndex={-1}/>}</div>
+      <div className="ps3-pane-in" style={{ width: VIEW.w, height: lh, transform: `scale(${sc})` }}>{twin && <iframe ref={big} src={src} title="نسخة مكبّرة من الموقع" tabIndex={-1}/>}</div>
     </div>}
     {twin && <button type="button" className={'ps3-sync' + (sync ? ' on' : '')} style={{ left: x0 + phoneW / 2 }} aria-pressed={sync} onClick={() => setSync(v => !v)}><i aria-hidden="true"/>{sync ? 'التزامن شغّال' : 'التزامن واقف'}</button>}
     <button type="button" className="ps3-key" onClick={() => stage.current?.enter()} disabled={open || status !== 'ready'}>ادخل الموقع</button>
