@@ -12,12 +12,29 @@ export const money = (n:any) => { const v = Math.round(Number(n||0)*100)/100; re
 export const when = (d:string) => new Date(d).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
 // Search helper: ignores case, extra spaces and Arabic-Indic digits, so "samsung" finds "Samsung" and ٠١٠ finds 010.
 export const fold = (s:any) => String(s ?? '').toLowerCase().replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\s+/g,' ').trim();
-const ERR: Record<string,string> = { quotation_not_approved:'لازم العميل يوافق على السعر الأول', invoice_required:'اعمل الفاتورة قبل التسليم', overpayment:'المبلغ أكبر من المتبقي على العميل', invalid_transition:'الخطوة دي مش متاحة في الحالة الحالية', not_ready:'الجهاز لسه مش جاهز', refund_exceeds_paid:'الاسترداد أكبر من المدفوع' };
+const ERR: Record<string,string> = { quotation_not_approved:'لازم العميل يوافق على السعر الأول', invoice_required:'اعمل الفاتورة قبل التسليم', overpayment:'المبلغ أكبر من المتبقي على العميل', invalid_transition:'الخطوة دي مش متاحة في الحالة الحالية', not_ready:'الجهاز لسه مش جاهز', refund_exceeds_paid:'الاسترداد أكبر من المدفوع',
+  no_warranty:'مفيش ضمان ساري على الجهاز ده', warranty_void:'الضمان ملغي على الجهاز ده', claim_closed:'طلب الضمان ده اتقفل قبل كده', bad_days:'عدد الأيام مش مظبوط',
+  bad_code:'كود الإحالة مش صح', self_referral:'مينفعش العميل يحيل نفسه', already_referred:'العميل ده مسجّل بكود إحالة قبل كده', not_new_customer:'كود الإحالة للعملاء الجدد بس',
+  insufficient_reward:'رصيد المكافآت مش كفاية', discount_exceeds_price:'الخصم أكبر من السعر', discount_below_paid:'الخصم هيخلي السعر أقل من المدفوع', ticket_closed:'الجهاز ده اتقفل',
+  bad_price:'السعر مش مظبوط: الحد الأقصى لازم يكون أكبر من الأدنى', bad_model:'اكتب اسم الموديل', not_authorized:'الصلاحية دي للمالك بس', reminder_closed:'التذكير ده اتقفل قبل كده', note_required:'اكتب سطر للعميل الأول', bad_fault:'العطل مش معروف' };
 export async function run(q: PromiseLike<any>, success: string | false = 'تمام، اتعملت') {
   const { data, error } = await q;
   if (error) { console.error(error); const k = Object.keys(ERR).find(x => String(error.message).includes(x)); toast(k ? ERR[k] : 'العملية متمتش: '+error.message,false); return null; }
   if (success) toast(success);
   return data ?? true;
+}
+// Same as useData for data that new features add: it never toasts and never blocks the page. `undefined` while loading, `[]` when the query fails (for example a migration that has not been run yet).
+export function useSoft(fn: () => PromiseLike<any>, deps: any[] = []) {
+  const [data,set] = useState<any>(undefined);
+  const load = useCallback(async () => { try { const r = await fn(); set(r.error ? [] : r.data); } catch { set([]); } }, deps);
+  useEffect(() => { load(); }, [load]);
+  return [data, load] as const;
+}
+// Open WhatsApp after an async step (for example saving a claim) without the browser treating it as a blocked pop-up: the tab opens on the tap and is pointed at the link when it is ready.
+export async function waAfter(job: PromiseLike<string | null>) {
+  const w = window.open('', '_blank');
+  const url = await Promise.resolve(job).catch(() => null);
+  if (url) { if (w) w.location.href = url; else location.href = url; } else w?.close();
 }
 export function useData(fn: () => PromiseLike<any>, deps: any[] = []) {
   const [data,set] = useState<any>(null);

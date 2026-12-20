@@ -29,6 +29,7 @@ A mobile-first web app for a phone-repair shop. Customers follow their device an
 17. [Security notes](#17-security-notes)
 18. [Known limitations and roadmap](#18-known-limitations-and-roadmap)
 19. [Conventions for contributors](#19-conventions-for-contributors)
+20. [Retention layer: warranty, passport, updates, reminders, estimator, referrals](#20-retention-layer)
 
 ---
 
@@ -114,6 +115,12 @@ Run every file in `supabase/migrations/` **in numeric order** in the Supabase SQ
 | `008_gallery_details.sql` | `gallery_details` free text, updates `public_gallery()` |
 | `009_ticket_costs.sql` | Direct costs on a ticket: `add_ticket_cost()` / `remove_ticket_cost()` (see section 6) |
 | `010_diagnosis.sql` | `repair_tickets.fault` (diagnosis slug), and `public_queue()` / `track_repair()` now return it (see section 11) |
+| `011_warranty.sql` | Warranty: settings, per-fault defaults, start-at-delivery trigger, claims, zero-price follow-up ticket, `track_warranty()` / `claim_warranty()` (section 20) |
+| `012_device_passport.sql` | Needs 011. `devices`, automatic ticket→device linking (+ back-fill), part quality, `public_passport()` / `track_passport()` / `set_passport_public()` |
+| `013_progress_updates.sql` | `ticket_updates` (note + up to 3 photos), `track_updates()` |
+| `014_reminders.sql` | Needs 011. `reminder_rules`, `reminders`, delivery trigger, `mark_reminder()` |
+| `015_price_estimator.sql` | Needs 011. `price_table`, anonymous `estimate_stats`, `price_estimate()` / `price_models()` |
+| `016_referral_loyalty.sql` | Needs 011. Referral codes, `reward_ledger`, delivery reward trigger, `link_referral()`, `redeem_reward()`, `track_reward()`; narrows `customers` grants |
 
 Post-migration, one-time steps:
 
@@ -125,7 +132,7 @@ insert into push_config (url, secret) values ('https://YOUR-DOMAIN/api/push', 'T
 insert into profiles (id, full_name, role) values ('<auth.users id>', 'Name', 'owner');
 ```
 
-Migrations are **not idempotent** (several use plain `create function`). Run each once; for changes, add a new numbered file rather than editing an old one.
+Migrations 001–010 are **not idempotent** (several use plain `create function`); 011–016 are written to be re-runnable (`if not exists`, `create or replace`, `drop … if exists`). Run each once; for changes, add a new numbered file rather than editing an old one.
 
 ---
 
@@ -283,11 +290,14 @@ Key design decisions:
 | `/login` | public | Email + password (Supabase Auth) |
 | `/admin` | staff | Dashboard |
 | `/tickets`, `/tickets/new`, `/tickets/[id]` | staff | Devices |
+| `/passport?t=<token>` | public | Device passport (read-only, no personal data); `&buyer=1` opens the buyer view |
+| `/estimate` | public | Honest price ranges, from the `price_table` you maintain |
+| `/reminders`, `/prices` | staff | Today's reminders; price table + what people ask about (under "More") |
 | `/gallery` | staff | Admin list of before/after jobs (edit, publish, hide) |
 | `/parts`, `/customers`, `/reports`, `/settings` | staff | Under the "More" sheet |
 | `POST /api/push` | database only | Requires header `x-push-secret` |
 
-Open (no-auth) paths are decided in `Shell.tsx`: `/`, `/login`, `/track`, and anything under `/fault`. **Note:** the standalone `/queue`, `/works`, `/contact` and `/services` routes are *not* in that list, so they currently sit behind the login redirect; customers reach the same content through the tabs on `/`. Add them to the `open` list in `Shell.tsx` if they should be public links. Other pages require a Supabase session and redirect to `/login` otherwise. **This redirect is a convenience, not security** — see section 17.
+Open (no-auth) paths are decided in `Shell.tsx`: `/`, `/login`, `/track`, `/passport`, `/estimate`, and anything under `/fault`. **Note:** the standalone `/queue`, `/works`, `/contact` and `/services` routes are *not* in that list, so they currently sit behind the login redirect; customers reach the same content through the tabs on `/`. Add them to the `open` list in `Shell.tsx` if they should be public links. Other pages require a Supabase session and redirect to `/login` otherwise. **This redirect is a convenience, not security** — see section 17.
 
 ---
 
@@ -432,3 +442,39 @@ A job appears publicly only when both photos exist, `show_in_gallery` is true an
 * Keep admin button groups on one line (section 12).
 * Run `npx tsc --noEmit` and `npm run build` before shipping.
 * Arabic copy: Egyptian dialect, short, imperative, no jargon.
+
+---
+
+## 20. Retention layer
+
+Six features that accumulate customer history or bring customers back. All of them are optional at runtime: until a migration is run, the page that needs it simply hides that section (the new admin panels and tracking cards fail soft). Run 011 first.
+
+**CSS:** `app/plus.css` is the last layer (after `refine.css`); every class in it starts with `px-`.
+
+### Warranty (011)
+* Starts automatically when a ticket becomes `delivered` (trigger `t_bu_warranty`). Length = the ticket's own `warranty_days` → per-fault default (`warranty_defaults`) → shop default (`shop_settings.warranty_days`). Default 0 = no warranty until you set one in Settings. **Nothing is back-filled** for tickets delivered earlier.
+* Cover text = `shop_settings.warranty_cover` (default «نفس العطل ونفس القطعة»). No other terms are invented. States: active / soon (inside `warranty_soon_days`) / expired / void (voiding is internal; the customer never sees the reason).
+* Customer taps «عندي نفس المشكلة تاني» → `claim_warranty()` stores one open claim and opens WhatsApp with receipt, device and warranty pre-filled. The dashboard shows «ضمان: محتاج فحص»; on the ticket you accept (opens a follow-up) or reject.
+* Follow-up ticket: `is_warranty = true`, `parent_ticket_id` = the original, an **approved quotation of 0**. `finalize_invoice` is untouched: revenue 0, profit = −costs, so the cost appears in «فين بخسر؟» (tagged «ضمان») and nothing counts as new revenue. A follow-up never starts a new warranty.
+
+### Device passport (012)
+* A device = IMEI (14–16 digits) when present, otherwise customer + brand + model. New tickets are linked by trigger `t_bi_device`; existing ones were back-filled by the migration. A phone that changes hands keeps its history; the passport's owner becomes the newest customer.
+* `part_tier` (`original` / `premium` / `standard` → «أصلي» / «تجاري عالي الجودة» / «تجاري») and `part_used` are set per repair on the ticket page.
+* **Privacy rules (public passport).** `public_passport(token)` returns: brand/model, **last 4 IMEI digits only**, service dates, work done, part + quality, warranty state, and before/after photos **only where `show_in_gallery` is true**. It never returns name, phone, address, full IMEI, prices, costs, profit, complaint or internal notes. Wrong token, unknown token and switched-off passport return the identical JSON. The page sets `noindex` and `no-referrer`. The customer switches it off or rotates the link from the tracking page (needs ref + tracking token **and** being the current owner); staff can switch it off on the ticket. New passports are **on** by default; to make them opt-in change the default of `devices.passport_public` to `false`.
+
+### Progress updates (013)
+Up to 3 Cloudinary photos + a ≤200-character note per update, shown newest-first inside «مشوار جهازك» (240 px thumbnails, lazy; with Data Saver / 2G a photo loads only on tap). Customer-visible by design. «حفظ وابعت واتساب» opens a wa.me link; there is no customer push (push is staff-only). Video is not implemented.
+
+### Reminders (014)
+Rules per fault (Settings). Defaults inserted by the migration: battery 180 days, water 30, screen 7 (edit freely). Created at delivery only when the ticket has a fault chosen. «تذكيرات النهارده» lists what is due; WhatsApp is a wa.me link you send yourself. «تم / لاحقًا / متفعش». **Returned** is derived, not stored: the same customer opened a new ticket within 14 days after you tapped «تم».
+
+### Price estimator (015)
+`/estimate` shows min–max per quality tier from `price_table`; with no row it says «هنقولك السعر بعد ما نشوف الجهاز». Nothing is seeded. `estimate_stats` is an anonymous per-day counter (model, fault, hits, WhatsApp taps) with no IP or identifier. Because anon can create new model/fault combinations, rate-limit `price_estimate` at the CDN (as for the other anon RPCs, section 17) and prune with `delete from estimate_stats where day < current_date - 120;`. Adding a fault slug means updating `is_known_fault()` (011) as well as the `fault_known` check (010).
+
+### Referral and loyalty (016)
+Every customer has a `referral_code`. At intake, the optional «كود الإحالة» (inside the extra details) links a **new** customer once (`link_referral`). When that customer's first delivered job has revenue > 0, both sides get `reward_value` (EGP, or points × `point_value`); 0 = off. One reward per referred customer (unique index), no self-referral (same id or same last-10 phone digits), append-only `reward_ledger` (accountant/owner read). The balance is stored in EGP; "points" are a display convention.
+**Redeeming** is a staff action on an open ticket with an approved price: it writes a new approved quotation version (`amount − x`, `discount + x`) and a negative ledger row (idempotency key). Because `finalize_invoice` reads the latest approved quotation, the discount lowers revenue and is shared with the technician by the normal percentage. If you want the shop to carry it alone, change `finalize_invoice` (see section 18). Migration 016 also narrows `customers` INSERT/UPDATE grants to `full_name, phone, email, notes`.
+
+### Dependency added
+`qrcode-generator` (MIT, ~20 kB, no dependencies), imported dynamically so it is only downloaded when someone opens a QR. It draws one SVG path on the client.
+

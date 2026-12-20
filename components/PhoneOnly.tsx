@@ -2,7 +2,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 // The customer pages are built for phones; the admin screens (login included) have a full desktop and tablet layout and are never gated.
-const customerPage = (p: string) => p === '/' || p === '/track' || p.startsWith('/fault');
+const customerPage = (p: string) => p === '/' || p === '/track' || p === '/passport' || p === '/estimate' || p.startsWith('/fault');
 // Decided by the device screen, not the window, so phone landscape and printing are unaffected.
 export default function PhoneOnly({ children }: { children: React.ReactNode }) {
   const path = usePathname(), [big, setBig] = useState(false), [done, setDone] = useState(false);

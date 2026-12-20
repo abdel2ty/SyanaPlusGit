@@ -2,6 +2,7 @@ import './fonts.css';
 import './globals.css';
 import './premium.css';
 import './refine.css';
+import './plus.css';
 import PhoneOnly from '@/components/PhoneOnly';
 import Intro from '@/components/Intro';
 import Shell from '@/components/Shell';

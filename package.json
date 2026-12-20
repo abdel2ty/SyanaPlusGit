@@ -10,6 +10,7 @@
  "dependencies": {
   "@supabase/supabase-js": "^2.45.0",
   "next": "^15.5.9",
+  "qrcode-generator": "^1.4.4",
   "react": "^19.1.2",
   "react-dom": "^19.1.2",
   "react-icons": "^5.7.0",

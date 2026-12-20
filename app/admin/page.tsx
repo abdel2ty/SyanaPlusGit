@@ -4,7 +4,10 @@ import { useState } from 'react';
 import { LuLayoutDashboard, LuPiggyBank, LuScale, LuClipboardPlus, LuWrench, LuPackage, LuUsers, LuChartColumn, LuMessageCircle, LuBanknote, LuTrendingUp, LuTrendingDown, LuSmartphone, LuHandCoins, LuTriangleAlert, LuMinus } from 'react-icons/lu';
 import { Loader, PageHero } from '@/components/ui';
 import { TrendChart, Legend, Donut, HBars, compact, type Series } from '@/components/charts';
-import { money, useData, AR, total, all, cairoDay, num } from '@/lib/db';
+import { db, money, useData, useSoft, AR, total, all, cairoDay, num } from '@/lib/db';
+import { wState } from '@/lib/warranty';
+import { useShop } from '@/lib/shop';
+import { diagOf } from '@/lib/diagnosis';
 import { GROUPS, groupOf, NEXT } from '@/lib/stages';
 import { split } from '@/lib/money';
 import { RANGES, span, within, delta, bucket, weekdays, type Range } from '@/lib/analytics';
@@ -28,6 +31,11 @@ export default function Dashboard() {
   const [mv] = useData(() => all('stock_movements', 'ticket_id,qty,unit_cost,kind'));
   const [tc] = useData(() => all('ticket_costs', 'ticket_id,amount'));
   const [st] = useData(() => all('settlements', 'amount'));
+  // New features: never block the dashboard (they stay empty until their migration has been run).
+  const [claims] = useSoft(() => db.from('warranty_claims').select('id,ticket_id').eq('status', 'new'));
+  const [rem] = useSoft(() => db.from('reminders').select('id,due_on').eq('status', 'pending'));
+  const [ask] = useSoft(() => db.from('estimate_stats').select('fault,hits,wa,found').gte('day', cairoDay(Date.now() - 30 * 864e5)).limit(1000));
+  const shopCfg = useShop();
   if (!t || !i || !p || !parts || !qs || !mv || !tc || !st) return <Loader/>;
 
   const day = (d: string) => cairoDay(d);
@@ -68,7 +76,11 @@ export default function Dashboard() {
   const shopPct = profit > 0 ? Math.round((shop / profit) * 100) : 0;
 
   const ready = open.filter((x: any) => x.status === 'ready').length, deciding = open.filter((x: any) => ['received','diagnosing','awaiting_approval'].includes(x.status)).length;
-  const todo = [['/tickets?g=ready', ready, 'جاهز للتسليم', ready > 0], ['/tickets?g=check', deciding, 'محتاج فحص أو قرار', deciding > 0], ['/tickets?g=open', late.length, 'متأخر عن الموعد', late.length > 0], ['/parts', low.length, 'نواقص المخزن', low.length > 0]] as const;
+  const soonW = t.filter((x: any) => wState(x, shopCfg.warranty_soon_days) === 'soon').length, claimN = (claims ?? []).length, remN = (rem ?? []).filter((x: any) => x.due_on <= cairoDay(Date.now())).length;
+  const warr = new Set(t.filter((x: any) => x.is_warranty).map((x: any) => x.id)), warrInv = inv.filter((x: any) => warr.has(x.ticket_id)), warrCost = total(warrInv, 'direct_cost');
+  const asked: Record<string, { n: number; wa: number }> = {}; (ask ?? []).forEach((x: any) => { const a = (asked[x.fault] ||= { n: 0, wa: 0 }); a.n += x.hits; a.wa += x.wa; });
+  const askRows = Object.entries(asked).map(([f, a]) => ({ label: diagOf(f)?.title ?? f, value: a.n, note: a.wa ? a.wa + ' واتساب' : '' })).sort((a, b) => b.value - a.value).slice(0, 6);
+  const todo = [['/tickets?g=ready', ready, 'جاهز للتسليم', ready > 0],['/tickets?g=warranty', claimN, 'ضمان: محتاج فحص', claimN > 0],['/tickets?g=warranty', soonW, 'ضمانات بتنتهي قريب', soonW > 0],['/reminders', remN, 'تذكيرات النهارده', remN > 0], ['/tickets?g=check', deciding, 'محتاج فحص أو قرار', deciding > 0], ['/tickets?g=open', late.length, 'متأخر عن الموعد', late.length > 0], ['/parts', low.length, 'نواقص المخزن', low.length > 0]] as const;
 
   return <div className="dash">
     <PageHero plain icon={LuLayoutDashboard} title="اللوحة" sub={open.length ? open.length + ' جهاز مفتوح دلوقتي' : 'مفيش أجهزة مفتوحة'}><Link href="/tickets/new" className="btn"><LuClipboardPlus aria-hidden="true"/>استلام جهاز جديد</Link></PageHero>
@@ -106,9 +118,10 @@ export default function Dashboard() {
       <div className="kpi"><small>متوقع من المفتوح</small><b>{money(expect.mine)}</b><small className="delta flat">نصيبي من {expect.n} جهاز موافق عليه</small></div>
     </div>
 
-    {(losses.length > 0 || wasted > 0) && <section className="panel lossbox"><h3><LuTriangleAlert aria-hidden="true"/>فين بخسر؟</h3>
-      {losses.map((x: any) => <Link key={x.id} href={'/tickets/' + x.ticket_id} className="loss-r"><span><bdi>{x.repair_tickets.brand} {x.repair_tickets.model}</bdi><small>السعر {money(x.revenue)} · التكلفة {money(x.direct_cost)}</small></span><b><bdi>{money(x.profit)}</bdi></b></Link>)}
+    {(losses.length > 0 || wasted > 0 || warrInv.length > 0) && <section className="panel lossbox"><h3><LuTriangleAlert aria-hidden="true"/>فين بخسر؟</h3>
+      {losses.map((x: any) => <Link key={x.id} href={'/tickets/' + x.ticket_id} className="loss-r"><span><bdi>{x.repair_tickets.brand} {x.repair_tickets.model}</bdi>{warr.has(x.ticket_id) && <em className="px-wb work">ضمان</em>}<small>السعر {money(x.revenue)} · التكلفة {money(x.direct_cost)}</small></span><b><bdi>{money(x.profit)}</bdi></b></Link>)}
       {losses.length > 0 && <p className="loss-n">إجمالي خسارة الأجهزة دي: <bdi>{money(lossSum)}</bdi> (بتتخصم من الربح فوق).</p>}
+      {warrInv.length > 0 && <p className="loss-n">شغل ضمان اتسلّم في الفترة: <bdi>{warrInv.length}</bdi> جهاز، تكلفته <bdi>{money(warrCost)}</bdi> (من غير إيراد عليه).</p>}
       {wasted > 0 && <p className="loss-n">قطع اتصرفت على أجهزة اتلغت: <bdi>{money(wasted)}</bdi> (مش داخلة في الربح فوق).</p>}</section>}
 
     <div className="panels">
@@ -118,6 +131,7 @@ export default function Dashboard() {
         <TrendChart data={intake_by_time} series={[{ name: 'أجهزة مستلمة', color: '#0668a3', fmt: (n: number) => String(n) }]} kind="area" height={200}/></section>
       <section className="panel"><h3>الربح حسب الشركة</h3><HBars rows={brandRows} color="#0668a3" format={compact}/></section>
       <section className="panel"><h3>أكتر أيام بنستلم فيها</h3><TrendChart data={by_day} series={[{ name: 'أجهزة', color: '#3d9bd6', fmt: (n: number) => String(n) }]} height={190} gap={40}/></section>
+      {askRows.length > 0 && <section className="panel"><h3>بيسألوا عن سعر إيه (٣٠ يوم)</h3><HBars rows={askRows} color="#0668a3" format={(n: number) => String(n)}/></section>}
       {low.length > 0 && <section className="panel"><h3>نواقص المخزن</h3>{low.map((x: any) => <p key={x.id} className="low"><LuTriangleAlert aria-hidden="true"/><bdi>{x.name}</bdi>: المتاح <bdi>{x.qty}</bdi></p>)}</section>}
     </div>
     </div>

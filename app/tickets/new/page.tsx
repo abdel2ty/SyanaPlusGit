@@ -14,11 +14,11 @@ const digits = (v:string) => v.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧
 const fill = async (e:any) => { const i = e.target, form = i.form; i.value = digits(i.value); if (!i.value) return;
   const { data } = await db.from('customers').select('full_name').eq('phone', i.value).maybeSingle();
   const name = form.elements.namedItem('full_name'); if (data && !name.value) name.value = data.full_name; };
-const EXTRA = [['imei','IMEI'],['condition_in','حالة الجهاز'],['accessories','الملحقات']];
+const EXTRA = [['imei','IMEI'],['condition_in','حالة الجهاز'],['accessories','الملحقات'],['referral','كود الإحالة (لو العميل جاي من حد)']];
 export default function New() {
   const [busy,setBusy] = useState(false), lock = useRef(false);
   return <div className="cq new-page"><PageHero plain icon={LuClipboardPlus} title="استلام جهاز" sub="بيانات العميل والجهاز والعطل، وبيتسجل في ثواني."/><form className="intake" aria-busy={busy} onSubmit={async e => {
-    const { full_name, phone: rawPhone, device, ...rest } = values(e);
+    const { full_name, phone: rawPhone, device, referral, ...rest } = values(e);
     if (lock.current) return;
     // Same clean-up the phone field does on blur, so pressing Enter straight from the field can never create a second customer for the same number.
     const phone = digits(rawPhone);
@@ -29,8 +29,11 @@ export default function New() {
     try {
       let { data: c, error } = await db.from('customers').select('id').eq('phone',phone).maybeSingle();
       if (error) return void toast(error.message, false);
+      const isNew = !c;
       if (!c) c = await run(db.from('customers').insert({full_name:full_name.trim(),phone}).select('id').single(), false);
       if (!c) return;
+      // Optional referral code: only a brand-new customer can be linked. A wrong code never blocks the intake.
+      if (referral?.trim()) { if (isNew) await run(db.rpc('link_referral',{p_customer:c.id,p_code:referral.trim()}), 'اتسجّل كود الإحالة'); else toast('كود الإحالة للعملاء الجدد بس', false); }
       const t = await run(db.from('repair_tickets').insert({...ticket, customer_id:c.id}).select('id').single(), 'اتسجّل الجهاز');
       if (t) { moved = true; location.href = '/tickets/'+t.id; }
     } finally { if (!moved) { lock.current = false; setBusy(false); } }
