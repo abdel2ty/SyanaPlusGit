@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { FaWhatsapp, FaFacebookF, FaInstagram, FaTiktok } from 'react-icons/fa6';
 import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuTimer, LuPhone, LuChevronLeft, LuChevronsUp, LuBadgeCheck, LuSmartphone, LuWrench, LuCpu, LuHand, LuX } from 'react-icons/lu';
 import { db, AR, money, wa, iso, num } from '@/lib/db';
@@ -46,6 +47,9 @@ const toNum = (v:string) => Number(v.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥�
 export default function Page() {
   const { rows, failed, at, busy, refresh } = useQueue(), [mine,setMine] = useState('');
   const [tab,setTab] = useState<'home'|'queue'|'faults'|'work'|'help'>('home'), [install,setInstall] = useState<any>(null);
+  // cross-fade between tabs where the browser supports it; the tour switches instantly so it can measure
+  const goTab = (k: typeof tab) => { const run = () => { setTab(k); scrollTo(0,0); }, d = document as any;
+    if (!d.startViewTransition || document.documentElement.classList.contains('touring') || matchMedia('(prefers-reduced-motion: reduce)').matches) run(); else d.startViewTransition(() => flushSync(run)); };
   const before = useRef('');
   const tabsRef = useRef<HTMLDivElement>(null), [ind,setInd] = useState({x:0,w:0}), [scrolled,setScrolled] = useState(false);
   const [miss,setMiss] = useState('');
@@ -81,11 +85,11 @@ export default function Page() {
   return <div className="site">
     <header className={'topbar' + (scrolled ? ' scrolled' : '')}><Logo/><span className="grow"/>
       <Install/>
-      <div className="tabs" ref={tabsRef}><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>{TABS.map(([k,n,Ic]) => <button key={k} aria-current={tab===k} onClick={() => { setTab(k); scrollTo(0,0); }}><Ic aria-hidden="true"/>{n}</button>)}</div></header>
+      <div className="tabs" ref={tabsRef}><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>{TABS.map(([k,n,Ic]) => <button key={k} aria-current={tab===k} onClick={() => goTab(k)}><Ic aria-hidden="true"/>{n}</button>)}</div></header>
 
     {failed && !off && <p role="alert" className="fail">مقدرناش نحدّث، هنجرب تاني لوحدنا.</p>}
 
-    {tab==='home' && <Home count={rows ? rows.length : null} faults={FAULTS} go={k => { setTab(k); scrollTo(0,0); }} ask={ask(hello)}>
+    {tab==='home' && <Home count={rows ? rows.length : null} faults={FAULTS} go={goTab} ask={ask(hello)}>
       {off ? <Offline/> : <Tracker me={me} stage={stage} miss={miss} find={find} stop={() => save('')} clearMiss={() => setMiss('')} ask={ask}/>}
       {fault && <div className="c-seefault" data-rv><SeeFault key={me.ref} slug={fault.slug} name={me.device} device={device || me.device} ask={ask}/></div>}
     </Home>}
@@ -115,6 +119,7 @@ export default function Page() {
         <PageHero icon={LuPhone} title={'كلّم ' + shop.contact_name} sub="ابعتلنا على واتساب وهنرد عليك."/>
         <a className="wa-cta" data-rv href={ask(hello)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/><span><b>ابدأ محادثة على واتساب</b><small dir="ltr">{shop.whatsapp}</small></span></a>
         <div className="card quick" data-rv><h2>رسايل جاهزة</h2>{Q.map(q => <a key={q.label} href={ask(q.text)} target="_blank" rel="noreferrer">{q.label}<LuChevronLeft aria-hidden="true"/></a>)}<Link href="/estimate">اعرف سعر تقريبي قبل ما تيجي<LuChevronLeft aria-hidden="true"/></Link></div>
+        <Link className="tools-link" data-rv href="/tools">افحص موبايلك بنفسك<LuChevronLeft aria-hidden="true"/></Link>
         <div className="social" data-rv><div>{SOCIAL.map(([n,u,Ic]) => <a key={n} href={u} target="_blank" rel="noreferrer" aria-label={n} title={n}><Ic aria-hidden="true"/></a>)}</div><bdi dir="ltr">@syanapls</bdi></div>
         <div className="branch" data-rv><Link href="/admin" prefetch={false} className="hid" tabIndex={-1} aria-hidden="true"><LuStore/></Link><p>لو عايز تفاصيل أكتر عن جهازك، عدّي علينا في الفرع.</p></div></div>; })()}
   </div>;
