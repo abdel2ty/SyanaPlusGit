@@ -1,0 +1,59 @@
+section.page.page{max-width:480px;margin-inline:auto;background:none!important;border:0!important;box-shadow:none!important;padding:12px 16px 40px!important}
+.bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;justify-items:center;margin-bottom:16px}
+.bar img{width:92px!important;height:auto!important;margin:0!important}
+.page .back{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #e6edf3;color:#111214;font-size:20px}
+
+/* the quote ticket: fills in as the customer answers */
+.ticket{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 6px;background:#111214;color:#fff}
+.ticket h1{position:relative;margin:0 0 14px;font-size:1.12rem;color:#fff}
+.rows{position:relative;display:grid}
+.page .row{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:0;border:0;border-bottom:1px solid #ffffff14;border-radius:0;background:none!important;box-shadow:none!important;color:#fff!important;font:600 .85rem Cairo,sans-serif;opacity:1}
+.row span{color:#8d99a5}
+.row b{margin-inline-start:auto;font-weight:700;color:#4d565f;transition:color .3s}
+.row[data-set=true] b{color:#fff}
+.row[data-on=true] span{color:#8ecdf7}
+.row svg{width:14px;height:14px;color:#8d99a5}
+.total{position:relative;margin:0 -20px;padding:8px 20px 10px;border-top:2px dashed #ffffff26;outline:0}
+.total::before,.total::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:#fafcfe}
+.total::before{right:-10px}.total::after{left:-10px}
+.total p{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;min-height:52px;color:#8d99a5;font-size:.85rem}
+.total b{font:700 1.5rem Alexandria,Cairo,sans-serif;color:#fff;animation:rise .5s both}
+.total small{margin-inline-start:6px;font:600 .75rem Cairo,sans-serif;color:#8ecdf7}
+.total b.empty{color:#4d565f}.total b.pulse{color:#8ecdf7;animation:pulse .9s infinite alternate}
+
+.panel{display:grid;gap:14px;margin-top:24px;animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.panel header small{color:#1678b4;font-weight:700;font-size:.75rem}
+.panel h2{margin:2px 0 0;font-size:1.35rem}
+.page .panel button{margin:0;box-shadow:none!important;font-family:Cairo,sans-serif;transition:background-color .2s,color .2s}
+
+/* choices: one quiet white sheet ruled with hairlines, not a pile of buttons */
+.brands,.list{overflow:hidden;border:1px solid #e8edf2;border-radius:16px;background:#e8edf2;gap:1px;display:grid}
+.brands{grid-template-columns:repeat(2,minmax(0,1fr));direction:ltr}
+.brands button:last-child:nth-child(odd){grid-column:1/-1}
+.page .brands button,.page .list button{min-height:50px;border:0;border-radius:0;background:#fff!important;color:#111214!important}
+.page .brands button{font:600 .9rem Alexandria,Cairo,sans-serif}
+.page .brands button:hover,.page .list button:hover{background:#f7f9fb!important}
+.page .brands button[aria-pressed=true]{background:#f1f8fd!important;color:#1470a8!important}
+.page .list button{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 16px;text-align:start;font-size:.86rem;font-weight:600}
+.list i{flex:none;display:flex;color:#8694a1;font-size:18px}
+.list button::after{content:"";flex:none;margin-inline-start:auto;width:18px;height:18px;border-radius:50%;border:1.5px solid #cfd8e0;transition:border .2s}
+.list button[aria-pressed=true]::after{border:6px solid #1b8fd1}
+.list button[aria-pressed=true] i{color:#1b8fd1}
+
+.field{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border-radius:14px;background:#fff;border:1px solid #e8edf2;color:#8694a1}
+.field:focus-within{border-color:#111214}
+.page .panel label.field{display:flex;flex-direction:row;margin:0}
+.page .field input{flex:1;min-width:0;margin:0;padding:0;border:0;background:none;outline:0;box-shadow:none;font:600 .95rem Cairo,sans-serif;color:#111214}
+.models{display:flex;flex-wrap:wrap;gap:6px}
+.page .models button{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid #e8edf2!important;background:#fff!important;color:#111214!important;font-weight:600;font-size:.82rem}
+.seg{display:flex;gap:22px;border-bottom:1px solid #e8edf2}
+.page .seg button{min-height:40px;padding:0 2px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none!important;color:#8694a1!important;font-weight:700;font-size:.86rem}
+.page .seg button[aria-pressed=true]{border-bottom-color:#111214;color:#111214!important}
+.dock{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));display:grid}
+.page .cta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;border:0;border-radius:14px;background:#111214!important;color:#fff!important;font:700 1rem Cairo,sans-serif;text-decoration:none}
+.page .cta:disabled{background:#e7ebef!important;color:#8694a1!important}
+.page .ghost{min-height:44px;border:0;background:none!important;color:#111214!important;font-weight:700}
+.note{margin:0;text-align:center;color:#64748b;font-size:.85rem}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes pulse{to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.panel,.total b,.total b.pulse{animation:none}}

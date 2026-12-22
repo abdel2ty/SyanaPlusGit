@@ -1,8 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuCalculator } from 'react-icons/lu';
-import { Logo, PageHero } from '@/components/ui';
+import { LuBatteryLow, LuArrowRight, LuCamera, LuPencil, LuSearch, LuDroplet, LuMic, LuPlugZap, LuPower, LuSettings2, LuSignal, LuSmartphone, LuVibrate, LuVolume2 } from 'react-icons/lu';
+import s from './estimate.module.css';
+import Link from 'next/link';
+import { Logo } from '@/components/ui';
 import { db, wa } from '@/lib/db';
 import { useShop } from '@/lib/shop';
 import { DIAGS, diagOf } from '@/lib/diagnosis';
@@ -12,6 +14,8 @@ import { estimateMsg } from '@/lib/msgs';
 const BRANDS = ['Samsung', 'iPhone', 'Oppo', 'Xiaomi', 'Realme', 'Huawei', 'Honor', 'Infinix', 'Tecno', 'Vivo'];
 const num = (n: any) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
 
+const ICONS: Record<string, React.ComponentType<any>> = { screen: LuSmartphone, battery: LuBatteryLow, charging: LuPlugZap, water: LuDroplet, power: LuPower, sound: LuVolume2, mic: LuMic, camera: LuCamera, selfie: LuCamera, sim: LuSignal, network: LuSignal, vibration: LuVibrate, wireless: LuPlugZap };
+
 // Public price ranges. A number is only ever shown when the shop entered it in the admin; otherwise the page says the price comes after the check.
 export default function Estimate() {
   const shop = useShop(), out = useRef<HTMLDivElement>(null);
@@ -20,7 +24,7 @@ export default function Estimate() {
   useEffect(() => { if (!brand) return setNames([]); db.rpc('price_models', { p_brand: brand }).then(({ data }) => setNames(Array.isArray(data) ? data : [])); }, [brand]);
   const ready = brand.trim() && model.trim() && fault;
   const go = async () => {
-    if (!ready) return; setBusy(true); setErr(false); setRes(null);
+    if (!ready) return; window.scrollTo({ top: 0, behavior: 'smooth' }); setBusy(true); setErr(false); setRes(null);
     const { data, error } = await db.rpc('price_estimate', { p_brand: brand.trim(), p_model: model.trim(), p_fault: fault });
     setBusy(false); if (error || !data?.ok) return setErr(true);
     setRes({ ...data, brand: brand.trim(), model: model.trim(), fault }); setTimeout(() => out.current?.focus(), 50);
@@ -28,24 +32,47 @@ export default function Estimate() {
   const device = res ? `${res.brand} ${res.model}` : '', ft = res ? diagOf(res.fault)?.title ?? '' : '';
   const line = res?.found ? res.tiers.map((t: any) => `${tierName(t.tier)} ${num(t.min)}–${num(t.max)} جنيه`).join('، ') : '';
   const wlink = res ? wa(shop.whatsapp, estimateMsg(device, ft, line)) : '';
-  return <section className="px-est"><Logo/>
-    <PageHero icon={LuCalculator} title="اعرف السعر قبل ما تيجي" sub="سعر تقريبي بدون التزام. السعر النهائي بعد الفحص." plain/>
-    <form className="tk2-card px-form" onSubmit={e => { e.preventDefault(); go(); }}>
-      <fieldset><legend>نوع الموبايل</legend><div className="px-chips">{BRANDS.map(b => <button type="button" key={b} aria-pressed={brand === b} className="px-chip" onClick={() => { setBrand(b); setRes(null); }}>{b}</button>)}</div>
-        <label>أو اكتب الشركة<input value={brand} onChange={e => { setBrand(e.target.value); setRes(null); }} maxLength={40} autoComplete="off" placeholder="مثال: Samsung"/></label></fieldset>
-      <label>الموديل<input list="px-models" value={model} onChange={e => { setModel(e.target.value); setRes(null); }} maxLength={60} autoComplete="off" placeholder="مثال: A52"/></label>
-      <datalist id="px-models">{names.map((n, i) => <option key={i} value={n.model}/>)}</datalist>
-      <fieldset><legend>المشكلة</legend><div className="px-chips">{DIAGS.map(d => <button type="button" key={d.slug} aria-pressed={fault === d.slug} className="px-chip" onClick={() => { setFault(d.slug); setRes(null); }}>{d.title}</button>)}</div></fieldset>
-      <button type="submit" className="px-go" disabled={!ready || busy}>{busy ? 'بنحسب…' : 'اعرف السعر'}</button>
-    </form>
-    <div ref={out} tabIndex={-1} aria-live="polite" className="px-res">
-      {err && <div className="tk2-card"><p>مقدرناش نجيب السعر. اتأكد إن النت شغال وجرّب تاني، أو كلّمنا على واتساب.</p>
-        <a className="tk2-wa" href={wa(shop.whatsapp, estimateMsg(`${brand} ${model}`.trim(), diagOf(fault)?.title ?? ''))} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/>كلّمنا على واتساب</a></div>}
-      {res && <div className="tk2-card">
-        <h2><bdi>{device}</bdi> · {ft}</h2>
-        {res.found ? <><ul className="px-tiers">{res.tiers.map((t: any) => <li key={t.tier}><span>{tierName(t.tier)}</span><b><bdi>{num(t.min)} – {num(t.max)} ج.م</bdi></b></li>)}</ul>
-            <p className="px-final">السعر النهائي بعد الفحص.</p></>
-          : <p className="px-final">هنقولك السعر بعد ما نشوف الجهاز.</p>}
-        <a className="tk2-wa" href={wlink} target="_blank" rel="noreferrer" onClick={() => { db.rpc('estimate_wa', { p_brand: res.brand, p_model: res.model, p_fault: res.fault }).then(() => {}, () => {}); }}><FaWhatsapp aria-hidden="true"/>{res.found ? 'احجز / ابعتلنا على واتساب' : 'اسألنا على واتساب'}</a></div>}
-    </div></section>;
+  const [step, setStep] = useState(0), [soft, setSoft] = useState(false);
+  const goto = (n: number) => { setRes(null); setErr(false); setStep(n); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const picked = diagOf(fault), matches = names.map(n => String(n.model)).filter(m => m.toLowerCase().includes(model.trim().toLowerCase())).slice(0, 8);
+  const done = !!res || err;
+  const row = (n: number, label: string, value: string) => <button type="button" className={s.row} data-on={!done && step === n} data-set={!!value && (done || step > n)} disabled={!done && n > step} onClick={() => goto(n)}>
+    <span>{label}</span><b><bdi>{value && (done || step > n) ? value : '—'}</bdi></b>{(done || step > n) && <LuPencil aria-hidden="true"/>}</button>;
+  return <section className={'px-est ' + s.page}>
+    <div className={s.bar}><Link href="/" aria-label="رجوع للرئيسية" className={s.back}><LuArrowRight aria-hidden="true"/></Link><Logo/><i/></div>
+
+    <div className={s.ticket}>
+      <h1>اعرف السعر قبل ما تيجي</h1>
+      <div className={s.rows}>{row(0, 'الجهاز', brand)}{row(1, 'الموديل', model.trim())}{row(2, 'العطل', picked?.label.replace('سوفتوير: ', '') ?? '')}</div>
+      <div ref={out} tabIndex={-1} aria-live="polite" className={s.total}>
+        {res?.found ? res.tiers.map((t: any) => <p key={t.tier}><span>{tierName(t.tier)}</span><b><bdi>{num(t.min)} – {num(t.max)}</bdi><small>ج.م</small></b></p>)
+          : res ? <p><span>هنقولك السعر بعد ما نشوف الجهاز.</span></p>
+          : err ? <p><span>مقدرناش نجيب السعر. اتأكد إن النت شغال.</span></p>
+          : <p><span>السعر التقريبي</span><b className={busy ? s.pulse : s.empty}>؟<small>ج.م</small></b></p>}
+      </div>
+    </div>
+
+    {done ? <div className={s.panel} key="res">
+      <p className={s.note}>سعر تقريبي بدون التزام. السعر النهائي بعد الفحص.</p>
+      <a className={s.cta} href={res ? wlink : wa(shop.whatsapp, estimateMsg(`${brand} ${model}`.trim(), picked?.title ?? ''))} target="_blank" rel="noreferrer"
+        onClick={() => { if (res) db.rpc('estimate_wa', { p_brand: res.brand, p_model: res.model, p_fault: res.fault }).then(() => {}, () => {}); }}><FaWhatsapp aria-hidden="true"/>{res?.found ? 'احجز على واتساب' : 'اسألنا على واتساب'}</a>
+      <button type="button" className={s.ghost} onClick={() => { setBrand(''); setModel(''); setFault(''); goto(0); }}>احسب لجهاز تاني</button>
+    </div>
+    : <form className={s.panel} key={step} onSubmit={e => { e.preventDefault(); if (step === 1 && model.trim()) goto(2); else if (step === 2) go(); else if (step === 0 && brand.trim()) goto(1); }}>
+      <header><small>خطوة {step + 1} من 3</small><h2>{['موبايلك نوعه إيه؟', 'أنهي موديل؟', 'إيه اللي حصل؟'][step]}</h2></header>
+      {step === 0 && <>
+        <div className={s.brands}>{BRANDS.map(b => <button type="button" key={b} aria-pressed={brand === b} onClick={() => { if (b !== brand) setModel(''); setBrand(b); goto(1); }}><bdi>{b}</bdi></button>)}</div>
+        <label className={s.field}><LuPencil aria-hidden="true"/><input aria-label="شركة تانية" value={BRANDS.includes(brand) ? '' : brand} onChange={e => setBrand(e.target.value)} maxLength={40} autoComplete="off" placeholder="شركة تانية؟ اكتبها"/></label>
+        {brand.trim() && !BRANDS.includes(brand) && <button type="submit" className={s.cta}>التالي</button>}</>}
+      {step === 1 && <>
+        <label className={s.field}><LuSearch aria-hidden="true"/><input aria-label="الموديل" autoFocus value={model} onChange={e => setModel(e.target.value)} maxLength={60} autoComplete="off" placeholder="اكتب الموديل، مثال: A52"/></label>
+        {matches.length > 0 && <div className={s.models}>{matches.map(m => <button type="button" key={m} onClick={() => { setModel(m); goto(2); }}><bdi>{m}</bdi></button>)}</div>}
+        <button type="submit" className={s.cta} disabled={!model.trim()}>التالي</button></>}
+      {step === 2 && <>
+        <div className={s.seg}>{['هاردوير', 'سوفتوير'].map((l, i) => <button type="button" key={l} aria-pressed={soft === !!i} onClick={() => setSoft(!!i)}>{l}</button>)}</div>
+        <div className={s.list}>{DIAGS.filter(d => (d.group === 'sw') === soft).map(d => { const Ic = ICONS[d.slug] ?? LuSettings2;
+          return <button type="button" key={d.slug} aria-pressed={fault === d.slug} onClick={() => setFault(d.slug)}><i><Ic aria-hidden="true"/></i><span>{d.label.replace('سوفتوير: ', '')}</span></button>; })}</div>
+        <div className={s.dock}><button type="submit" className={s.cta} disabled={!ready || busy}>{busy ? 'بنحسب…' : 'اعرف السعر'}</button></div></>}
+    </form>}
+  </section>;
 }

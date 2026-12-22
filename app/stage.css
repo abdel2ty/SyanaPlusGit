@@ -125,3 +125,7 @@ html.in-phone body{overscroll-behavior:none}
 .ps3-beam{position:absolute;left:0;top:0;z-index:1;pointer-events:none;opacity:0;clip-path:inset(0 100% 0 0);transition:opacity .3s ease,clip-path .45s cubic-bezier(.5,0,.75,0)}
 .ps3-beam.on{opacity:1;clip-path:inset(0 0 0 0);transition:opacity .35s ease .6s,clip-path .9s cubic-bezier(.22,.8,.2,1) .6s}
 @media (prefers-reduced-motion:reduce){.ps3-pane,.ps3-pane.on,.ps3-beam,.ps3-beam.on{transition:none}.ps3-pane.on .ps3-bar>*{animation:none}}
+
+/* lock screen and back mark, matching the site */
+.ps .ps-lock{background:#fafcfe;color:#111214}
+.ps .ps-mark{filter:brightness(0)}

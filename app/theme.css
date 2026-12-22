@@ -264,3 +264,8 @@ h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 .nf h1{margin:16px 0 0;font-size:1.3rem}.nf p{margin:0;color:#64748b}
 .nf a{margin-top:12px;padding:12px 28px;border-radius:99px;background:#111214;color:#fff;font-weight:700;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.site main>*,.x-ring{animation:none}}
+
+/* v20: the launcher's current or hovered item keeps a black icon on its white chip */
+html body .launch-grid a.on span,html body .launch-grid :is(a,button):hover span{background:#fff!important}
+html body .launch-grid a.on span svg,html body .launch-grid a.on span svg *,html body .launch-grid :is(a,button):hover span svg,html body .launch-grid :is(a,button):hover span svg *{color:#111214!important;stroke:#111214!important}
+html body .launch-grid .out:hover span svg,html body .launch-grid .out:hover span svg *{color:#c0392b!important;stroke:#c0392b!important}

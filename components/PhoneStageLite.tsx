@@ -167,7 +167,7 @@ export default function PhoneStageLite({ src: first }: { src: string }) {
               <div className={'ps-lock' + (gone ? ' gone' : '')} aria-hidden={gone}>
                 <p className="ps-date">{now.d}</p>
                 <p className="ps-time" dir="ltr">{now.t}</p>
-                <img className="ps-lockmark" src="/logo-white.png" alt="صيانة بلس" width={190} draggable={false}/>
+                <img className="ps-lockmark" src="/logo-light.png" alt="صيانة بلس" width={190} draggable={false}/>
                 <button type="button" className="ps-go" onClick={enter} tabIndex={gone ? -1 : 0}>ادخل الموقع<LuArrowLeft aria-hidden="true"/></button>
               </div>
             </div>
