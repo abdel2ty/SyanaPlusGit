@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { FaWhatsapp, FaFacebookF, FaInstagram, FaTiktok } from 'react-icons/fa6';
+import { FaWhatsapp } from 'react-icons/fa6';
 import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuTimer, LuPhone, LuChevronLeft, LuChevronsUp, LuBadgeCheck, LuSmartphone, LuWrench, LuCpu, LuHand, LuX } from 'react-icons/lu';
 import { db, AR, money, wa, iso, num } from '@/lib/db';
 import { toast, notify } from '@/lib/fx';
@@ -17,6 +17,8 @@ import Logo from '@/components/Logo';
 import Tracker from '@/components/Tracker';
 import Home from '@/components/Home';
 import QuickLinks from '@/components/QuickLinks';
+import Social from '@/components/Social';
+import Place from '@/components/Place';
 import Tour from '@/components/Tour';
 import { partMsg, quick, hello } from '@/lib/msgs';
 import Anatomy, { Tip } from '@/components/Anatomy';
@@ -37,7 +39,6 @@ const FAULTS: [string, string, string][] = [
   ['مش بيفتح', 'M12 3v9M7 6a8 8 0 1010 0', 'power'],
 ];
 const TABS = [['home','الرئيسية',LuHouse],['queue','دورك',LuTimer],['faults','الصيانة',LuCpu],['work','أعمالنا',LuBadgeCheck],['help','التواصل',LuPhone]] as const;
-const SOCIAL = [['فيسبوك','https://www.facebook.com/syanapls',FaFacebookF],['انستجرام','https://www.instagram.com/syanapls',FaInstagram],['تيك توك','https://www.tiktok.com/@syanapls',FaTiktok]] as const;
 const PhoneLab = dynamic(() => import('@/components/PhoneLab'), { ssr: false, loading: () => <div className="pl-card pl-wait" aria-hidden="true"/> });
 const T = ({children}:{children:React.ReactNode}) => <bdi>{children}</bdi>;
 const Icon = ({d}:{d:string}) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} pathLength="1"/></svg>;
@@ -117,11 +118,12 @@ export default function Page() {
 
     {tab==='help' && (() => { const Q = quick(me ? me.device : device, me ? num(me) : null);
       return <div className="cpage">
+        <Place shop={shop}/>
         <PageHero icon={LuPhone} title={'كلّم ' + shop.contact_name} sub="ابعتلنا على واتساب وهنرد عليك."/>
         <a className="wa-cta" data-rv href={ask(hello)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/><span><b>ابدأ محادثة على واتساب</b><small dir="ltr">{shop.whatsapp}</small></span></a>
         <div className="card quick" data-rv><h2>رسايل جاهزة</h2>{Q.map(q => <a key={q.label} href={ask(q.text)} target="_blank" rel="noreferrer">{q.label}<LuChevronLeft aria-hidden="true"/></a>)}<Link href="/estimate">اعرف سعر تقريبي قبل ما تيجي<LuChevronLeft aria-hidden="true"/></Link></div>
         <QuickLinks/>
-        <div className="social" data-rv><div>{SOCIAL.map(([n,u,Ic]) => <a key={n} href={u} target="_blank" rel="noreferrer" aria-label={n} title={n}><Ic aria-hidden="true"/></a>)}</div><bdi dir="ltr">@syanapls</bdi></div>
+        <Social/>
         <div className="branch" data-rv><Link href="/admin" prefetch={false} className="hid" tabIndex={-1} aria-hidden="true"><LuStore/></Link><p>لو عايز تفاصيل أكتر عن جهازك، عدّي علينا في الفرع.</p></div></div>; })()}
   </div>;
 }

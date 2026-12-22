@@ -47,5 +47,13 @@ export default function Settings() {
       if (await run(db.from('shop_settings').update({ contact_name: v.name.trim(), whatsapp: v.phone.replace(/[\s-]/g, '') }).eq('id', true).select().single())) reload(); }}>
       <label>الاسم<input name="name" defaultValue={s.contact_name} required/></label>
       <label>رقم الواتساب<input name="phone" type="tel" dir="ltr" defaultValue={s.whatsapp} required/></label>
+      <button>حفظ</button></form></section>
+    <section><h3 aria-level={2}>المحل والمواعيد</h3><form className="fields" onSubmit={async e => { const v = values(e);
+      if (await run(db.from('shop_settings').update({ address: v.address.trim() || null, map_url: v.map.trim() || null, photo_url: v.photo.trim() || null, open_hour: Number(v.open), close_hour: Number(v.close) }).eq('id', true).select().single())) reload(); }}>
+      <label>العنوان<input name="address" defaultValue={s.address || ''} maxLength={200}/></label>
+      <label>لينك اللوكيشن على خرايط جوجل<input name="map" type="url" dir="ltr" pattern="https://.*" defaultValue={s.map_url || ''}/></label>
+      <label>لينك صورة المحل من Cloudinary<input name="photo" type="url" dir="ltr" pattern="https://res\.cloudinary\.com/.*" defaultValue={s.photo_url || ''}/></label>
+      <label>بنفتح الساعة (0 لـ 23)<input name="open" type="number" min={0} max={23} required defaultValue={s.open_hour ?? 12}/></label>
+      <label>بنقفل الساعة (1 لـ 24)<input name="close" type="number" min={1} max={24} required defaultValue={s.close_hour ?? 21}/></label>
       <button>حفظ</button></form></section></div></div>;
 }
