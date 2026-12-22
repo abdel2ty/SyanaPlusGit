@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { FaWhatsapp } from 'react-icons/fa6';
+import { FaWhatsapp, FaFacebookF, FaInstagram, FaTiktok } from 'react-icons/fa6';
 import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuTimer, LuPhone, LuChevronLeft, LuChevronsUp, LuBadgeCheck, LuSmartphone, LuWrench, LuCpu, LuHand, LuX } from 'react-icons/lu';
 import { db, AR, money, wa, iso, num } from '@/lib/db';
 import { toast, notify } from '@/lib/fx';
@@ -35,6 +35,7 @@ const FAULTS: [string, string, string][] = [
   ['مش بيفتح', 'M12 3v9M7 6a8 8 0 1010 0', 'power'],
 ];
 const TABS = [['home','الرئيسية',LuHouse],['queue','دورك',LuTimer],['faults','الصيانة',LuCpu],['work','أعمالنا',LuBadgeCheck],['help','التواصل',LuPhone]] as const;
+const SOCIAL = [['فيسبوك','https://www.facebook.com/syanapls',FaFacebookF],['انستجرام','https://www.instagram.com/syanapls',FaInstagram],['تيك توك','https://www.tiktok.com/@syanapls',FaTiktok]] as const;
 const PhoneLab = dynamic(() => import('@/components/PhoneLab'), { ssr: false, loading: () => <div className="pl-card pl-wait" aria-hidden="true"/> });
 const T = ({children}:{children:React.ReactNode}) => <bdi>{children}</bdi>;
 const Icon = ({d}:{d:string}) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} pathLength="1"/></svg>;
@@ -48,6 +49,8 @@ export default function Page() {
   const before = useRef('');
   const tabsRef = useRef<HTMLDivElement>(null), [ind,setInd] = useState({x:0,w:0}), [scrolled,setScrolled] = useState(false);
   const [miss,setMiss] = useState('');
+  const [sawFaults,setSawFaults] = useState(false);
+  useEffect(() => { if (tab==='faults') setSawFaults(true); }, [tab]);
   const shop = useShop(), [part,setPart] = useState(''), [device,setDevice] = useState('');
   const ask = (text:string) => wa(shop.whatsapp, text);
   const [intro,setIntro] = useState(true), online = useOnline(), off = !online || (failed && !rows);
@@ -87,7 +90,7 @@ export default function Page() {
       {fault && <div className="c-seefault" data-rv><SeeFault key={me.ref} slug={fault.slug} name={me.device} device={device || me.device} ask={ask}/></div>}
     </Home>}
 
-    {tab==='faults' && <div className="page">
+    {(sawFaults || tab==='faults') && <div hidden={tab!=='faults'}><div className="page">
       <PageHero icon={LuCpu} title="الصيانة" sub="اعرف موبايلك فيه إيه من جوه."/>
       <div className="colA">
         <label className="card devcard c-dev" data-rv><span>نوع جهازك <small>(اختياري، بيتكتب في رسالة الواتساب)</small></span>
@@ -100,7 +103,7 @@ export default function Page() {
           {FAULTS.map(([n,d,slug]) => <Link key={n} href={'/fault/'+slug}><span><Icon d={d}/></span>{n}</Link>)}</div></div>
         <div className="o3 c-anat"><Anatomy ask={ask} device={device}/></div>
       </div>
-    </div>}
+    </div></div>}
 
     {tab==='queue' && (off ? <Offline full/> : !rows ? (!failed && <Loader/>) : <Queue rows={rows} mine={mine} save={save} at={at} busy={busy} refresh={refresh} find={find} miss={miss} clearMiss={() => setMiss('')} ask={ask}/>)}
 
@@ -112,6 +115,7 @@ export default function Page() {
         <PageHero icon={LuPhone} title={'كلّم ' + shop.contact_name} sub="ابعتلنا على واتساب وهنرد عليك."/>
         <a className="wa-cta" data-rv href={ask(hello)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/><span><b>ابدأ محادثة على واتساب</b><small dir="ltr">{shop.whatsapp}</small></span></a>
         <div className="card quick" data-rv><h2>رسايل جاهزة</h2>{Q.map(q => <a key={q.label} href={ask(q.text)} target="_blank" rel="noreferrer">{q.label}<LuChevronLeft aria-hidden="true"/></a>)}<Link href="/estimate">اعرف سعر تقريبي قبل ما تيجي<LuChevronLeft aria-hidden="true"/></Link></div>
+        <div className="card social" data-rv><h2>تابعنا <bdi dir="ltr">@syanapls</bdi></h2><div>{SOCIAL.map(([n,u,Ic]) => <a key={n} href={u} target="_blank" rel="noreferrer"><Ic aria-hidden="true"/>{n}</a>)}</div></div>
         <div className="branch" data-rv><Link href="/admin" prefetch={false} className="hid" tabIndex={-1} aria-hidden="true"><LuStore/></Link><p>لو عايز تفاصيل أكتر عن جهازك، عدّي علينا في الفرع.</p></div></div>; })()}
   </div>;
 }

@@ -39,7 +39,7 @@ export default function Estimate() {
   const row = (n: number, label: string, value: string) => <button type="button" className={s.row} data-on={!done && step === n} data-set={!!value && (done || step > n)} disabled={!done && n > step} onClick={() => goto(n)}>
     <span>{label}</span><b><bdi>{value && (done || step > n) ? value : '—'}</bdi></b>{(done || step > n) && <LuPencil aria-hidden="true"/>}</button>;
   return <section className={'px-est ' + s.page}>
-    <div className={s.bar}><Link href="/" aria-label="رجوع للرئيسية" className={s.back}><LuArrowRight aria-hidden="true"/></Link><Logo/><i/></div>
+    <div className={s.bar}><Link href="/" aria-label="رجوع للرئيسية" className={s.back}><LuArrowRight aria-hidden="true"/></Link></div>
 
     <div className={s.ticket}>
       <h1>اعرف السعر قبل ما تيجي</h1>

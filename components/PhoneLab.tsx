@@ -26,14 +26,19 @@ export default function PhoneLab({ ask, device, fallback, fault }: { ask: Ask; d
 
   useEffect(() => {
     const c = cvs.current; if (!c) return;
+    let off: (() => void) | undefined;
+    // Building the 3D scene is heavy: wait until the tab bar has finished moving.
+    const wait = setTimeout(() => {
     let s: PhoneScene;
     try { if (!hasWebGL()) throw new Error('no webgl'); s = new PhoneScene(c, { mode: 'mat', reduced: reducedMotion() }); } catch { setOk(false); return; }
     sc.current = s; s.resize(); s.setAlert(faultPart.current);
     const run = () => { if (seen.current && !openRef.current && !document.hidden) s.start(); else s.stop(); };
-    const ro = new ResizeObserver(() => s.resize()); ro.observe(c);
+    const ro = new ResizeObserver(() => { if (c.clientWidth) s.resize(); }); ro.observe(c);
     const io = new IntersectionObserver(([e]) => { seen.current = e.isIntersecting; run(); }, { threshold: 0.05 }); io.observe(c);
     document.addEventListener('visibilitychange', run); run();
-    return () => { ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', run); s.dispose(); sc.current = null; };
+    off = () => { ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', run); s.dispose(); sc.current = null; };
+    }, 400);
+    return () => { clearTimeout(wait); off?.(); };
   }, []);
   // The card sits still while the widget covers it.
   useEffect(() => { const s = sc.current; if (!s) return; if (open) s.stop(); else if (seen.current) s.start(); }, [open]);
