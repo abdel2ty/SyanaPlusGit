@@ -271,7 +271,9 @@ html body .launch-grid a.on span svg,html body .launch-grid a.on span svg *,html
 html body .launch-grid .out:hover span svg,html body .launch-grid .out:hover span svg *{color:#c0392b!important;stroke:#c0392b!important}
 
 /* social links in the contact tab */
-.social h2 bdi{font-weight:600}
-.social div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.social a{display:grid;justify-items:center;gap:6px;padding:14px 4px;border:1px solid #80808033;border-radius:16px;color:inherit;text-decoration:none;font-size:.8rem;font-weight:700}
-.social a svg{width:24px;height:24px;flex:none}
+.social{display:grid;justify-items:center;gap:8px;padding:8px 0}
+.social div{display:flex;gap:12px}
+.social a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #80808033;color:inherit;transition:background-color .2s}
+.social a:hover{background:#8080801a}
+.social a svg{width:18px;height:18px;flex:none}
+.social bdi{font-size:.8rem;opacity:.6}
