@@ -4,6 +4,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { PARTS, W, H, Lines, SOLIDS, rrectPts, type PartDef, type Solid } from './model';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildMat, SEAT, MAT_W, MAT_D, MAT_TOP } from './matModel';
 
 export const BG_LIGHT = '#ffffff', BG_DEEP = '#000000', FIRST_EXPLODE = 0.55;
@@ -115,8 +116,15 @@ export class PhoneScene {
     const { group, mats } = buildMat();
     this.matMats = mats; this.matG = group; group.rotation.x = -Math.PI / 2; this.scene.add(group);
     // soft light so the rim, the walls and the pockets of the mat read as real depth (the phone is lines and ignores it)
-    this.scene.add(new THREE.AmbientLight(0xffffff, 1.7));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.55); sun.position.set(-4, 10, 6); this.scene.add(sun);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa6b8, 1.5));
+    const sun = new THREE.DirectionalLight(0xfff6ea, 1.9); sun.position.set(-5, 11, 5); this.scene.add(sun);
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0004; sun.shadow.radius = 3;
+    sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true;   // the mat never moves: bake its shadows once
+    Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 35 }); sun.shadow.camera.updateProjectionMatrix();
+    // a small studio reflection, so steel looks like steel and plastic catches the light
+    const pmrem = new THREE.PMREMGenerator(this.renderer), env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; pmrem.dispose();
+    mats.forEach(m => { const x = m as THREE.MeshStandardMaterial; x.envMap = env; x.envMapIntensity = x.metalness > 0.3 ? 0.9 : 0.18; });
     // A ring that pulses around the phone as a hint that it can be tapped.
     const r = new Lines(); r.circle(0, 0, 3.4, 0, 48);
     const rr = this.lines(r.a, 1.6, 0.7, 3); this.ringMat = rr.mat; this.ring.add(rr.ls);

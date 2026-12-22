@@ -248,3 +248,19 @@ html body,html body .site,html body .appshell,.ps{background:#fafcfe!important}
 .site header:has(>.tour-go){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
 .site header>.tour-go{grid-column:2;grid-row:1/span 2;margin:0}
 .site header:has(>.tour-go)>:is(h1,p){grid-column:1}
+
+/* v19: finishing details */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+body{-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+::selection{background:#bfe3fa;color:#0f2a40}
+:focus-visible{outline:2px solid #1b8fd1;outline-offset:3px}
+.site main>*{animation:page-in .45s ease both}
+.site :is(a,button):not(.tabs button):active{filter:brightness(.96)}
+.x-ring{animation:ring-in .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes page-in{from{opacity:0}}
+@keyframes ring-in{from{opacity:0;transform:rotate(-40deg) scale(.92)}}
+.nf{min-height:80dvh;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px}
+.nf h1{margin:16px 0 0;font-size:1.3rem}.nf p{margin:0;color:#64748b}
+.nf a{margin-top:12px;padding:12px 28px;border-radius:99px;background:#111214;color:#fff;font-weight:700;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.site main>*,.x-ring{animation:none}}
