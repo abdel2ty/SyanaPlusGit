@@ -16,6 +16,7 @@ import Mat from '@/components/Mat';
 import Logo from '@/components/Logo';
 import Tracker from '@/components/Tracker';
 import Home from '@/components/Home';
+import QuickLinks from '@/components/QuickLinks';
 import Tour from '@/components/Tour';
 import { partMsg, quick, hello } from '@/lib/msgs';
 import Anatomy, { Tip } from '@/components/Anatomy';
@@ -119,7 +120,7 @@ export default function Page() {
         <PageHero icon={LuPhone} title={'كلّم ' + shop.contact_name} sub="ابعتلنا على واتساب وهنرد عليك."/>
         <a className="wa-cta" data-rv href={ask(hello)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/><span><b>ابدأ محادثة على واتساب</b><small dir="ltr">{shop.whatsapp}</small></span></a>
         <div className="card quick" data-rv><h2>رسايل جاهزة</h2>{Q.map(q => <a key={q.label} href={ask(q.text)} target="_blank" rel="noreferrer">{q.label}<LuChevronLeft aria-hidden="true"/></a>)}<Link href="/estimate">اعرف سعر تقريبي قبل ما تيجي<LuChevronLeft aria-hidden="true"/></Link></div>
-        <Link className="tools-link" data-rv href="/tools">افحص موبايلك بنفسك<LuChevronLeft aria-hidden="true"/></Link>
+        <QuickLinks/>
         <div className="social" data-rv><div>{SOCIAL.map(([n,u,Ic]) => <a key={n} href={u} target="_blank" rel="noreferrer" aria-label={n} title={n}><Ic aria-hidden="true"/></a>)}</div><bdi dir="ltr">@syanapls</bdi></div>
         <div className="branch" data-rv><Link href="/admin" prefetch={false} className="hid" tabIndex={-1} aria-hidden="true"><LuStore/></Link><p>لو عايز تفاصيل أكتر عن جهازك، عدّي علينا في الفرع.</p></div></div>; })()}
   </div>;
