@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import QuickLinks from './QuickLinks';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { LuCpu, LuTimer, LuBadgeCheck, LuWrench, LuMapPin, LuChevronLeft } from 'react-icons/lu';
 import s from './Home.module.css';
@@ -17,6 +18,8 @@ export default function Home({ count, faults, go, ask, children }: { count: numb
         <button type="button" className={s.tile} onClick={() => go('work')}><LuBadgeCheck aria-hidden="true"/><b>أعمالنا</b><small>قبل وبعد</small></button>
         <button type="button" className={s.tile} onClick={() => go('help')}><LuMapPin aria-hidden="true"/><b>زورنا</b><small>العنوان والتواصل</small></button>
       </div>
+      <QuickLinks/>
+      
       <section className={s.box} data-tour="chips"><h2>موبايلك فيه إيه؟</h2><div className={s.chips}>{faults.map(([n, , slug]) => <Link key={slug} href={'/fault/' + slug}>{n}</Link>)}</div></section>
       <a className={s.wa} href={ask} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/>كلمنا على واتساب</a>
     </div>

@@ -29,6 +29,8 @@ export default function Tour() {
   // fade out first, then unmount and go home
   const end = () => { if (leaving) return; setLeaving(true); setTimeout(close, 320); };
   const close = () => { setLeaving(false); setAt(null); setBox(null); try { localStorage.setItem('tourDone', '1'); } catch {} tabBtn(0)?.click(); scrollTo(0, 0); };
+  // pauses the 3D render loop while the tour is on screen
+  useEffect(() => { document.documentElement.classList.toggle('touring', at !== null); return () => document.documentElement.classList.remove('touring'); }, [at]);
   useEffect(() => {
     let id: any;
     const first = () => { try { if (localStorage.getItem('tourDone')) return; } catch { return; }
@@ -73,7 +75,11 @@ export default function Tour() {
   if (at === null) return null;
   const [, section, , title, text] = STEPS[at], last = at === STEPS.length - 1;
   return createPortal(<div className={'tour run' + (leaving ? ' bye' : '')} role="dialog" aria-modal="true" aria-label={title}>
-    <i style={box ? { top: box.top - 6, left: box.left - 6, width: box.width + 12, height: box.height + 12 } : { top: '45%', left: '50%', width: 0, height: 0 }}/>
+    {/* the dimming is four panels moved by transform only, so the GPU does the work instead of repainting a huge shadow */}
+    {(() => { const t = box ? box.top - 6 : innerHeight / 2, l = box ? box.left - 6 : innerWidth / 2, w = box ? box.width + 12 : 0, hh = box ? box.height + 12 : 0, side = { transform: '' };
+      return <><s className="shade" style={{ transform: `translate3d(0,calc(${t}px - 100vh),0)` }}/><s className="shade" style={{ transform: `translate3d(0,${t + hh}px,0)` }}/>
+        <s className="shade side" style={{ ...side, transform: `translate3d(calc(${l}px - 100vw),${t}px,0) scaleY(${hh / 100})` }}/><s className="shade side" style={{ transform: `translate3d(${l + w}px,${t}px,0) scaleY(${hh / 100})` }}/>
+        <i style={{ top: t, left: l, width: w, height: hh }}/></>; })()}
     <div ref={card} className="tour-card" style={{ top: box?.low ? 14 : `calc(100% - ${h + 14}px)`, bottom: 'auto' }}>
       <div className="tour-bar" aria-hidden="true"><s style={{ width: `${(at + 1) / STEPS.length * 100}%` }}/></div>
       <div className="tour-text" key={at} aria-live="polite"><small>{section}</small><b>{title}</b><p>{text}</p></div>

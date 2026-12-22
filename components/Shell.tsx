@@ -9,11 +9,11 @@ import Logo from './Logo';
 import Install from './Install';
 import { Loader } from './ui';
 // Admin uses the same navigation as the customer page; extra pages live in the launcher sheet.
-const more = [['/reminders','تذكيرات النهارده',LuBellRing],['/prices','جدول الأسعار',LuTag],['/parts','المخزن',LuPackage],['/customers','العملاء',LuUsers],['/reports','التقارير',LuChartColumn],['/settings','الإعدادات',LuSlidersHorizontal]] as const;
+const more = [['/manage','الحجوزات والمتجر',LuTag],['/reminders','تذكيرات النهارده',LuBellRing],['/prices','جدول الأسعار',LuTag],['/parts','المخزن',LuPackage],['/customers','العملاء',LuUsers],['/reports','التقارير',LuChartColumn],['/settings','الإعدادات',LuSlidersHorizontal]] as const;
 const nested = (p:string) => p==='/tickets/new' || (p.startsWith('/tickets/') && p!=='/tickets/new');
 export default function Shell({children}:{children:React.ReactNode}) {
   const path = usePathname(), router = useRouter();
-  const open = ['/','/login','/track','/passport','/estimate'].includes(path) || path.startsWith('/fault');
+  const open = ['/','/login','/track','/passport','/estimate','/tools','/book','/reviews','/shop'].includes(path) || path.startsWith('/fault');
   const [splash,setSplash] = useState(true);
   useEffect(() => { const id = setTimeout(()=>setSplash(false),450); return () => clearTimeout(id); }, []);
   const [ok,setOk] = useState(false), [sheet,setSheet] = useState(false), [bye,setBye] = useState(false);

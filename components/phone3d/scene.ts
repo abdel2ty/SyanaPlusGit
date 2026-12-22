@@ -258,6 +258,7 @@ export class PhoneScene {
   private frame = (now: number) => {
     if (!this.running || this.disposed) return;
     this.raf = requestAnimationFrame(this.frame);
+    if (this.last && document.documentElement.classList.contains('touring')) return;
     const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0.016; this.last = now;
     this.applyFrame(dt); this.renderer.render(this.scene, this.camera); this.opts.onFrame?.();
   };
