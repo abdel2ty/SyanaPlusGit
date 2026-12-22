@@ -18,36 +18,49 @@ function loadImg(src: string) { return new Promise<HTMLImageElement | null>(res 
 export async function createStage(host: HTMLElement, cb: StageCb): Promise<Stage> {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   try { await Promise.all([document.fonts.load('600 100px Alexandria'), document.fonts.load('700 40px Cairo')]); } catch {}
-  const [logoImg, logoTex] = await Promise.all([loadImg('/logo-white.png'), new Promise<THREE.Texture | null>(res => new THREE.TextureLoader().load('/logo-white.png', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; res(t); }, undefined, () => res(null)))]);
+  const [logoImg, logoTex] = await Promise.all([loadImg('/logo-light.png'), new Promise<THREE.Texture | null>(res => new THREE.TextureLoader().load('/logo-light.png', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; res(t); }, undefined, () => res(null)))]);
+
+  const lockLogo = await loadImg('/logo-light.png');
 
   // --- the picture on the screen (lock screen), drawn on a canvas ---------------------------------------------------------------
   const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;
   const ctx = cv.getContext('2d')!;
   let clock = { t: '', d: '' }, hoverBtn = false;
+  // pearl white into sky blue, with fine silk ribbons (they echo the waves around the phone)
+  const wallpaper = (c: CanvasRenderingContext2D) => {
+    const g = c.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#eef8ff'); g.addColorStop(1, '#cbe8fb');
+    c.fillStyle = g; c.fillRect(0, 0, CW, CH);
+    const glow = c.createRadialGradient(CW * 0.8, CH * 0.62, 0, CW * 0.8, CH * 0.62, CW); glow.addColorStop(0, 'rgba(108,194,244,.5)'); glow.addColorStop(1, 'rgba(108,194,244,0)');
+    c.fillStyle = glow; c.fillRect(0, 0, CW, CH);
+    c.lineWidth = 2;
+    for (let i = 0; i < 26; i++) {
+      const y = CH * 0.56 + i * 14;
+      c.strokeStyle = `rgba(27,143,209,${0.04 + 0.2 * Math.sin((i / 25) * Math.PI)})`;
+      c.beginPath(); c.moveTo(-40, y + 190 - i * 6); c.bezierCurveTo(CW * 0.3, y - 260 + i * 11, CW * 0.65, y + 330 - i * 9, CW + 40, y - 170 + i * 5); c.stroke();
+    }
+  };
   const draw = () => {
     const c = ctx; c.clearRect(0, 0, CW, CH);
-    let g = c.createLinearGradient(0, 0, CW * 0.35, CH); g.addColorStop(0, '#1a8fca'); g.addColorStop(0.6, '#0b4468'); g.addColorStop(1, '#072c45'); c.fillStyle = g; c.fillRect(0, 0, CW, CH);
-    g = c.createRadialGradient(700, 90, 0, 700, 90, 760); g.addColorStop(0, '#69c9f2'); g.addColorStop(0.45, '#1f9ad388'); g.addColorStop(1, '#1f9ad300'); c.fillStyle = g; c.fillRect(0, 0, CW, CH);
-    g = c.createRadialGradient(90, 1350, 0, 90, 1350, 900); g.addColorStop(0, '#0f5a8acc'); g.addColorStop(1, '#0f5a8a00'); c.fillStyle = g; c.fillRect(0, 0, CW, CH);
-    c.fillStyle = '#fff'; c.textBaseline = 'alphabetic';
+    wallpaper(c);
+    c.fillStyle = '#0f2a40'; c.textBaseline = 'alphabetic';
     // status bar
-    c.textAlign = 'left'; c.direction = 'ltr'; c.font = '600 34px Cairo, sans-serif'; c.fillText(clock.t, 84, 84);
-    c.fillStyle = '#fff'; [[0, 16], [10, 11], [20, 6], [30, 0]].forEach(([dx, dy]) => { c.beginPath(); c.roundRect(CW - 208 + dx * 2.2, 62 + dy * 1.2, 7, 24 - dy * 1.2, 2); c.fill(); });
-    c.globalAlpha = 0.5; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.roundRect(CW - 118, 56, 54, 28, 8); c.stroke(); c.globalAlpha = 1; c.beginPath(); c.roundRect(CW - 114, 60, 42, 20, 5); c.fill();
+    c.textAlign = 'left'; c.direction = 'ltr'; c.font = '600 34px Cairo, sans-serif'; c.fillText(clock.t.split(' ')[0], 84, 84);
+    [[0, 16], [10, 11], [20, 6], [30, 0]].forEach(([dx, dy]) => { c.beginPath(); c.roundRect(CW - 208 + dx * 2.2, 62 + dy * 1.2, 7, 24 - dy * 1.2, 2); c.fill(); });
+    c.globalAlpha = 0.5; c.strokeStyle = '#0f2a40'; c.lineWidth = 2; c.beginPath(); c.roundRect(CW - 118, 56, 54, 28, 8); c.stroke(); c.globalAlpha = 1; c.beginPath(); c.roundRect(CW - 114, 60, 42, 20, 5); c.fill();
     // dynamic island
     c.fillStyle = '#000'; c.beginPath(); c.roundRect(CW / 2 - 126, 22, 252, 74, 37); c.fill();
     // date, clock, logo
-    c.fillStyle = '#fff'; c.textAlign = 'center'; c.direction = 'rtl'; c.font = '600 42px Cairo, sans-serif'; c.globalAlpha = 0.92; c.fillText(clock.d, CW / 2, 250); c.globalAlpha = 1;
-    c.direction = 'ltr'; c.font = '600 230px Alexandria, Cairo, sans-serif'; c.fillText(clock.t, CW / 2, 470);
-    if (logoImg) { const lw = 400, lh = lw * logoImg.height / logoImg.width; c.globalAlpha = 0.96; c.drawImage(logoImg, CW / 2 - lw / 2, 980 - lh / 2, lw, lh); c.globalAlpha = 1; }
+    c.fillStyle = '#0f2a40'; c.textAlign = 'center'; c.direction = 'rtl'; c.font = '600 42px Cairo, sans-serif'; c.globalAlpha = 0.8; c.fillText(clock.d, CW / 2, 250); c.globalAlpha = 1;
+    c.direction = 'ltr'; c.font = '600 160px Alexandria, Cairo, sans-serif'; c.fillText(clock.t.split(' ')[0], CW / 2, 460); c.direction = 'rtl'; c.font = '600 52px Cairo, sans-serif'; c.fillStyle = '#1b7cb0'; c.fillText(clock.t.split(' ')[1] || '', CW / 2, 560);
+    if (lockLogo) { const lw = 400, lh = lw * lockLogo.height / lockLogo.width; c.drawImage(lockLogo, CW / 2 - lw / 2, 900 - lh / 2, lw, lh); }
     // enter button: a flat white pill with a centred label (no arrow, no shadow)
-    c.fillStyle = hoverBtn ? '#e9f6fd' : '#fff';
+    c.fillStyle = hoverBtn ? '#2496d6' : '#1678b4';
     c.beginPath(); c.roundRect(BTN.x - BTN.w / 2, BTN.y - BTN.h / 2, BTN.w, BTN.h, BTN.h / 2); c.fill();
-    c.fillStyle = '#0d4a6e'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 54px Cairo, sans-serif';
+    c.fillStyle = '#fff'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 54px Cairo, sans-serif';
     c.fillText('ادخل الموقع', BTN.x, BTN.y + 4);
     c.textBaseline = 'alphabetic';
     // home indicator
-    c.fillStyle = '#fff'; c.globalAlpha = 0.85; c.beginPath(); c.roundRect(CW / 2 - 140, CH - 52, 280, 10, 5); c.fill(); c.globalAlpha = 1;
+    c.fillStyle = '#0f2a40'; c.globalAlpha = 0.85; c.beginPath(); c.roundRect(CW / 2 - 140, CH - 52, 280, 10, 5); c.fill(); c.globalAlpha = 1;
     phone.screenTex.needsUpdate = true; dirty = true;
   };
 

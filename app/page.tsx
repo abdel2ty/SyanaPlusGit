@@ -13,6 +13,9 @@ import { GROUPS, groupOf } from '@/lib/stages';
 import dynamic from 'next/dynamic';
 import Mat from '@/components/Mat';
 import Logo from '@/components/Logo';
+import Tracker from '@/components/Tracker';
+import Home from '@/components/Home';
+import Tour from '@/components/Tour';
 import { partMsg, quick, hello } from '@/lib/msgs';
 import Anatomy, { Tip } from '@/components/Anatomy';
 import Queue from '@/components/Queue';
@@ -39,7 +42,7 @@ const dirOf = (v:string) => { const m = v.match(/[A-Za-z\u0590-\u08FF]/); return
 const toNum = (v:string) => Number(v.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g,''));
 
 
-export default function Home() {
+export default function Page() {
   const { rows, failed, at, busy, refresh } = useQueue(), [mine,setMine] = useState('');
   const [tab,setTab] = useState<'home'|'queue'|'faults'|'work'|'help'>('home'), [install,setInstall] = useState<any>(null);
   const before = useRef('');
@@ -69,24 +72,6 @@ export default function Home() {
   const stage = me ? STAGES.findIndex(s => s.includes(me.status)) : -1;
 
   const waiting = me?.status === 'awaiting_approval', ready = me?.status === 'ready';
-  const StatusIc = waiting ? LuHand : ready ? LuCircleCheck : LuWrench;
-  const track = <div className={'card ' + (me ? 'dvc' : 'hero')} aria-live="polite" data-rv>
-    {me ? <>
-      <header className="dvc-head"><span className="dvc-ic"><LuSmartphone aria-hidden="true"/></span><div><b><T>{me.device}</T></b><small>إيصال {num(me)}</small></div></header>
-      <div className={'dvc-now' + (waiting ? ' wait' : ready ? ' ok' : '')}><StatusIc aria-hidden="true"/><div><small>حالة الجهاز دلوقتي</small><h1>{AR[me.status]}</h1></div></div>
-      <ol className="dvc-steps">{['استلام', waiting ? 'الموافقة' : 'الدور', 'تصليح', 'تجربة', 'جاهز'].map((n,i) => <li key={i} className={i<stage || ready ? 'done' : i===stage ? 'on' : ''} aria-current={i===stage ? 'step' : undefined}><i/>{n}</li>)}</ol>
-      <dl className="dvc-facts"><div><dt>دورك</dt><dd>{me.turn ?? 'جاهز'}</dd></div><div><dt>{waiting ? 'السعر المطلوب' : 'التكلفة'}</dt><dd>{me.price==null ? 'بعد الفحص' : <T>{money(me.price)}</T>}</dd></div></dl>
-      {waiting && <a className="dvc-reply" href={ask(`بخصوص جهازي ${iso(me.device)} إيصال ${num(me)}: عايز أرد على السعر.`)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/>رد على السعر على واتساب</a>}
-      <button type="button" className="dvc-off" onClick={() => save('')}><LuX aria-hidden="true"/><span><b>إلغاء متابعة الجهاز ده</b><small>وتقدر تكتب رقم إيصال تاني</small></span></button>
-    </> : <>
-      <h1>متابعة الجهاز</h1>
-      <form onSubmit={find}>
-        <input name="n" inputMode="numeric" autoComplete="off" enterKeyHint="search" placeholder="رقم الإيصال" aria-label="رقم الإيصال" required onChange={() => setMiss('')}/><button>شوف</button></form>
-      <p className="tk-hint">اكتب رقم إيصالك وهنعرض جهازك هنا. بعد ما نفحصه هتلاقي العطل متعلّم باللون الأحمر على الموبايل ثري دي، ودوس عليه تشوف الشرح.</p>
-      {miss && <p className="miss">مفيش جهاز بالرقم <bdi dir="ltr">{miss}</bdi> في قايمة الدور حاليًا. اتأكد من رقم الإيصال أو راجعنا في الفرع.</p>}
-    </>}
-  </div>;
-
   // Fetch the 3D code while the visitor is still on another tab, so the repair tab opens without the wait.
   useEffect(() => { const t = setTimeout(() => { import('@/components/PhoneLab').catch(() => {}); }, 1200); return () => clearTimeout(t); }, []);
 
@@ -97,17 +82,10 @@ export default function Home() {
 
     {failed && !off && <p role="alert" className="fail">مقدرناش نحدّث، هنجرب تاني لوحدنا.</p>}
 
-    {tab==='home' && <div className="page one home">
-      {off ? <Offline/> : track}
+    {tab==='home' && <Home count={rows ? rows.length : null} faults={FAULTS} go={k => { setTab(k); scrollTo(0,0); }} ask={ask(hello)}>
+      {off ? <Offline/> : <Tracker me={me} stage={stage} miss={miss} find={find} stop={() => save('')} clearMiss={() => setMiss('')} ask={ask}/>}
       {fault && <div className="c-seefault" data-rv><SeeFault key={me.ref} slug={fault.slug} name={me.device} device={device || me.device} ask={ask}/></div>}
-      <div className="card shortcuts" role="navigation" aria-label="أقسام الموقع" data-rv>{([
-        ['queue', LuTimer, 'دورك', rows ? `${rows.length} في القايمة` : 'تابع الأجهزة'],
-        ['faults', LuCpu, 'الصيانة', 'اعرف موبايلك فيه إيه'],
-        ['work', LuBadgeCheck, 'أعمالنا', 'قبل الصيانة وبعدها'],
-      ] as const).map(([k, Ic, n, sub]) => <button key={k} type="button" onClick={() => { setTab(k); scrollTo(0,0); }}>
-        <Ic aria-hidden="true"/><span><b>{n}</b><small>{sub}</small></span><LuChevronLeft aria-hidden="true"/></button>)}</div>
-      <Tip/>
-    </div>}
+    </Home>}
 
     {tab==='faults' && <div className="page">
       <PageHero icon={LuCpu} title="الصيانة" sub="اعرف موبايلك فيه إيه من جوه."/>
@@ -127,6 +105,7 @@ export default function Home() {
     {tab==='queue' && (off ? <Offline full/> : !rows ? (!failed && <Loader/>) : <Queue rows={rows} mine={mine} save={save} at={at} busy={busy} refresh={refresh} find={find} miss={miss} clearMiss={() => setMiss('')} ask={ask}/>)}
 
     {tab==='work' && <Gallery active/>}
+    <Tour/>
 
     {tab==='help' && (() => { const Q = quick(me ? me.device : device, me ? num(me) : null);
       return <div className="cpage">

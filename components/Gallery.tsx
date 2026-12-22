@@ -106,8 +106,7 @@ export default function Gallery({ active }: { active: boolean }) {
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}
     <div className="wk-grid">{rows.slice(at * PER, at * PER + PER).map((r, k) => <button key={r.id} type="button" className="wk-tile" data-job={r.id} style={{ ['--k' as any]: k }} onClick={() => setView(at * PER + k)} aria-label={'تفاصيل ' + r.device}>
       <span className="wk-split">{[r.after_url, r.before_url].map((src, n) => <img key={n} className={n ? 'wk-before' : 'wk-after'} src={cld(src, 300, true)} alt="" loading={k < 9 ? 'eager' : 'lazy'} decoding="async"
-          onLoad={e => e.currentTarget.classList.add('ok')} onError={e => { const el = e.currentTarget; if (!el.dataset.raw) { el.dataset.raw = '1'; el.src = src; } }} />)}
-        <i>بعد</i><i>قبل</i></span>
+          onLoad={e => e.currentTarget.classList.add('ok')} onError={e => { const el = e.currentTarget; if (!el.dataset.raw) { el.dataset.raw = '1'; el.src = src; } }} />)}</span>
       <span className="wk-name"><bdi>{r.device}</bdi></span></button>)}</div>
     {pages > 1 && <div className="ba-pager" role="navigation" aria-label="صفحات قبل وبعد">
       <button type="button" className="pl-step" disabled={at === 0} onClick={() => goPage(at - 1)} aria-label="الصفحة اللي قبلها"><LuChevronRight aria-hidden="true" /></button>

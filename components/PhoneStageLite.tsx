@@ -145,7 +145,7 @@ export default function PhoneStageLite({ src: first }: { src: string }) {
               <i className="ps-lens" style={{ left: 34, top: 28 }}/><i className="ps-lens" style={{ left: 34, top: 154 }}/><i className="ps-lens" style={{ left: 158, top: 91 }}/>
               <i className="ps-flash"/><i className="ps-lidar"/><i className="ps-mic"/>
             </div>
-            <img className="ps-mark" src="/logo-white.png" alt="" width={150} draggable={false}/>
+            <img className="ps-mark" src="/logo-light.png" alt="" width={150} draggable={false}/>
           </div>
 
           <div className="ps-front">

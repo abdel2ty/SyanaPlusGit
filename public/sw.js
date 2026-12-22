@@ -1,7 +1,7 @@
 // The site is cached for offline use. The queue (a Supabase rpc POST) is never cached.
 // Install only stores the essentials, so the first visit is not competing with a full download.
 // The page asks for the rest ("warm") once it has loaded and the browser is idle.
-const C = 'syana-v9';
+const C = 'syana-v12';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => Promise.allSettled(['/', '/offline.html'].map(u => c.add(u))))); });
 self.addEventListener('message', e => {
   if (e.data?.type !== 'warm') return;

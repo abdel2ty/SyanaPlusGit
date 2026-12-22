@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LuLayoutDashboard, LuPiggyBank, LuScale, LuClipboardPlus, LuWrench, LuPackage, LuUsers, LuChartColumn, LuMessageCircle, LuBanknote, LuTrendingUp, LuTrendingDown, LuSmartphone, LuHandCoins, LuTriangleAlert, LuMinus } from 'react-icons/lu';
-import { Loader, PageHero } from '@/components/ui';
+import { LuPiggyBank, LuScale, LuClipboardPlus, LuWrench, LuPackage, LuUsers, LuChartColumn, LuMessageCircle, LuBanknote, LuTrendingUp, LuTrendingDown, LuSmartphone, LuHandCoins, LuTriangleAlert, LuMinus } from 'react-icons/lu';
+import { Loader } from '@/components/ui';
 import { TrendChart, Legend, Donut, HBars, compact, type Series } from '@/components/charts';
 import { db, money, useData, useSoft, AR, total, all, cairoDay, num } from '@/lib/db';
 import { wState } from '@/lib/warranty';
@@ -13,7 +13,7 @@ import { split } from '@/lib/money';
 import { RANGES, span, within, delta, bucket, weekdays, type Range } from '@/lib/analytics';
 
 const ACTIONS = [['/tickets/new', 'استلام جهاز', LuClipboardPlus], ['/tickets', 'الصيانة', LuWrench], ['/parts', 'المخزن', LuPackage], ['/customers', 'العملاء', LuUsers], ['/reports', 'التقارير', LuChartColumn], ['/settings', 'الإعدادات', LuMessageCircle]] as const;
-const MONEY: Series[] = [{ name: 'الإيراد', color: '#7cc0ea' }, { name: 'الربح', color: '#05649c' }];
+const MONEY: Series[] = [{ name: 'الإيراد', color: '#8ecdf7' }, { name: 'الربح', color: '#1b7cb0' }];
 
 function Delta({ pct }: { pct: number | null }) {
   if (pct === null) return <small className="delta flat"><LuMinus aria-hidden="true"/>مفيش مقارنة</small>;
@@ -82,9 +82,18 @@ export default function Dashboard() {
   const askRows = Object.entries(asked).map(([f, a]) => ({ label: diagOf(f)?.title ?? f, value: a.n, note: a.wa ? a.wa + ' واتساب' : '' })).sort((a, b) => b.value - a.value).slice(0, 6);
   const todo = [['/tickets?g=ready', ready, 'جاهز للتسليم', ready > 0],['/tickets?g=warranty', claimN, 'ضمان: محتاج فحص', claimN > 0],['/tickets?g=warranty', soonW, 'ضمانات بتنتهي قريب', soonW > 0],['/reminders', remN, 'تذكيرات النهارده', remN > 0], ['/tickets?g=check', deciding, 'محتاج فحص أو قرار', deciding > 0], ['/tickets?g=open', late.length, 'متأخر عن الموعد', late.length > 0], ['/parts', low.length, 'نواقص المخزن', low.length > 0]] as const;
 
-  return <div className="dash">
-    <PageHero plain icon={LuLayoutDashboard} title="اللوحة" sub={open.length ? open.length + ' جهاز مفتوح دلوقتي' : 'مفيش أجهزة مفتوحة'}><Link href="/tickets/new" className="btn"><LuClipboardPlus aria-hidden="true"/>استلام جهاز جديد</Link></PageHero>
+  const week = [6,5,4,3,2,1,0].map(k => { const at = Date.now() - k * 864e5, key = cairoDay(at); return { key, label: new Date(at).toLocaleDateString('ar-EG', { weekday: 'short', timeZone: 'Africa/Cairo' }), n: t.filter((x: any) => day(x.received_at) === key).length }; });
+  const top = Math.max(1, ...week.map(d => d.n));
 
+  return <div className="dash wallet">
+    <header className="w-head"><p>أهلًا بيك</p><small>نصيبي الصافي في الفترة</small>
+      <b><bdi>{money(mine)}</bdi></b></header>
+    <div className="w-acts">
+      <Link href="/tickets/new"><i><LuClipboardPlus aria-hidden="true"/></i>استلام</Link>
+      <span aria-hidden="true"/>
+      <Link href="/tickets"><i><LuWrench aria-hidden="true"/></i>الأجهزة</Link>
+    </div>
+    <section className="w-chart"><h2>استلام آخر ٧ أيام</h2><div>{week.map(d => <p key={d.key}><i style={{ height: 24 + d.n / top * 96 }}>{d.n}</i><small>{d.label}</small></p>)}</div></section>
     <div className="todo">{todo.map(([h, n, l, hot]) => <Link key={l} href={h} className={hot ? 'hot' : ''}><b>{n}</b><span>{l}</span></Link>)}</div>
 
     <div className="dash-grid">
@@ -128,10 +137,10 @@ export default function Dashboard() {
       <section className="panel span2"><h3>الإيراد والربح</h3><Legend series={MONEY}/><TrendChart data={money_by_time} series={MONEY} unit="ج.م"/></section>
       <section className="panel"><h3>الأجهزة المفتوحة حسب المرحلة</h3><Donut slices={slices} center="جهاز مفتوح"/></section>
       <section className="panel span2"><h3>أجهزة مستلمة ({intake.length})</h3>
-        <TrendChart data={intake_by_time} series={[{ name: 'أجهزة مستلمة', color: '#0668a3', fmt: (n: number) => String(n) }]} kind="area" height={200}/></section>
-      <section className="panel"><h3>الربح حسب الشركة</h3><HBars rows={brandRows} color="#0668a3" format={compact}/></section>
-      <section className="panel"><h3>أكتر أيام بنستلم فيها</h3><TrendChart data={by_day} series={[{ name: 'أجهزة', color: '#3d9bd6', fmt: (n: number) => String(n) }]} height={190} gap={40}/></section>
-      {askRows.length > 0 && <section className="panel"><h3>بيسألوا عن سعر إيه (٣٠ يوم)</h3><HBars rows={askRows} color="#0668a3" format={(n: number) => String(n)}/></section>}
+        <TrendChart data={intake_by_time} series={[{ name: 'أجهزة مستلمة', color: '#1b7cb0', fmt: (n: number) => String(n) }]} kind="area" height={200}/></section>
+      <section className="panel"><h3>الربح حسب الشركة</h3><HBars rows={brandRows} color="#1b1c1f" format={compact}/></section>
+      <section className="panel"><h3>أكتر أيام بنستلم فيها</h3><TrendChart data={by_day} series={[{ name: 'أجهزة', color: '#1b7cb0', fmt: (n: number) => String(n) }]} height={190} gap={40}/></section>
+      {askRows.length > 0 && <section className="panel"><h3>بيسألوا عن سعر إيه (٣٠ يوم)</h3><HBars rows={askRows} color="#1b1c1f" format={(n: number) => String(n)}/></section>}
       {low.length > 0 && <section className="panel"><h3>نواقص المخزن</h3>{low.map((x: any) => <p key={x.id} className="low"><LuTriangleAlert aria-hidden="true"/><bdi>{x.name}</bdi>: المتاح <bdi>{x.qty}</bdi></p>)}</section>}
     </div>
     </div>

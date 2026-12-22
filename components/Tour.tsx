@@ -1,0 +1,83 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+
+// [tab index, section, targets (first one found wins), title, text]
+const STEPS: [number, string, string, string, string][] = [
+  [0, 'الرئيسية', '[data-tour=track]', 'تابع جهازك', 'اكتب رقم الإيصال وهتشوف المرحلة ودورك والتكلفة، والصفحة بتتحدث لوحدها.'],
+  [0, 'الرئيسية', '[data-tour=lab]', 'موبايلك من جوه', 'من هنا تفتح المجسم الثري دي وتعرف كل قطعة وظيفتها إيه.'],
+  [0, 'الرئيسية', '[data-tour=more]', 'اختصاراتك', 'عدد الأجهزة في الدور، حساب السعر، أعمالنا، والعنوان.'],
+  [0, 'الرئيسية', '[data-tour=chips]', 'عطلك إيه؟', 'اختار العطل اللي عندك وهتلاقي شرح ليه.'],
+  [1, 'دورك', '.qx-side|.qx', 'مكانك في الدور', 'ضيف رقم إيصالك وهتعرف قدامك كام جهاز.'],
+  [1, 'دورك', '.qx-main|.qx', 'الأجهزة اللي في الدور', 'القايمة دي بتوريك الأجهزة بالترتيب ومرحلة كل واحد.'],
+  [2, 'الصيانة', '.c-dev', 'نوع جهازك', 'اكتب نوعه عشان يتضاف لوحده في رسالة الواتساب.'],
+  [2, 'الصيانة', '.c-mat', 'المجسم الثري دي', 'لف الموبايل ودوس على أي قطعة عشان تعرف وظيفتها وأعطالها.'],
+  [2, 'الصيانة', '.c-tiles', 'أنواع الأعطال', 'دوس على العطل وشوف إيه اللي بيحصل جوه جهازك.'],
+  [3, 'أعمالنا', '.wk-grid|.wk-head', 'قبل وبعد', 'دوس على أي جهاز وقارن حالته قبل التصليح وبعده.'],
+  [4, 'التواصل', '.wa-cta', 'كلمنا على طول', 'دوسة واحدة تفتح محادثة واتساب مع المحل.'],
+  [4, 'التواصل', '.card.quick', 'رسايل جاهزة', 'اختار رسالة جاهزة بدل ما تكتب من الأول.'],
+  [0, 'الرئيسية', '.site .topbar .tabs', 'التنقل', 'من الشريط ده تروح لأي قسم في أي وقت. كده خلصنا.'],
+];
+const tabBtn = (i: number) => document.querySelectorAll<HTMLButtonElement>('.site .topbar .tabs button')[i];
+
+// A guided walk through every section: runs once for a new visitor, and again from the button on the home page.
+// It lives outside the tabs, so it stays mounted while it switches between them.
+export default function Tour() {
+  const [at, setAt] = useState<number | null>(null), [box, setBox] = useState<{ top: number; left: number; width: number; height: number; low: boolean } | null>(null);
+  const [leaving, setLeaving] = useState(false), card = useRef<HTMLDivElement>(null), [h, setH] = useState(230);
+  useEffect(() => { if (card.current && card.current.offsetHeight !== h) setH(card.current.offsetHeight); });
+  // fade out first, then unmount and go home
+  const end = () => { if (leaving) return; setLeaving(true); setTimeout(close, 320); };
+  const close = () => { setLeaving(false); setAt(null); setBox(null); try { localStorage.setItem('tourDone', '1'); } catch {} tabBtn(0)?.click(); scrollTo(0, 0); };
+  useEffect(() => {
+    let id: any;
+    const first = () => { try { if (localStorage.getItem('tourDone')) return; } catch { return; }
+      if (document.querySelector('.intro,.ix')) id = setTimeout(first, 1000); else setAt(-1); };
+    id = setTimeout(first, 900);
+    const again = () => setAt(0); addEventListener('tour', again);
+    return () => { clearTimeout(id); removeEventListener('tour', again); };
+  }, []);
+  useEffect(() => {
+    if (at === null || at < 0) return;
+    const [tab, , targets] = STEPS[at];
+    if (tabBtn(tab)?.getAttribute('aria-current') !== 'true') tabBtn(tab)?.click();
+    // the previous spotlight stays up until the next target is found, so it glides instead of blinking
+    let tries = 0, scrolled = false, settled = 0, finalTop = 0;
+    const measure = () => {
+      let el: HTMLElement | null = null;
+      for (const q of targets.split('|')) if ((el = document.querySelector<HTMLElement>(q))) break;
+      // give a lazy section a moment; if it never shows (offline, say), point at its tab instead
+      if (!el) { if (++tries < 15) return; el = tabBtn(tab) ?? null; }
+      if (!el) return;
+      const nav = !!el.closest('.tabs');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!scrolled) { scrolled = true;
+        const now = el.getBoundingClientRect().top, max = document.documentElement.scrollHeight - innerHeight;
+        const to = nav ? scrollY : Math.max(0, Math.min(max, now + scrollY - 84));
+        finalTop = now + scrollY - to; settled = performance.now() + (calm ? 0 : 700);
+        if (!nav) window.scrollTo({ top: to, behavior: calm ? 'auto' : 'smooth' }); }
+      const live = el.getBoundingClientRect(), r = { top: performance.now() < settled ? finalTop : live.top, left: live.left, width: live.width, height: live.height }, low = !nav && r.top > innerHeight * 0.45 && r.height < innerHeight * 0.45 ? true : nav;
+      const height = low ? r.height : Math.min(r.height, Math.max(80, innerHeight - r.top - 250));
+      const next = { top: r.top, left: r.left, width: r.width, height, low };
+      setBox(b => b && b.top === next.top && b.height === next.height && b.left === next.left && b.width === next.width && b.low === low ? b : next);
+    };
+    const id = setInterval(measure, 150);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && end();
+    addEventListener('keydown', key);
+    return () => { clearInterval(id); removeEventListener('keydown', key); };
+  }, [at]);
+  if (at === -1) return createPortal(<div className="tour ask" role="dialog" aria-modal="true" aria-labelledby="tour-q">
+    <div className="tour-card"><b id="tour-q">أول مرة هنا؟</b><p>جولة على كل أقسام الموقع، {STEPS.length} خطوة، وتقدر توقفها في أي وقت.</p>
+      <footer><button type="button" onClick={end}>لا، شكرًا</button><button key={at} type="button" autoFocus onClick={() => setAt(0)}>ابدأ الجولة</button></footer></div>
+  </div>, document.body);
+  if (at === null) return null;
+  const [, section, , title, text] = STEPS[at], last = at === STEPS.length - 1;
+  return createPortal(<div className={'tour run' + (leaving ? ' bye' : '')} role="dialog" aria-modal="true" aria-label={title}>
+    <i style={box ? { top: box.top - 6, left: box.left - 6, width: box.width + 12, height: box.height + 12 } : { top: '45%', left: '50%', width: 0, height: 0 }}/>
+    <div ref={card} className="tour-card" style={{ top: box?.low ? 14 : `calc(100% - ${h + 14}px)`, bottom: 'auto' }}>
+      <div className="tour-bar" aria-hidden="true"><s style={{ width: `${(at + 1) / STEPS.length * 100}%` }}/></div>
+      <div className="tour-text" key={at} aria-live="polite"><small>{section}</small><b>{title}</b><p>{text}</p></div>
+      <footer><span>{at + 1} من {STEPS.length}</span><button type="button" onClick={end}>تخطي</button>{at > 0 && <button type="button" onClick={() => setAt(at - 1)}>السابق</button>}<button type="button" autoFocus onClick={() => last ? end() : setAt(at + 1)}>{last ? 'تمام' : 'التالي'}</button></footer>
+    </div>
+  </div>, document.body);
+}

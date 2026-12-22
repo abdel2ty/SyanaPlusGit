@@ -72,12 +72,12 @@
 .px-rwp .fin-add{display:flex;gap:8px}
 @media (prefers-reduced-motion:no-preference){.px-bar i{transition:width .6s}}
 /* contrast: chips on the tint need the darker blue (the accent is 4.2:1 there) */
-.tk2 .px-w-h>span,.px-n,.tk2 .px-n{color:#0d4a6e!important}
+.tk2 .px-w-h>span,.px-n,.tk2 .px-n{color:#111214!important}
 .tk2 .px-claim,.px-w .tk2-wa,.tk2 .px-w .tk2-wa,.px-pp .tk2-wa{background:#17703c!important;color:#fff!important}
-.tk2 .px-mode,.px-mode{background:#0d4a6e!important;color:#fff!important}
-.px-tier,.px-tier.premium{color:#0d4a6e!important}.px-tier.original{color:#0b5a30!important}.px-tier.standard{color:#3f4e57!important}
-.tk2 .px-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--accent);background:#fff;color:#0d4a6e;font:600 14px Cairo,sans-serif;margin:0}
-.tk2 .px-btn.main{background:#0d4a6e;border-color:#0d4a6e;color:#fff}
+.tk2 .px-mode,.px-mode{background:#111214!important;color:#fff!important}
+.px-tier,.px-tier.premium{color:#111214!important}.px-tier.original{color:#0b5a30!important}.px-tier.standard{color:#3f4e57!important}
+.tk2 .px-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--accent);background:#fff;color:#111214;font:600 14px Cairo,sans-serif;margin:0}
+.tk2 .px-btn.main{background:#111214;border-color:#111214;color:#fff}
 .px-claim svg,.px-mode svg,.px-pass svg,.px-rw svg{fill:currentColor}.px-w-h svg{fill:none}
 .fold .px-lbl input,.px-lbl input,.fold .btns input[type=url]{height:44px;min-height:44px;padding:0 12px;resize:none}
 .fold .inline{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.fold .inline>button{min-height:44px;margin:0}

@@ -21,13 +21,6 @@ export function startWaves(cv: HTMLCanvasElement, getCenter: () => Pt | null, al
     const t = reduced ? 3 : now / 1000, c = getCenter() || { x: W / 2, y: H / 2 }, half = Math.max(160, Math.min(c.x, W - c.x));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
 
-    // soft rings spreading out from the phone, like a signal being sent
-    for (let j = 0; j < 3; j++) {
-      const p = (t * 0.16 + j / 3) % 1, rx = 120 + p * half * 1.05, ry = 150 + p * Math.min(H * 0.5, half * 0.8);
-      ctx.beginPath(); ctx.ellipse(c.x, c.y, rx, ry, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(31,154,211,${(1 - p) * (1 - p) * 0.32})`; ctx.lineWidth = 2; ctx.stroke();
-    }
-
     // wave ribbons: one family per side; crests travel toward the phone and the lines pull together as they reach it
     for (const side of [-1, 1]) {
       const x0 = side < 0 ? 0 : W, x1 = c.x + side * 58;              // from the screen edge to just behind the phone body

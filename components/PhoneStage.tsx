@@ -12,7 +12,7 @@ import { startWaves } from './phone3d/waves';
 // three.js is only downloaded here (dynamic import), never on phones. Without WebGL we fall back to the lighter CSS-only phone.
 const CSS = { w: 430, h: 932, r: 57 };
 const hasGL = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
-const clock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' });
+const clock = () => new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Cairo' }).replace(/\s*ص$/, ' صباحًا').replace(/\s*م$/, ' مساءً');
 const dateText = () => new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' });
 
 // ---- keeps the phone's copy of the site and the large copy moving together --------------------------------------------------------
@@ -208,7 +208,7 @@ export default function PhoneStage({ src: first }: { src: string }) {
       style={{ left: rect.left - 0.6, top: rect.top - 0.6, width: CSS.w, height: CSS.h, borderRadius: CSS.r, transform: `scale(${k})` }}>
       <div className="ps-view">{open && <iframe ref={frame} src={src} title="صيانة بلس" onLoad={() => setLoaded(true)}/>}</div>
       <div className="ps-sb" dir="ltr" aria-hidden="true">
-        <b>{now.t}</b>
+        <b>{now.t.split(' ')[0]}</b>
         <span className="ps-ind">
           <svg width="19" height="12" viewBox="0 0 19 12" fill="currentColor"><rect x="0" y="8" width="3.4" height="4" rx="1"/><rect x="5" y="5.4" width="3.4" height="6.6" rx="1"/><rect x="10" y="2.8" width="3.4" height="9.2" rx="1"/><rect x="15" y="0" width="3.4" height="12" rx="1"/></svg>
           <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M1.5 4.2a10 10 0 0 1 14 0"/><path d="M4 6.9a6.4 6.4 0 0 1 9 0"/><circle cx="8.5" cy="10" r=".9" fill="currentColor"/></svg>

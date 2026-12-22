@@ -1,0 +1,240 @@
+/* One palette: white surfaces, navy text, blue for actions, pale blue for "selected". Black only in the 3D view. */
+:root,body,.site,.app{--blue:#1b7cb0;--sky:#8ecdf7;--soft:#e6f3fc;--ink:#152534;--mute:#5f7180;--line:#e2e9ef;--bg:#f5f8fa;--accent:#1b7cb0;--accent-text:#14628c;--deep:#14628c;--mat:#1b7cb0;--night:#14324a;--ring:#1b7cb0;--r:16px;--r-lg:18px}
+html body,html body .site,html body .appshell{background:var(--bg)!important}
+html,body{overflow-x:clip}
+:is(.panel,.card,.tk2-card,.fold,.kpi){background:#fff;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:none!important;padding:16px}
+:is(.btn,.wa-cta){border-radius:12px!important;min-height:48px}
+:is(input,select,textarea){border-radius:12px!important}
+.site .phero{background:var(--soft)!important;color:var(--ink)!important;border-radius:16px!important;padding:18px!important;margin-inline:0!important}
+.site .phero :is(h1,p){color:var(--ink)!important}
+.topbar,.f-bar,.brandmark{box-shadow:none!important;border:0!important}
+.site .brandmark{background:none!important}
+/* selected things: blue fill, white content */
+:is(.seg button,.chip,.pl-chip)[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}
+:is(.seg button,.chip,.pl-chip)[aria-pressed="true"] *{color:#fff!important}
+/* one quiet bar for both sides, with a sliding pale pill */
+.site .topbar .tabs,.appshell .topbar .tabs{position:fixed!important;inset:auto 0 0 0!important;width:auto!important;max-width:480px;margin:auto!important;display:flex!important;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;background:#fff!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:18px 18px 0 0!important;box-shadow:0 -6px 20px #14324a0d!important;transform:none!important;z-index:40}
+.topbar{backdrop-filter:none!important;transform:none!important}
+.site .topbar .tabs button,.appshell .topbar .tabs .tab{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:6px 0!important;background:none!important;color:var(--mute)!important;font-size:.7rem}
+.tabs button svg{width:22px;height:22px}
+.site .topbar .tabs button[aria-current="true"],.appshell .topbar .tabs .tab[aria-current="true"]{color:var(--accent-text)!important;font-weight:700}
+.site .topbar .tabs .tab-ind,.appshell .topbar .tabs .tab-ind{display:block!important;position:absolute!important;top:6px!important;left:0!important;right:auto!important;bottom:auto!important;height:52px!important;border-radius:12px!important;background:var(--soft)!important;box-shadow:none!important;transition:transform .35s cubic-bezier(.2,.8,.2,1),width .35s!important}
+.site,.appshell main{padding-bottom:90px!important}
+/* more sheet */
+.sheet-in{background:#fff;border-radius:20px 20px 0 0!important}
+.launch-grid :is(a,button){background:var(--bg)!important;color:var(--ink)!important;border-radius:14px!important}
+.launch-grid span{background:var(--soft)!important;color:var(--blue)!important}
+.launch-grid a.on{background:var(--blue)!important;color:#fff!important}
+/* admin dashboard */
+.wallet{display:flex;flex-direction:column;gap:12px}
+.w-head{background:var(--soft);border-radius:18px;padding:18px}.w-head p{margin:0;font-weight:700}.w-head small{color:var(--mute)}
+.w-head b{display:block;font-size:2.2rem;color:var(--accent-text);font-variant-numeric:tabular-nums}
+.w-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.w-acts span{display:none}
+.w-acts a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:700}
+.w-acts a:first-child{background:var(--blue);border-color:var(--blue);color:#fff}.w-acts i{display:flex;font-size:1.2rem}
+.w-chart{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}.w-chart h2{font-size:.95rem;margin:0 0 8px}
+.w-chart div{display:flex;align-items:flex-end;gap:8px}.w-chart p{flex:1;margin:0;text-align:center}
+.w-chart i{display:flex;justify-content:center;padding-top:4px;border-radius:8px;background:var(--soft);color:var(--ink);font-style:normal;font-size:.75rem}
+.w-chart p:last-child i{background:var(--blue);color:#fff}
+/* customer tracking */
+.x-start,.x-live{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.x-start h2{font-size:1rem;margin:0 0 10px}
+.x-start form{display:flex;gap:8px}.x-start input{flex:1;min-width:0;height:48px}
+.site .x-start button{flex:none;width:48px;height:48px;padding:0;border:0;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.x-live{text-align:center}.x-live header{display:flex;justify-content:space-between;align-items:center;text-align:start}.x-live header small{display:block;color:var(--mute)}
+.site .x-live header button{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink)}
+.x-ring{width:190px;aspect-ratio:1;margin:16px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--soft) 0)}
+.x-ring>div{width:86%;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-content:center;padding:12px}.x-ring h1{font-size:1.1rem;margin:0}
+.x-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;list-style:none;padding:0;margin:0}
+.x-steps li{border-top:4px solid var(--soft);padding-top:6px;font-size:.72rem;color:var(--mute)}.x-steps li.on{border-color:var(--blue);color:var(--ink);font-weight:700}
+.x-live dl{display:grid;grid-template-columns:1fr 1fr;margin:16px 0 0}.x-live dd{margin:0;font-size:1.2rem;font-weight:700}
+.x-live>a{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;margin-top:14px;border-radius:12px;background:var(--blue);color:#fff}
+/* 3D: black only when opened */
+.pl-card,.pl-wait{background:#fff!important;border:1px solid var(--line)!important;border-radius:16px!important}
+.pl-tip,.pl-x{color:#fff!important}.pl-x{background:#ffffff24!important}
+/* works: softer corners outside, clearer layout inside */
+.wk-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.wk-grid .wk-tile{border-radius:10px!important;overflow:hidden;padding:0}
+.wv{background:var(--bg)!important}
+.wv-in{display:flex;flex-direction:column;gap:12px;max-width:560px;margin-inline:auto}
+.wv-head{background:var(--soft);border-radius:14px;padding:14px}.wv-head h2{margin:0;font-size:1.2rem}.wv-head p{margin:4px 0 0;color:var(--mute);display:flex;gap:6px;align-items:center}
+.wv section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.wv section h3{margin:0 0 10px;font-size:.95rem;color:var(--accent-text)}
+.wv .ba-img{border-radius:10px;overflow:hidden}
+@media (min-width:900px){
+.appshell .topbar .tabs{inset:12px 12px 12px auto!important;width:96px!important;flex-direction:column;justify-content:center;border:1px solid var(--line)!important;border-radius:18px!important}
+.appshell .topbar .tabs .tab{flex:none}.appshell .topbar .tabs .tab[aria-current="true"]{background:var(--soft)!important;border-radius:12px}.appshell .topbar .tabs .tab-ind{display:none!important}
+.appshell main,.appshell .topbar{margin-right:120px!important}
+.dash.wallet{display:grid;grid-template-columns:1fr 1fr;align-items:start;max-width:1100px;margin-inline:auto}.wallet>.dash-grid{grid-column:1/-1}
+}
+
+/* Light glass: the finance-app layout language in daylight */
+:root,body,.site,.app{color-scheme:light}
+html body,html body .site,html body .appshell{background:radial-gradient(700px 500px at 80% 0,#e3f2fc,transparent),#f3f4f6!important;background-attachment:fixed!important}
+:is(.panel,.card,.tk2-card,.fold,.kpi,.w-head,.w-chart,.x-start,.x-live){background:linear-gradient(145deg,#ffffffee,#ffffff99)!important;border:1px solid #fff!important;border-radius:22px!important;box-shadow:0 8px 28px #15253412!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.w-head b{color:var(--ink)}
+.w-chart i{width:8px;margin-inline:auto;padding:0;border-radius:9px;background:#15253433;font-size:0}.w-chart p:last-child i{background:var(--ink)}
+.x-ring{background:conic-gradient(var(--ink) calc(var(--p)*1%),#15253414 0)}
+/* primary and selected: ink fill, white content */
+.site .btn,.btn,.x-live>a,.w-acts a:first-child,.site .x-start button,:is(.seg button,.chip,.pl-chip)[aria-pressed="true"],.seg button[aria-selected="true"],.launch-grid a.on{background:var(--ink)!important;border-color:var(--ink)!important;color:#fff!important}
+:is(.btn,.x-live>a,.w-acts a:first-child,.seg button[aria-pressed="true"],.chip[aria-pressed="true"],.launch-grid a.on) *{color:#fff!important}
+/* the sliding circle */
+.site .topbar .tabs,.appshell .topbar .tabs{background:#fffffff2!important;border-radius:26px 26px 0 0!important;padding-inline:14px!important;backdrop-filter:blur(16px)!important}
+.site .topbar .tabs .tab-ind,.appshell .topbar .tabs .tab-ind{top:-16px!important;height:50px!important;background:none!important;transition:transform .5s cubic-bezier(.3,1.25,.4,1)!important}
+.topbar .tabs .tab-ind::before{content:"";position:absolute;left:50%;top:0;width:50px;height:50px;margin-left:-25px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 5px #fff,0 6px 16px #15253440}
+.site .topbar .tabs button svg,.appshell .topbar .tabs .tab svg{position:relative;z-index:1;transition:transform .5s cubic-bezier(.3,1.25,.4,1),color .25s}
+.site .topbar .tabs button[aria-current="true"] svg,.appshell .topbar .tabs .tab[aria-current="true"] svg{color:#fff!important;transform:translateY(-13px)}
+.site .topbar .tabs button[aria-current="true"],.appshell .topbar .tabs .tab[aria-current="true"]{color:var(--ink)!important}
+@media (min-width:900px){.appshell .topbar .tabs{border-radius:22px!important}.appshell .topbar .tabs .tab-ind{display:none!important}.appshell .topbar .tabs .tab[aria-current="true"]{background:var(--ink)!important;color:#fff!important}.appshell .topbar .tabs .tab[aria-current="true"] svg{transform:none}}
+@media (prefers-reduced-motion:reduce){.topbar .tabs .tab-ind,.topbar .tabs svg{transition:none!important}}
+.f-bar{position:static!important;background:transparent!important;backdrop-filter:none!important}
+
+/* v12: black first, blue only as a touch */
+:root,body,.site,.app{--ink:#111214!important;--accent:#111214!important;--accent-text:#111214!important;--deep:#111214!important;--mat:#111214!important;--night:#111214!important;--blue:#1b8fd1;--soft:#f0f1f3!important}
+.ps{overflow:clip!important}
+/* WhatsApp: always white on black */
+:is(a,button):has(svg[viewBox="0 0 448 512"]){background:#111214!important;border-color:#111214!important;color:#fff!important}
+svg[viewBox="0 0 448 512"],svg[viewBox="0 0 448 512"] path{color:#fff!important;fill:#fff!important}
+.site .x-live header button{flex:none;width:40px!important;height:40px!important;min-width:40px;min-height:40px!important;border-radius:50%!important}
+.site .phero,.w-head{background:#111214!important;border-color:#111214!important}
+.site .phero :is(h1,p),.w-head p,.w-head b{color:#fff!important}
+.w-head{border-inline-start:4px solid var(--blue)!important}.w-head small{color:#a9adb3}
+.w-acts a{background:#111214!important;color:#fff!important;border-color:#111214!important}.w-acts svg{color:var(--sky)}
+.w-chart p:last-child i{background:var(--blue)!important}
+/* admin density */
+.appshell .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.appshell :is(.panel,.kpi,.tk2-card,.fold){padding:14px!important;border-radius:18px!important}
+.appshell .kpi b{font-size:1.25rem}.appshell :is(.panel,.tk2-card) h3{font-size:.95rem;margin:0 0 10px}
+.appshell :is(.list-page,.dash,.panels,.open-list){gap:10px}
+.appshell .trow{border:1px solid var(--line);border-radius:14px;margin:0;background:#fff}
+/* works cards: after photo fills the card, before sits in a circle */
+.wk-grid .wk-tile{position:relative;display:block;aspect-ratio:3/4;padding:0!important;border:0!important;border-radius:14px!important;overflow:hidden;background:#111214!important}
+.wk-tile .wk-split{position:absolute;inset:0;display:block}
+.wk-split img.wk-after{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;clip-path:none!important}
+.wk-split img.wk-before{position:absolute;inset:8px 8px auto auto;width:36%!important;height:auto!important;aspect-ratio:1;object-fit:cover;clip-path:none!important;border-radius:50%;border:3px solid #fff;z-index:1}
+.wk-split::before,.wk-split::after{content:none!important}
+.wk-grid .wk-name{position:absolute;inset:auto 0 0;padding:30px 12px 10px!important;background:linear-gradient(#0000,#000d)!important;color:#fff!important;font-size:.86rem;z-index:2}
+/* inside a work: tight */
+.wv-body{padding:8px 10px!important}.wv-in{gap:8px!important;padding:0!important}
+.wv :is(section,.wv-head){padding:10px 12px!important;margin:0!important;border-radius:14px!important}
+.wv h2{font-size:1.05rem!important}.wv h3{margin:0 0 6px!important}.wv p{margin:0;line-height:1.7}
+.wv :is(.wv-bar,.wv-foot){padding:8px 10px!important;min-height:0}
+.wv .ba-stage,.wv .ba-frame{margin:0!important;padding:0!important}
+
+/* v13 */
+.site .x-live header button{width:30px!important;height:30px!important;min-width:30px;min-height:30px!important;border:0!important;background:#f0f1f3!important}
+.x-live header button svg{width:16px;height:16px}
+/* queue numbers stay readable, selected or not */
+:is(.qx,.qrow) .num{background:#f0f1f3!important;color:#111214!important}
+:is(.qx,.qrow):is(.mine,.on,.sel,[aria-pressed="true"],[aria-current="true"]) .num{background:#111214!important;color:#fff!important}
+/* works: square picture, name underneath */
+.site .wk-grid .wk-tile{display:block!important;aspect-ratio:auto!important;background:none!important;border-radius:0!important;overflow:visible}
+.site .wk-grid .wk-tile:only-child{grid-column:1/-1!important}
+.site .wk-tile .wk-split{position:relative!important;inset:auto!important;display:block;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden}
+.site .wk-grid .wk-name{position:static!important;display:block;background:none!important;color:#111214!important;padding:6px 2px 0!important;font-weight:700;text-align:start}
+/* WhatsApp is green */
+:is(a,button):has(svg[viewBox="0 0 448 512"]){background:#1a9e4b!important;border-color:#1a9e4b!important}
+/* dark cards get depth: dot grid plus a blue light */
+.site .phero,.w-head{background:radial-gradient(260px 160px at 0 0,#1b8fd166,transparent 70%),radial-gradient(#ffffff17 1px,transparent 1.5px) 0 0/14px 14px,linear-gradient(135deg,#23262c,#0e0f11)!important}
+/* settings fields: normal height */
+:is(.panel,.card,.fold) label :is(select,input:not([type=checkbox]):not([type=radio])){flex:none!important;height:48px!important;min-height:0!important;width:100%}
+.site .topbar .tabs,.appshell .topbar .tabs{padding-inline:22px!important}
+/* tour */
+.tour-go{margin-top:8px;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid #dcdee2;background:#fff;color:#111214;font:inherit;font-size:.8rem}
+.tour{position:fixed;inset:0;z-index:200}
+.tour>i{position:fixed;border-radius:18px;box-shadow:0 0 0 3px #1b8fd1,0 0 0 200vmax #0b0d10b3;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+.tour-card{position:fixed;inset:auto 14px 14px;max-width:380px;margin-inline:auto;background:#fff;color:#111214;border-radius:18px;padding:16px}
+.tour-card.up{inset:14px 14px auto}
+.tour-card p{margin:4px 0 12px;color:#5f636b;font-size:.88rem;line-height:1.7}
+.tour-card footer{display:flex;gap:8px;align-items:center}.tour-card footer span{flex:1;font-size:.78rem;color:#6f7278}
+.tour-card button{min-height:40px;padding:0 16px;border-radius:10px;border:0;background:#f0f1f3;color:#111214;font:inherit}
+.tour-card button:last-child{background:#111214;color:#fff}
+@media (prefers-reduced-motion:reduce){.tour>i{transition:none}}
+
+/* v14: flat surfaces */
+html body,html body .site,html body .appshell{background:#f1f2f3!important}
+.ps{background:#f1f2f3!important}
+:is(.panel,.card,.tk2-card,.fold,.kpi,.w-chart,.x-start,.x-live){background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.site .phero,.w-head{background:#fff!important;border:1px solid #e4e6e9!important}
+.site .phero :is(h1,p),.w-head p,.w-head b{color:#111214!important}.w-head small{color:#6f7278}
+/* WhatsApp: black everywhere, green only on the contact page */
+:is(a,button):has(svg[viewBox="0 0 448 512"]){background:#111214!important;border-color:#111214!important}
+.cpage .wa-cta{background:#1a9e4b!important;border-color:#1a9e4b!important}
+/* works: shorter cards */
+.site .wk-grid .wk-tile:only-child{grid-column:auto!important}
+.site .wk-tile .wk-split{aspect-ratio:4/3!important}
+.wk-split img.wk-before{width:30%!important}
+/* nav as in the reference: black bar, a hump that follows a raised white circle */
+.site .topbar .tabs,.appshell .topbar .tabs{background:#0d0e10!important;border:0!important;border-radius:26px 26px 0 0!important;box-shadow:none!important;backdrop-filter:none!important;padding:6px 22px calc(8px + env(safe-area-inset-bottom))!important;overflow:visible!important}
+.site .topbar .tabs button,.appshell .topbar .tabs .tab{color:#fff!important;font-size:0!important;justify-content:center}
+.site .topbar .tabs .tab-ind,.appshell .topbar .tabs .tab-ind{top:0!important;height:64px!important}
+.topbar .tabs .tab-ind::before{content:"";position:absolute;left:50%;top:-21px;width:120px;height:22px;margin:0 0 0 -60px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22'%3E%3Cpath d='M0 22C28 22 28 1 60 1S92 22 120 22Z' fill='%230d0e10'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.topbar .tabs .tab-ind::after{content:"";position:absolute;left:50%;top:-17px;width:50px;height:50px;margin-left:-25px;border-radius:50%;background:#fff}
+.site .topbar .tabs button svg,.appshell .topbar .tabs .tab svg{width:23px;height:23px}
+.site .topbar .tabs button[aria-current="true"] svg,.appshell .topbar .tabs .tab[aria-current="true"] svg{color:#0d0e10!important;transform:translateY(-24px)!important}
+@media (min-width:900px){.appshell .topbar .tabs{border-radius:22px!important;padding:12px 8px!important}.appshell .topbar .tabs .tab{font-size:.7rem!important}.appshell .topbar .tabs .tab[aria-current="true"]{background:#fff!important;color:#0d0e10!important}.appshell .topbar .tabs .tab[aria-current="true"] svg{transform:none!important}}
+/* tour welcome */
+.tour.ask{background:#0b0d10b3;display:grid;place-items:center;padding:16px}
+.tour.ask .tour-card{position:static;width:100%;max-width:340px;text-align:center}
+.tour.ask footer button{flex:1}
+.tour-card footer{flex-wrap:wrap}
+
+/* v15: nav hump stays inside the bar on the first/last tabs, plus light blue accents */
+.site .topbar .tabs,.appshell .topbar .tabs{padding-inline:30px!important;border-radius:14px 14px 0 0!important}
+.topbar .tabs .tab-ind::before{width:96px;margin-left:-48px}
+.site .topbar .tabs .tab-ind,.appshell .topbar .tabs .tab-ind{transition:transform .45s cubic-bezier(.3,.9,.3,1),width .35s!important}
+.site .topbar .tabs button[aria-current="true"] svg,.appshell .topbar .tabs .tab[aria-current="true"] svg{color:var(--blue)!important}
+@media (min-width:900px){.appshell .topbar .tabs{border-radius:22px!important;padding:12px 8px!important}}
+.x-ring{background:conic-gradient(var(--blue) calc(var(--p)*1%),#e6f3fc 0)}
+/* tracked device header: close button aligned with the name, receipt as a soft blue tag */
+.x-live header{align-items:flex-start;gap:12px}
+.x-live header b{display:block;line-height:1.6}
+.site .x-live header small{display:inline-block;margin-top:2px;padding:0 10px;border-radius:99px;background:#e6f3fc;color:#14628c;font-size:.74rem;font-weight:600;line-height:1.9}
+.site .x-live header button{display:grid!important;place-items:center;margin:0!important;width:32px!important;height:32px!important;min-width:32px;min-height:32px!important;background:#fff!important;border:1px solid #e2e9ef!important;color:#5f7180!important}
+.site .x-live header button:hover{background:#e6f3fc!important;color:#14628c!important}
+.tour-go{border-color:#cfe6f6;color:#14628c}
+
+/* v16: floating glass dock; the active section opens into a blue capsule with its name */
+@media all{
+.site .topbar .tabs{inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px!important;max-width:456px;padding:7px!important;gap:2px;border-radius:30px!important;background:#ffffffe6!important;border:1px solid #ffffff!important;box-shadow:0 0 0 1px #1b4f7214,0 2px 6px #10324f0f,0 18px 40px -12px #10324f45!important;backdrop-filter:blur(22px) saturate(1.8)!important;-webkit-backdrop-filter:blur(22px) saturate(1.8)!important}
+.site .topbar .tabs .tab-ind{display:none!important}
+.site .topbar .tabs button{flex:1 1 0;flex-direction:row!important;gap:7px;min-width:0;min-height:50px;padding:0!important;border-radius:23px!important;color:#7b8a97!important;font-size:0!important;font-weight:700;transition:flex-grow .45s cubic-bezier(.3,.9,.3,1),background-color .25s,box-shadow .35s,font-size .3s!important}
+.site .topbar .tabs button svg{flex:none;width:22px;height:22px;transform:none!important;color:inherit!important;stroke-width:1.8}
+.site .topbar .tabs button[aria-current="true"]{flex-grow:2.5;color:#fff!important;font-size:.82rem!important;white-space:nowrap;background:#111214!important;box-shadow:inset 0 1px 0 #ffffff33,0 8px 18px -6px #11121480!important}
+.site .topbar .tabs button[aria-current="true"] svg{color:#fff!important;transform:none!important;stroke-width:2.2}
+.site .topbar .tabs button:active{transform:scale(.95)}
+}
+.site{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.tour-bar{height:4px;border-radius:9px;background:#e6f3fc;margin-bottom:12px;overflow:hidden}.tour-bar s{display:block;height:100%;background:#1b8fd1;transition:width .35s}
+.tour-card small{display:block;color:#1b7cb0;font-weight:700;font-size:.74rem}
+.tour-card button:last-child{background:#1678b4!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){.site .topbar .tabs button{transition:none!important}}
+
+/* v17: smooth tour. The spotlight and the card glide between steps; only the words cross-fade */
+.tour{animation:tour-in .4s ease both;transition:opacity .3s ease}
+.tour.bye{opacity:0;pointer-events:none}
+.tour.run>i{transition:top .6s cubic-bezier(.65,0,.25,1),left .6s cubic-bezier(.65,0,.25,1),width .6s cubic-bezier(.65,0,.25,1),height .6s cubic-bezier(.65,0,.25,1),border-radius .4s;border-radius:22px}
+.tour.run .tour-card{transition:top .6s cubic-bezier(.65,0,.25,1);box-shadow:0 20px 45px -15px #0006}
+.tour-text{animation:tour-text .45s .12s cubic-bezier(.2,.8,.2,1) both}
+.tour-bar s{transition:width .6s cubic-bezier(.65,0,.25,1)!important}
+.tour.ask .tour-card{animation:tour-pop .5s cubic-bezier(.2,.9,.3,1.2) both}
+.tour-card button{transition:transform .15s,background-color .2s}.tour-card button:active{transform:scale(.95)}
+@keyframes tour-in{from{opacity:0}}
+@keyframes tour-text{from{opacity:0;transform:translateY(8px)}}
+@keyframes tour-pop{from{opacity:0;transform:translateY(16px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.tour,.tour-text,.tour.ask .tour-card{animation:none}.tour.run>i,.tour.run .tour-card{transition:none}}
+
+/* v17: admin navigation. Same dock as the customer side on phones, a side rail on wide screens */
+.appshell.site .topbar .tabs .tab{flex:1 1 0;flex-direction:row!important;gap:6px;min-width:0;min-height:50px;padding:0!important;border-radius:23px!important;color:#7b8a97!important;font-size:0!important;transition:flex-grow .45s cubic-bezier(.3,.9,.3,1),background-color .25s,color .25s!important}
+.appshell.site .topbar .tabs .tab svg{flex:none;width:22px;height:22px;color:inherit!important;transform:none!important}
+.appshell.site .topbar .tabs .tab .tab-t{display:none}
+.appshell.site .topbar .tabs .tab[aria-current="true"]{flex-grow:2.6;background:#111214!important;color:#fff!important}
+.appshell.site .topbar .tabs .tab[aria-current="true"] svg{color:#fff!important;transform:none!important}
+.appshell.site .topbar .tabs .tab[aria-current="true"] .tab-t{display:block;color:#fff!important;font-size:.78rem!important;font-weight:700}
+@media (min-width:900px){
+.appshell.site{padding-bottom:0}
+.appshell.site .topbar .tabs{inset:12px 12px 12px auto!important;width:96px!important;max-width:none!important;margin:0!important;flex-direction:column;justify-content:center;gap:6px;padding:10px 8px!important;border-radius:30px!important}
+.appshell.site .topbar .tabs .tab{flex:none;flex-direction:column!important;min-height:68px;gap:4px;border-radius:22px!important}
+.appshell.site .topbar .tabs .tab .tab-t,.appshell.site .topbar .tabs .tab[aria-current="true"] .tab-t{display:block;color:inherit!important;font-size:.72rem!important}
+.appshell.site .topbar .tabs .tab:not([aria-current="true"]):hover{background:#eef0f2!important;color:#111214!important}
+}
+@media (min-width:900px){.appshell.site .topbar .tabs .tab[aria-current="true"]{flex-grow:0}}

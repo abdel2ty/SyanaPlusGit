@@ -15,7 +15,7 @@ export default function Tickets() {
   useEffect(() => { const p = new URLSearchParams(location.search).get('g'); if (p) setG(p); }, []);
   const [rows] = useData(() => db.from('repair_tickets').select('*,customers(full_name,phone)').order('received_at',{ascending:false}).limit(200));
   // The chosen filter may sit off-screen in the scrolling strip (for example when opened from the dashboard): bring it into view.
-  useEffect(() => { seg.current?.querySelector<HTMLElement>('[aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [g, !!rows]);
+  useEffect(() => { const box = seg.current, on = box?.querySelector<HTMLElement>('[aria-pressed=true]'); if (box && on) { const a = on.getBoundingClientRect(), b = box.getBoundingClientRect(); box.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2 }); } }, [g, !!rows]);
   const [cl] = useSoft(() => db.from('warranty_claims').select('ticket_id').eq('status','new')), shop = useShop();
   if (!rows) return <Loader/>;
   const claimed = new Set((cl ?? []).map((c:any) => c.ticket_id)), soon = shop.warranty_soon_days;

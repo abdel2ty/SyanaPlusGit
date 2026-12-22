@@ -6,7 +6,7 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { PARTS, W, H, Lines, SOLIDS, rrectPts, type PartDef, type Solid } from './model';
 import { buildMat, SEAT, MAT_W, MAT_D, MAT_TOP } from './matModel';
 
-export const BG_LIGHT = '#eaf5fb', BG_DEEP = '#1779b0', FIRST_EXPLODE = 0.55;
+export const BG_LIGHT = '#ffffff', BG_DEEP = '#000000', FIRST_EXPLODE = 0.55;
 const C_LIGHT = new THREE.Color(BG_LIGHT), C_DEEP = new THREE.Color(BG_DEEP);
 // z of every layer when the phone is closed, and when it is fully pulled apart.
 const ASM = [0.15, 0.04, -0.03, -0.17, -0.15];
@@ -98,7 +98,7 @@ export class PhoneScene {
       for (const b of def.boxes) {
         // The same plane is the tap target and the glow behind a selected part.
         const m = new THREE.Mesh(new THREE.PlaneGeometry(b.s[0], b.s[1]),
-          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+          new THREE.MeshBasicMaterial({ color: 0x1f99d1, transparent: true, opacity: 0, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
         m.position.set(b.c[0], b.c[1], b.c[2]); m.renderOrder = 1; m.userData.part = def.id; layer.add(m); rt.fills.push(m);
       }
       this.parts.set(def.id, rt);
@@ -227,7 +227,7 @@ export class PhoneScene {
     this.canvas.removeEventListener('pointerdown', this.pd); this.canvas.removeEventListener('pointerup', this.pu);
     this.controls?.dispose();
     this.scene.traverse((o: any) => { o.geometry?.dispose?.(); const m = o.material; if (Array.isArray(m)) m.forEach(x => x.dispose()); else m?.dispose?.(); });
-    this.renderer.dispose(); this.renderer.forceContextLoss();
+    this.renderer.dispose(); if (!this.canvas.isConnected) this.renderer.forceContextLoss();
   }
 
   // ---------------------------------------------------------------- camera
@@ -279,7 +279,7 @@ export class PhoneScene {
     this.matG.visible = em < 0.999; this.matG.position.y = -em * 2; this.matMats.forEach(m => { m.transparent = em > 0.001; m.opacity = 1 - em; });
     this.floor.visible = ef > 0.01; if (this.floorMat) this.floorMat.opacity = ef * (0.55 + this.level * 0.45); this.floor.scale.setScalar(1 + this.level * 0.05);
     this.bg.copy(C_LIGHT).lerp(C_DEEP, eb); this.renderer.setClearColor(this.bg); this.fog.color.copy(this.bg);
-    if (this.ringMat) { const k = (this.time % 2.2) / 2.2, s = 1 + k * 0.55; this.ring.visible = !stand && !reduced; this.ring.scale.set(s * 0.8, s * 0.8, 1); this.ringMat.opacity = (1 - k) * 0.65; this.ring.position.x = this.spin.position.x; this.ring.position.z = this.spin.position.z; }
+    if (this.ringMat) { const k = (this.time % 2.2) / 2.2, s = 1 + k * 0.55; this.ring.visible = false; this.ring.scale.set(s * 0.8, s * 0.8, 1); this.ringMat.opacity = (1 - k) * 0.65; this.ring.position.x = this.spin.position.x; this.ring.position.z = this.spin.position.z; }
 
     this.level += (this.levelTarget - this.level) * (1 - Math.exp(-dt * 18));
     // --- explode
@@ -295,7 +295,8 @@ export class PhoneScene {
       p.k += ((on ? 1 : 0) - p.k) * (1 - Math.exp(-dt * 10));
       if (p.main) { p.main.linewidth = (stand ? 1.5 : 1.25) + 1.7 * p.k + this.level * 0.9; p.main.opacity = (dim ? 0.32 : 0.92) + (1 - (dim ? 0.32 : 0.92)) * p.k; }
       if (p.faint) p.faint.opacity = (dim ? 0.1 : 0.32) + 0.4 * p.k;
-      p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = (p.def.id === this.alertId ? 0 : p.k) * (0.1 + 0.05 * Math.sin(this.time * 4))));
+      p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = (p.def.id === this.alertId ? 0 : p.k) * 0.65));
+      if (p.def.id !== this.alertId) p.main?.color.set(0xffffff).lerp(new THREE.Color(0xffffff), p.k);
     });
     const pulse = this.opts.reduced ? 1 : 1 + 0.25 * Math.sin(this.time * 3);
     this.alertObjs.forEach((o: any) => { if (o.userData.base) o.material.opacity = o.userData.base * pulse; else if (o.userData.follow) o.material.linewidth = o.userData.follow.linewidth; });   // same stroke as the drawing

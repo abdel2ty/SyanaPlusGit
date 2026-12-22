@@ -110,7 +110,7 @@ body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
 /* end: the last frame stays, turns black and white and pushes in on the technician's face (position worked out from the character box) */
 /* the line sits above the speakers' heads (heads are lifted by the camera push, hence the vw/dvh terms) */
 @keyframes rl-fade{from{opacity:0}}
-.off{display:grid;justify-items:center;gap:10px;text-align:center;padding:22px;color:#1599d6;font-weight:600}
+.off{display:grid;justify-items:center;gap:10px;text-align:center;padding:22px;color:#111214;font-weight:600}
 .off.full{min-height:58svh;align-content:center}.off span{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#e3f4fd;font-size:34px}.off p{margin:0;max-width:22ch}
 .ix{z-index:9999!important}
 
@@ -123,8 +123,8 @@ body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
 .site .ba .ba-stage{padding:0;overflow:hidden;display:flex;flex-direction:column;container-type:inline-size;content-visibility:auto;contain-intrinsic-size:auto 430px}
 .site .ba .ba-stage .ba-frame{border-radius:0;box-shadow:none}
 .site .ba .ba-stage .ba-img{aspect-ratio:4/3;border-radius:0;background:#e9f1f6}
-.site .ba .ba-stage .ba-tag{top:auto;bottom:12px;padding:4px 11px;border-radius:8px;background:#0b1f28b8;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:600}
-.site .ba .ba-stage .ba-tag.ba-a{left:12px;background:#1599d6e6}.site .ba .ba-stage .ba-tag.ba-b{right:12px}
+.site .ba .ba-stage .ba-tag{top:auto;bottom:12px;padding:4px 11px;border-radius:8px;background:#111214;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:600}
+.site .ba .ba-stage .ba-tag.ba-a{left:12px;background:#111214;color:#fff}.site .ba .ba-stage .ba-tag.ba-b{right:12px}
 .site .ba .ba-stage .ba-line{width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #0b1f2818}
 .site .ba .ba-stage .ba-line b{width:38px;height:38px;margin:-19px 0 0 -19px;background:#fff;box-shadow:0 2px 10px #0b1f2842,0 0 0 1px #0b1f2814}
 .site .ba .ba-stage .ba-line b::before{border-right-color:var(--deep)}.site .ba .ba-stage .ba-line b::after{border-left-color:var(--deep)}
@@ -148,7 +148,7 @@ body main .fault .f-info>.card+.card{border-top:1px solid var(--line)!important}
 
 /* desktop notice: plain text only, no card, nothing drawn */
 .gate{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px;text-align:center;background:#fff}
-.gate h1{margin:0;font-size:32px;line-height:1.5;color:var(--ink,#0b3047)}
+.gate h1{margin:0;font-size:32px;line-height:1.5;color:var(--ink,#111214)}
 .gate p{margin:0;font-size:18px;line-height:1.9;color:#64707a}
 body .gate button{min-height:48px;margin-top:8px;padding:0 28px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:700 16px Cairo,sans-serif;cursor:pointer}
 /* before/after: the sound button is the first thing on the tab */
