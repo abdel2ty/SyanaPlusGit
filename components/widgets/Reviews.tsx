@@ -7,7 +7,7 @@ import Stars from './Stars';
 export function ReviewStrip() {
   const [list, setList] = useState<any[]>([]);
   useEffect(() => { db.from('reviews').select('id,name,stars,body').eq('approved', true).order('id', { ascending: false }).limit(20).then(({ data }) => setList(data || [])); }, []);
-  if (!list.length) return null;
+  if (!list.length) return <section className="rv"><h2>آراء العملاء</h2><p>لسه مفيش آراء منشورة.</p></section>;
   const avg = list.reduce((t, r) => t + r.stars, 0) / list.length;
   const base = Array.from({ length: Math.ceil(4 / list.length) }, () => list).flat();
   return <section className="rv" aria-label="آراء العملاء"><h2>آراء العملاء <Stars n={Math.round(avg)}/><small>{avg.toFixed(1)}</small></h2>

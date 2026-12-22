@@ -1,12 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { LuSparkles } from 'react-icons/lu';
 
 // [tab index, section, targets (first one found wins), title, text]
 const STEPS: [number, string, string, string, string][] = [
+  [0, 'الرئيسية', '[data-tour=services]', 'كل حاجة من هنا', 'احجز ميعاد أو افحص موبايلك، وشوف إحنا في المحل دلوقتي ولا لأ.'],
   [0, 'الرئيسية', '[data-tour=track]', 'تابع جهازك', 'اكتب رقم الإيصال وهتشوف المرحلة ودورك والتكلفة، والصفحة بتتحدث لوحدها.'],
   [0, 'الرئيسية', '[data-tour=lab]', 'موبايلك من جوه', 'من هنا تفتح المجسم الثري دي وتعرف كل قطعة وظيفتها إيه.'],
-  [0, 'الرئيسية', '[data-tour=more]', 'اختصاراتك', 'عدد الأجهزة في الدور، حساب السعر، أعمالنا، والعنوان.'],
+  [0, 'الرئيسية', '[data-tour=more]', 'أقسام الموقع', 'عدد الأجهزة في الدور، حساب السعر، أعمالنا، والعنوان.'],
   [0, 'الرئيسية', '[data-tour=chips]', 'عطلك إيه؟', 'اختار العطل اللي عندك وهتلاقي شرح ليه.'],
   [1, 'دورك', '.qx-side|.qx', 'مكانك في الدور', 'ضيف رقم إيصالك وهتعرف قدامك كام جهاز.'],
   [1, 'دورك', '.qx-main|.qx', 'الأجهزة اللي في الدور', 'القايمة دي بتوريك الأجهزة بالترتيب ومرحلة كل واحد.'],
@@ -69,8 +71,8 @@ export default function Tour() {
     return () => { clearInterval(id); removeEventListener('keydown', key); };
   }, [at]);
   if (at === -1) return createPortal(<div className="tour ask" role="dialog" aria-modal="true" aria-labelledby="tour-q">
-    <div className="tour-card"><b id="tour-q">أول مرة هنا؟</b><p>جولة على كل أقسام الموقع، {STEPS.length} خطوة، وتقدر توقفها في أي وقت.</p>
-      <footer><button type="button" onClick={end}>لا، شكرًا</button><button key={at} type="button" autoFocus onClick={() => setAt(0)}>ابدأ الجولة</button></footer></div>
+    <div className="tour-card"><span className="tour-badge"><LuSparkles aria-hidden="true"/></span><b id="tour-q">أهلًا بيك في صيانة بلس</b><p>جولة سريعة تعرفك تعمل إيه من هنا، وتقدر توقفها في أي وقت.</p>
+      <footer><button type="button" className="t-skip" onClick={end}>مش دلوقتي</button><button type="button" className="t-next" autoFocus onClick={() => setAt(0)}>يلا نبدأ</button></footer></div>
   </div>, document.body);
   if (at === null) return null;
   const [, section, , title, text] = STEPS[at], last = at === STEPS.length - 1;
@@ -81,9 +83,10 @@ export default function Tour() {
         <s className="shade side" style={{ ...side, transform: `translate3d(calc(${l}px - 100vw),${t}px,0) scaleY(${hh / 100})` }}/><s className="shade side" style={{ transform: `translate3d(${l + w}px,${t}px,0) scaleY(${hh / 100})` }}/>
         <i style={{ top: t, left: l, width: w, height: hh }}/></>; })()}
     <div ref={card} className="tour-card" style={{ top: box?.low ? 14 : `calc(100% - ${h + 14}px)`, bottom: 'auto' }}>
-      <div className="tour-bar" aria-hidden="true"><s style={{ width: `${(at + 1) / STEPS.length * 100}%` }}/></div>
-      <div className="tour-text" key={at} aria-live="polite"><small>{section}</small><b>{title}</b><p>{text}</p></div>
-      <footer><span>{at + 1} من {STEPS.length}</span><button type="button" onClick={end}>تخطي</button>{at > 0 && <button type="button" onClick={() => setAt(at - 1)}>السابق</button>}<button type="button" autoFocus onClick={() => last ? end() : setAt(at + 1)}>{last ? 'تمام' : 'التالي'}</button></footer>
+      <header><small>{section}</small><button type="button" className="t-skip" onClick={end}>تخطي</button></header>
+      <div className="tour-text" key={at} aria-live="polite"><b>{title}</b><p>{text}</p></div>
+      <div className="tour-dots" aria-label={`${at + 1} من ${STEPS.length}`} role="img">{STEPS.map((_, i) => <s key={i} className={i <= at ? 'on' : ''}/>)}</div>
+      <footer>{at > 0 && <button type="button" className="t-prev" onClick={() => setAt(at - 1)}>السابق</button>}<button type="button" className="t-next" autoFocus onClick={() => last ? end() : setAt(at + 1)}>{last ? 'تمام' : 'التالي'}</button></footer>
     </div>
   </div>, document.body);
 }
