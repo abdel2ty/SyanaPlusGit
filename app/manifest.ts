@@ -1,7 +1,7 @@
 export default function manifest() {
   return { id: '/', name: 'صيانة بلس', short_name: 'صيانة بلس', description: 'تابع حالة جهازك ودورك لحظة بلحظة.',
     start_url: '/', scope: '/', display: 'standalone' as const, orientation: 'portrait' as const, dir: 'rtl' as const, lang: 'ar', categories: ['utilities', 'business'],
-    background_color: '#f1f8fc', theme_color: '#f5f7fb',
+    background_color: '#fafcfe', theme_color: '#fafcfe',
     icons: [
       { src: '/icon-192.png?v=4', sizes: '192x192', type: 'image/png', purpose: 'any' as const },
       { src: '/icon-512.png?v=4', sizes: '512x512', type: 'image/png', purpose: 'any' as const },

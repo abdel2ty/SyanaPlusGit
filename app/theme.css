@@ -238,3 +238,13 @@ html body,html body .site,html body .appshell{background:#f1f2f3!important}
 .appshell.site .topbar .tabs .tab:not([aria-current="true"]):hover{background:#eef0f2!important;color:#111214!important}
 }
 @media (min-width:900px){.appshell.site .topbar .tabs .tab[aria-current="true"]{flex-grow:0}}
+
+/* v18: lighter page, flat navigation, tour button on the left */
+html body,html body .site,html body .appshell,.ps{background:#fafcfe!important}
+.site .topbar .tabs,.appshell.site .topbar .tabs,.site .topbar .tabs button[aria-current="true"],.appshell.site .topbar .tabs .tab[aria-current="true"]{box-shadow:none!important}
+.site .topbar .tabs{border:1px solid #e6edf3!important}
+/* white cards keep their edge on the lighter page */
+.site :is(.x-live,.x-start,.card,.tk2-card,[data-tour=more]>*,section:has(>[data-tour=chips]),[data-tour=chips]){border:1px solid #e9eff5!important}
+.site header:has(>.tour-go){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.site header>.tour-go{grid-column:2;grid-row:1/span 2;margin:0}
+.site header:has(>.tour-go)>:is(h1,p){grid-column:1}
