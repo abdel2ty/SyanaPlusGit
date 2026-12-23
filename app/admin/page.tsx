@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LuPiggyBank, LuScale, LuClipboardPlus, LuWrench, LuPackage, LuUsers, LuChartColumn, LuMessageCircle, LuBanknote, LuTrendingUp, LuTrendingDown, LuSmartphone, LuHandCoins, LuTriangleAlert, LuMinus } from 'react-icons/lu';
+import { LuPiggyBank, LuScale, LuClipboardPlus, LuWrench, LuPackage, LuUsers, LuChartColumn, LuMessageCircle, LuBanknote, LuTrendingUp, LuTrendingDown, LuSmartphone, LuCalendarCheck, LuHandCoins, LuTriangleAlert, LuMinus } from 'react-icons/lu';
 import { Loader } from '@/components/ui';
 import { TrendChart, Legend, Donut, HBars, compact, type Series } from '@/components/charts';
 import { db, money, useData, useSoft, AR, total, all, cairoDay, num } from '@/lib/db';
@@ -92,7 +92,7 @@ export default function Dashboard() {
     <header className="ad-head"><div><small>{new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' })}</small><h1>لوحة التحكم</h1></div>
       <Link href="/tickets/new" className="ad-new"><LuClipboardPlus aria-hidden="true"/>استلام جهاز</Link></header>
     <div className="ad-kpis">{([['نصيبي في الفترة', money(mine), true], ['أجهزة مفتوحة', open.length], ['جاهزة للتسليم', ready], ['متأخرة', late.length]] as const).map(([l, v, main]) => <div key={l} className={main ? 'main' : ''}><small>{l}</small><b><bdi>{v}</bdi></b></div>)}</div>
-    <nav className="ad-links">{ACTIONS.slice(1).map(([h, n, I]) => <Link key={h} href={h}><I aria-hidden="true"/>{n}</Link>)}<Link href="/manage"><LuMessageCircle aria-hidden="true"/>الحجوزات</Link></nav>
+    <div className="ad-links">{ACTIONS.slice(1).map(([h, n, I]) => <Link key={h} href={h}><i><I aria-hidden="true"/></i><span>{n}</span></Link>)}<Link href="/manage"><i><LuCalendarCheck aria-hidden="true"/></i><span>الحجوزات</span></Link></div>
     <div className="seg3" role="tablist">{['الشغل', 'الحسابات', 'التحليلات'].map((n, i) => <button type="button" role="tab" key={n} aria-selected={view === i} onClick={() => setView(i)}>{n}</button>)}</div>
 
     {view === 0 && <div className="ad-work">

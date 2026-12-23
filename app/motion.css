@@ -240,16 +240,9 @@ html body .site section.px-est{padding:6px 12px 24px!important}.px-est>div:first
 .iss{display:flex;flex-wrap:wrap;gap:6px}html body .site .iss button{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid #dfe6ee;background:#ffffffcc;color:#111214;font:600 .8rem Cairo,sans-serif}
 html body .site .iss button[aria-pressed=true]{background:#111214;border-color:#111214;color:#fff}.iss-none{margin:0;font-size:.82rem;color:#6b7884}
 
-/* glass: soft flat colour shapes behind, frosted surfaces in front */
-html{background:#eef2f6}html body{background:transparent!important}
-body::before,body::after{content:"";position:fixed;z-index:-1;width:62vmax;height:62vmax;border-radius:50%;filter:blur(90px);pointer-events:none}
-body::before{top:-22vmax;right:-26vmax;background:#1b8fd133}body::after{bottom:-26vmax;left:-24vmax;background:#0d16211f}
+/* glass lives on cards and buttons; the page itself stays one flat colour */
+html,html body{background:#e9eef3!important}
 html body .site,html body .appshell{background:transparent!important}
-html body .site :is(.card,.rv li,.so a,.wg-card,.ck-list,.mg article,.mg-stats div),html body .site .cpage section{background:#ffffffa8!important;border-color:#ffffffe6!important;box-shadow:0 8px 28px #0d162114}
-html body .site .topbar .tabs,html body .site dialog.wg{background:#ffffffc4!important;backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border-color:#fff!important}
-html body .site .iss button{background:#fff!important;color:#111214!important;border:1px solid #dfe6ee!important}
-html body .site .iss button[aria-pressed=true]{background:#111214!important;border-color:#111214!important;color:#fff!important}
-
 /* admin: one calm system across every staff screen */
 html body .appshell :is(.panel,.kpi,.net,.ga-card){background:#fff!important;border:1px solid #e5eaf0!important;border-radius:20px!important;box-shadow:0 1px 2px #0d16210d!important}
 html body .appshell :is(input:not([type=checkbox]),select,textarea){border-radius:12px;min-height:46px}
@@ -259,8 +252,6 @@ html body .site .dash.ad{display:grid;grid-template-columns:minmax(0,1fr);gap:14
 html body .site .ad-new{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;background:#111214;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
 .ad-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ad-kpis>div{padding:14px;border-radius:18px;background:#fff;border:1px solid #e5eaf0}
 .ad-kpis .main{grid-column:1/-1;background:#0d1621;border-color:#0d1621;color:#fff}.ad-kpis small{display:block;font-size:.74rem;opacity:.65}.ad-kpis b{font:700 1.5rem Alexandria,Cairo,sans-serif}.ad-kpis .main b{font-size:2.1rem}
-.ad-links{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;position:static!important}
-html body .site .ad-links a{flex:none;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:99px;background:#fff;border:1px solid #e5eaf0;color:#111214;font-size:.82rem;text-decoration:none}
 .ad-work{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}.ad-work .panel{padding:16px;margin:0}
 html body .site .ad-todo{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eef2f5;color:#111214;text-decoration:none}.ad-todo b{color:#b3261e}
 .ad-week{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;gap:6px;margin-top:16px;text-align:center}.ad-week p{display:grid;justify-items:center;margin:0}.ad-week i{width:100%;max-width:22px;border-radius:6px;background:#1b7cb0}.ad-week small{font-size:.6rem;color:#8b96a1}
@@ -274,3 +265,30 @@ html body .site .ad-item{display:grid;grid-template-columns:auto minmax(0,1fr) a
 .fart{width:100%;height:auto;display:block;border-radius:22px}
 html body .appshell .ad-links,html body .site .ad-links{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important}
 html body svg.fart text.fa-t{fill:#fff!important;stroke:none!important}html body svg.fart text.fa-on{fill:#4fc3ff!important;stroke:none!important}html body svg.fart text.fa-dim{fill:#8496a8!important;stroke:none!important}html body svg.fart text.fa-n{fill:#0d1621!important;stroke:none!important}
+
+/* deck: one style for all three, plus a finger that shows the swipe */
+html body .site .dc{background:#ffffffb8!important;color:#111214!important}
+html body .site .dc :is(a,button){background:#111214e0!important;color:#fff!important}
+.deck-hand{position:absolute;z-index:5;left:50%;bottom:44px;display:grid;justify-items:center;gap:2px;pointer-events:none;color:#111214;animation:hand 2.2s cubic-bezier(.45,0,.2,1) infinite}
+.deck-hand svg{width:34px;height:34px;rotate:-12deg}.deck-hand small{font-size:.66rem;font-weight:700;white-space:nowrap}
+@keyframes hand{0%{translate:-90px 0;opacity:0}20%{opacity:1}75%{opacity:1}100%{translate:40px 0;opacity:0}}
+
+/* glass cards */
+html body :is(.site,.appshell) :is(.card,.panel,.kpi,.ga-card,.rv li,.ck-list,.wg-card,.mg article,.mg-stats div,.ad-kpis>div:not(.main),.dc,.qg button,[class*="Home_tile"],[class*="Home_box"],[class*="Home_track"],[class*="Home_lab"]),html body .site .cpage section,html body .site dialog.wg section{
+  background:#ffffff8c!important;border:1px solid #fff!important;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #0d162114,0 10px 30px #0d16211a!important}
+/* glass buttons: light by default, smoked for the main action */
+html body :is(.site,.appshell) :is(.btn,.wg-soft,.services .rate,.ad-chips button,.ad-links a,.mg-chips button,.mg-acts a,.mg-acts button,.bk-hours button,.iss button,.ck-answer .bad){
+  background:#ffffff99!important;color:#111214!important;border:1px solid #fff!important;backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 0 #fff,0 4px 14px #0d16211f!important}
+html body :is(.site,.appshell) :is(.ad-new,.wg-go,.wg .stack .t-btn,.mg-acts .main,.hero-main,.ad-chips button[aria-pressed=true],.mg-chips button[aria-pressed=true],.bk-hours button[aria-pressed=true],.iss button[aria-pressed=true],[class*="estimate_cta"]){
+  background:#111214d9!important;color:#fff!important;border:1px solid #ffffff40!important;backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff40,0 8px 20px #0d162133!important}
+html body .site .wa-cta{background:#178f45e0!important;border:1px solid #ffffff66!important;box-shadow:inset 0 1px 0 #ffffff66,0 10px 24px #178f4540!important}
+
+/* admin shortcuts: icon and label on one line */
+.ad-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body .appshell .ad-links a,html body .site .ad-links a{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:10px;min-height:54px;padding:0 10px;border-radius:16px;text-decoration:none;font-size:.86rem;font-weight:700}
+.ad-links i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#111214;color:#fff}.ad-links i svg{width:17px;height:17px}
+.ad-links span{white-space:nowrap}
+@media(min-width:700px){.ad-links{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1000px){.ad-links{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.dc>*{transition:opacity .3s}.dc:not([data-pos="0"])>*{opacity:0}
+.deck-hand{bottom:78px;left:38%}
+html body .site [class*="Home_feature"]{background:#ffffff8c!important;border:1px solid #fff!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 #fff,0 10px 30px #0d16211a!important}
