@@ -115,7 +115,7 @@ export function Widget({ ask, device, origin, onClose, fault }: { ask: Ask; devi
         {fault && sel === fault.part ? <FaultBody key={sel} d={fault} ask={ask} device={device} /> :
         <div key={sel} className="pl-card2 pl-scroll" aria-live="polite">
           <h3>{part.name}</h3><p>{info.what}</p>
-          {DEEP[sel!] && <><h4>بتشتغل إزاي؟</h4><p>{DEEP[sel!][0]}</p><h4>امتى تقلق؟</h4><p>{DEEP[sel!][1]}</p></>}
+          {DEEP[sel!] && <><h4>بتشتغل إزاي؟</h4><p>{DEEP[sel!][0]}</p><h4>امتى تقلق؟</h4><p>{DEEP[sel!][1]}</p><h4>بنفحصه إزاي؟</h4><p>{DEEP[sel!][2]}</p><h4>حافظ عليه</h4><p>{DEEP[sel!][3]}</p></>}
           <h4>أعطال شائعة</h4><p>{info.faults}</p>
           <h4>هنعمل إيه في الورشة؟</h4><ol>{info.how.map(x => <li key={x}>{x}</li>)}</ol>
           <h4>نصيحة</h4><p>{info.tip}</p>

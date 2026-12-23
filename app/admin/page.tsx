@@ -23,6 +23,7 @@ function Delta({ pct }: { pct: number | null }) {
 
 export default function Dashboard() {
   const [range, setRange] = useState<Range>('30');
+  const [view, setView] = useState(0), [q, setQ] = useState(''), [stage, setStage] = useState(-1);
   const [t] = useData(() => all('repair_tickets', '*'));
   const [i] = useData(() => all('invoices', '*,repair_tickets(brand,model)'));
   const [p] = useData(() => all('payments', 'ticket_id,amount'));
@@ -85,25 +86,29 @@ export default function Dashboard() {
   const week = [6,5,4,3,2,1,0].map(k => { const at = Date.now() - k * 864e5, key = cairoDay(at); return { key, label: new Date(at).toLocaleDateString('ar-EG', { weekday: 'short', timeZone: 'Africa/Cairo' }), n: t.filter((x: any) => day(x.received_at) === key).length }; });
   const top = Math.max(1, ...week.map(d => d.n));
 
-  return <div className="dash wallet">
-    <header className="w-head"><p>أهلًا بيك</p><small>نصيبي الصافي في الفترة</small>
-      <b><bdi>{money(mine)}</bdi></b></header>
-    <div className="w-acts">
-      <Link href="/tickets/new"><i><LuClipboardPlus aria-hidden="true"/></i>استلام</Link>
-      <span aria-hidden="true"/>
-      <Link href="/tickets"><i><LuWrench aria-hidden="true"/></i>الأجهزة</Link>
-    </div>
-    <section className="w-chart"><h2>استلام آخر ٧ أيام</h2><div>{week.map(d => <p key={d.key}><i style={{ height: 24 + d.n / top * 96 }}>{d.n}</i><small>{d.label}</small></p>)}</div></section>
-    <div className="todo">{todo.map(([h, n, l, hot]) => <Link key={l} href={h} className={hot ? 'hot' : ''}><b>{n}</b><span>{l}</span></Link>)}</div>
+  const shown = open.filter((x: any) => (stage < 0 || (GROUPS[stage].statuses as readonly string[]).includes(x.status)) && `${num(x)} ${x.brand} ${x.model}`.toLowerCase().includes(q.trim().toLowerCase()));
 
-    <div className="dash-grid">
-    <section className="panel open-panel"><h3 aria-level={2}>الأجهزة المفتوحة ({open.length})</h3>{!open.length && <p>مفيش أجهزة مفتوحة.</p>}
-      <div className="open-list">{open.map((x: any) => { const g = groupOf(x.status), isLate = x.expected_at && Date.parse(x.expected_at) < Date.now(), age = Math.floor((Date.now() - Date.parse(x.received_at)) / 864e5);
-        return <Link className="oitem" key={x.id} href={'/tickets/' + x.id}><span className="num" style={{ background: g?.color + '33' }}>{num(x)}</span>
-          <span><b><bdi>{x.brand} {x.model}</bdi></b><small>{isLate ? 'متأخر عن الموعد' : NEXT[x.status]}</small></span>
-          <span className="st"><span className="chip" style={{ borderColor: g?.color }}><i style={{ background: g?.color }}/>{AR[x.status]}</span><small>{age ? `منذ ${age} يوم` : 'النهارده'}</small></span></Link>; })}</div></section>
+  return <div className="dash ad">
+    <header className="ad-head"><div><small>{new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' })}</small><h1>لوحة التحكم</h1></div>
+      <Link href="/tickets/new" className="ad-new"><LuClipboardPlus aria-hidden="true"/>استلام جهاز</Link></header>
+    <div className="ad-kpis">{([['نصيبي في الفترة', money(mine), true], ['أجهزة مفتوحة', open.length], ['جاهزة للتسليم', ready], ['متأخرة', late.length]] as const).map(([l, v, main]) => <div key={l} className={main ? 'main' : ''}><small>{l}</small><b><bdi>{v}</bdi></b></div>)}</div>
+    <nav className="ad-links">{ACTIONS.slice(1).map(([h, n, I]) => <Link key={h} href={h}><I aria-hidden="true"/>{n}</Link>)}<Link href="/manage"><LuMessageCircle aria-hidden="true"/>الحجوزات</Link></nav>
+    <div className="seg3" role="tablist">{['الشغل', 'الحسابات', 'التحليلات'].map((n, i) => <button type="button" role="tab" key={n} aria-selected={view === i} onClick={() => setView(i)}>{n}</button>)}</div>
 
-    <div className="acct cq">
+    {view === 0 && <div className="ad-work">
+      <section className="panel"><h3 aria-level={2}>محتاج منك</h3>{!todo.filter(x => x[3]).length && <p>كله تمام، مفيش حاجة مستنياك.</p>}
+        {todo.filter(x => x[3]).map(([h, n, l]) => <Link key={l} href={h} className="ad-todo"><span>{l}</span><b>{n}</b></Link>)}
+        <div className="ad-week" aria-label="استلام آخر ٧ أيام">{week.map(d => <p key={d.key}><i style={{ height: 4 + d.n / top * 44 }}/><small>{d.label}</small></p>)}</div></section>
+      <section className="panel"><h3 aria-level={2}>الأجهزة المفتوحة</h3>
+        <input className="ad-search" value={q} onChange={e => setQ(e.target.value)} placeholder="دوّر برقم الإيصال أو الموديل" aria-label="دوّر في الأجهزة"/>
+        <div className="ad-chips">{['الكل', ...GROUPS.map(g => g.label)].map((n, i) => <button type="button" key={n} aria-pressed={stage === i - 1} onClick={() => setStage(i - 1)}>{n}</button>)}</div>
+        {!shown.length && <p>مفيش أجهزة هنا.</p>}
+        <div className="open-list">{shown.map((x: any) => { const g = groupOf(x.status), isLate = x.expected_at && Date.parse(x.expected_at) < Date.now(), age = Math.floor((Date.now() - Date.parse(x.received_at)) / 864e5);
+          return <Link className="ad-item" key={x.id} href={'/tickets/' + x.id}><span className="num">{num(x)}</span>
+            <span><b><bdi>{x.brand} {x.model}</bdi></b><small className={isLate ? 'late' : ''}>{isLate ? 'متأخر عن الموعد' : NEXT[x.status]}</small></span>
+            <span><em style={{ background: g?.color + '26' }}>{AR[x.status]}</em><small>{age ? `من ${age} يوم` : 'النهارده'}</small></span></Link>; })}</div></section></div>}
+
+    {view === 1 && <div className="acct cq">
     <div className="dash-sub"><h2>الحسابات</h2><div className="seg" role="group" aria-label="الفترة">{RANGES.map(([k, n]) => <button key={k} type="button" aria-pressed={range === k} onClick={() => setRange(k)}>{n}</button>)}</div></div>
     <section className={'net ' + tone}>
       <div><small>نصيبي الصافي في الفترة</small><b><bdi>{money(mine)}</bdi></b><span className="net-v">{verdict}</span></div>
@@ -133,6 +138,8 @@ export default function Dashboard() {
       {warrInv.length > 0 && <p className="loss-n">شغل ضمان اتسلّم في الفترة: <bdi>{warrInv.length}</bdi> جهاز، تكلفته <bdi>{money(warrCost)}</bdi> (من غير إيراد عليه).</p>}
       {wasted > 0 && <p className="loss-n">قطع اتصرفت على أجهزة اتلغت: <bdi>{money(wasted)}</bdi> (مش داخلة في الربح فوق).</p>}</section>}
 
+    </div>}
+    {view === 2 && <div className="acct cq">
     <div className="panels">
       <section className="panel span2"><h3>الإيراد والربح</h3><Legend series={MONEY}/><TrendChart data={money_by_time} series={MONEY} unit="ج.م"/></section>
       <section className="panel"><h3>الأجهزة المفتوحة حسب المرحلة</h3><Donut slices={slices} center="جهاز مفتوح"/></section>
@@ -143,7 +150,6 @@ export default function Dashboard() {
       {askRows.length > 0 && <section className="panel"><h3>بيسألوا عن سعر إيه (٣٠ يوم)</h3><HBars rows={askRows} color="#1b1c1f" format={(n: number) => String(n)}/></section>}
       {low.length > 0 && <section className="panel"><h3>نواقص المخزن</h3>{low.map((x: any) => <p key={x.id} className="low"><LuTriangleAlert aria-hidden="true"/><bdi>{x.name}</bdi>: المتاح <bdi>{x.qty}</bdi></p>)}</section>}
     </div>
-    </div>
-    </div>
+    </div>}
   </div>;
 }

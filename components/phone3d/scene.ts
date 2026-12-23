@@ -4,6 +4,9 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { PARTS, W, H, Lines, SOLIDS, rrectPts, type PartDef, type Solid } from './model';
+import { addDetail } from './detail';
+import { PARTS as ALL } from './model';
+ALL.forEach(addDetail);
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildMat, SEAT, MAT_W, MAT_D, MAT_TOP } from './matModel';
 

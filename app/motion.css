@@ -249,3 +249,28 @@ html body .site :is(.card,.rv li,.so a,.wg-card,.ck-list,.mg article,.mg-stats d
 html body .site .topbar .tabs,html body .site dialog.wg{background:#ffffffc4!important;backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border-color:#fff!important}
 html body .site .iss button{background:#fff!important;color:#111214!important;border:1px solid #dfe6ee!important}
 html body .site .iss button[aria-pressed=true]{background:#111214!important;border-color:#111214!important;color:#fff!important}
+
+/* admin: one calm system across every staff screen */
+html body .appshell :is(.panel,.kpi,.net,.ga-card){background:#fff!important;border:1px solid #e5eaf0!important;border-radius:20px!important;box-shadow:0 1px 2px #0d16210d!important}
+html body .appshell :is(input:not([type=checkbox]),select,textarea){border-radius:12px;min-height:46px}
+html body .appshell .panel h3{font-size:1rem;margin:0 0 12px}
+html body .site .dash.ad{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;max-width:1100px;margin-inline:auto}
+.ad-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.ad-head h1{margin:0;font-size:1.45rem}.ad-head small{color:#6b7884}
+html body .site .ad-new{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;background:#111214;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.ad-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ad-kpis>div{padding:14px;border-radius:18px;background:#fff;border:1px solid #e5eaf0}
+.ad-kpis .main{grid-column:1/-1;background:#0d1621;border-color:#0d1621;color:#fff}.ad-kpis small{display:block;font-size:.74rem;opacity:.65}.ad-kpis b{font:700 1.5rem Alexandria,Cairo,sans-serif}.ad-kpis .main b{font-size:2.1rem}
+.ad-links{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;position:static!important}
+html body .site .ad-links a{flex:none;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:99px;background:#fff;border:1px solid #e5eaf0;color:#111214;font-size:.82rem;text-decoration:none}
+.ad-work{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}.ad-work .panel{padding:16px;margin:0}
+html body .site .ad-todo{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eef2f5;color:#111214;text-decoration:none}.ad-todo b{color:#b3261e}
+.ad-week{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;gap:6px;margin-top:16px;text-align:center}.ad-week p{display:grid;justify-items:center;margin:0}.ad-week i{width:100%;max-width:22px;border-radius:6px;background:#1b7cb0}.ad-week small{font-size:.6rem;color:#8b96a1}
+.ad-search{width:100%;box-sizing:border-box;border:1px solid #e1e7ed;padding:0 12px;font:inherit;background:#f6f8fa}
+.ad-chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0}html body .site .ad-chips button{flex:none;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid #e1e7ed;background:#fff;color:#111214;font:600 .78rem Cairo,sans-serif}
+html body .site .ad-chips button[aria-pressed=true]{background:#111214;color:#fff}
+html body .site .ad-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #eef2f5;color:#111214;text-decoration:none}
+.ad-item .num{min-width:42px;padding:8px 4px;border-radius:12px;background:#f1f5f8;text-align:center;font-weight:700;font-size:.8rem}.ad-item small{display:block;font-size:.72rem;color:#6b7884}.ad-item small.late{color:#b3261e}
+.ad-item>span:last-child{text-align:end}.ad-item em{font-style:normal;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px}
+@media(min-width:900px){.ad-kpis{grid-template-columns:2fr 1fr 1fr 1fr}.ad-kpis .main{grid-column:auto}.ad-work{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
+.fart{width:100%;height:auto;display:block;border-radius:22px}
+html body .appshell .ad-links,html body .site .ad-links{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important}
+html body svg.fart text.fa-t{fill:#fff!important;stroke:none!important}html body svg.fart text.fa-on{fill:#4fc3ff!important;stroke:none!important}html body svg.fart text.fa-dim{fill:#8496a8!important;stroke:none!important}html body svg.fart text.fa-n{fill:#0d1621!important;stroke:none!important}
