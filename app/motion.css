@@ -119,10 +119,20 @@ html body .site .so a{background:none!important;border:0!important;box-shadow:no
 html body .site .so a svg{color:#111214!important;opacity:1!important;background:none!important}html body .site .so a:hover svg{color:#1b7cb0!important}
 html body .site .so a svg path{color:inherit!important;fill:currentColor!important}
 
-/* photo headers: one flat tint over the picture keeps the text readable */
-html body .site header.hero.photo{background-color:#0d1621!important;background-size:cover!important;background-position:center!important;box-shadow:inset 0 0 0 999px #0d162199!important;min-height:300px;align-content:end}
-html body .site header.hero.photo p,html body .site header.hero.photo .hero-tour{color:#fff}
-html body .site header.hero.top{margin:0;min-height:170px;align-content:end}html body .site header.hero.top.photo{min-height:260px}
+/* photo headers: the picture starts at the very top of the screen and fades into the page.
+   No ancestor is positioned, so top/left/right refer to the page itself. */
+html body .site header.hero.photo,html body .site header.hero.top.photo{background:none!important;box-shadow:none!important;border-radius:0!important;margin:0;min-height:0;padding:270px 4px 4px!important;color:#111214!important}
+html body .site header.hero.photo::before{content:"";position:absolute;top:0;left:0;right:0;height:390px;z-index:0;background:var(--photo) center/cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);pointer-events:none}
+html body .site header.hero.photo>*{position:relative;z-index:1}
+html body .site header.hero.photo h1{color:#111214!important}
+html body .site header.hero.photo p{color:#3d4955!important}
+html body .site header.hero.photo button{background:#fff;border-color:#d5dce3;color:#111214}
+html body .site header.hero.photo .hero-main{background:#111214;border-color:#111214;color:#fff}
+html body .site header.hero.photo .hero-tour{background:none;border:0;color:#14628c}
+html body .site header.hero.photo .live{background:#fff;color:#111214}
+html body:has(header.hero.photo) .site .topbar :is(.brandmark,.inst){position:relative;z-index:2}
+html body:has(header.hero.photo) .site .topbar .brandmark{background:#fff!important;border-radius:14px!important;padding:6px 10px!important}
+html body .site header.hero.top{margin:0;min-height:170px;align-content:end}
 .where{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px}.where p{margin:0;font-size:.88rem;color:#4a5663}
 html body .site .where a{flex:none;color:#14628c!important;font-weight:700;white-space:nowrap;padding:10px 0}
 .so{justify-content:center}
@@ -148,4 +158,3 @@ html body .site .where a{flex:none;color:#14628c!important;font-weight:700;white
 .mg-acts .danger{flex:1;background:#b3261e;border-color:#b3261e;color:#fff}
 .mg-retry{min-height:44px;padding:0 22px;border:0;border-radius:12px;background:#111214;color:#fff}
 html body .site .stars,html body .site .stars.pick,html body .site dialog.wg .stars{background:none!important;box-shadow:none!important;border:0!important}
-html body .site header.hero.photo{background-image:var(--photo)!important}
