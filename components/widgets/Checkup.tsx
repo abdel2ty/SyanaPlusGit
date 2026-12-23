@@ -61,19 +61,19 @@ export default function Checkup() {
   const report = 'فحصت موبايلي من الموقع:\n' + TESTS.filter(x => x[0] in result).map(x => `${x[1]}: ${result[x[0]] ? 'سليم' : 'فيه مشكلة'}`).join('\n');
   const found = FAQ.filter(([a, b]) => (a + b).includes(q.trim()));
   const answer = (ok: boolean) => { setResult({ ...result, [TESTS[open!][0]]: ok }); show(null); };
-  const test = open === null ? null : TESTS[open], Icon = test?.[3];
+  const test = open === null ? null : TESTS[open];
 
   return <>
     <div className="seg3" role="tablist">{['الاختبارات', 'رقم IMEI', 'أسئلة شائعة'].map((n, i) => <button type="button" role="tab" key={n} aria-selected={tab === i} onClick={() => { setTab(i); show(null); }}>{n}</button>)}</div>
     {tab === 0 && !test && <>
       <div className="ck-top"><div className="ck-ring" style={{ '--p': done / TESTS.length * 100 } as React.CSSProperties}><b>{done}/{TESTS.length}</b></div>
         <div><h3>{!done ? 'ابدأ الفحص' : good === done ? 'كله تمام لحد دلوقتي' : `${done - good} محتاج كشف`}</h3><p>اختار اختبار من القايمة.</p></div></div>
-      <ul className="ck-list">{TESTS.map(([k, name, hint, I], i) => <li key={k}><button type="button" onClick={() => show(i)}><I aria-hidden="true"/><span><b>{name}</b><small>{hint}</small></span>
+      <ul className="ck-list">{TESTS.map(([k, name, hint], i) => <li key={k}><button type="button" onClick={() => show(i)}><span><b>{name}</b><small>{hint}</small></span>
         {k in result ? <em className={result[k] ? 'ok' : 'bad'}>{result[k] ? 'سليم' : 'مشكلة'}</em> : <LuChevronLeft aria-hidden="true"/>}</button></li>)}</ul>
       {done > 0 && <a className="wg-go" href={wa(shop.whatsapp, report)} target="_blank" rel="noreferrer">ابعت التقرير على واتساب</a>}</>}
     {tab === 0 && test && <div className="ck-test">
       <button type="button" className="wg-back" onClick={() => show(null)}><LuChevronRight aria-hidden="true"/>كل الاختبارات</button>
-      {Icon && <Icon className="ck-icon" aria-hidden="true"/>}<h3>{test[1]}</h3><p>{test[4]}</p>
+      <h3>{test[1]}</h3><p>{test[4]}</p>
       <div className="ck-act">
         {test[0] === 'screen' && <button type="button" className="wg-soft" onClick={() => { setColor(0); setFull('screen'); }}>ابدأ على الشاشة كلها</button>}
         {test[0] === 'touch' && <button type="button" className="wg-soft" onClick={() => { setTouch(new Set()); setFull('touch'); }}>ابدأ على الشاشة كلها</button>}

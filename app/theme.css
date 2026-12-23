@@ -69,8 +69,8 @@ html,body{overflow-x:clip}
 
 /* Light glass: the finance-app layout language in daylight */
 :root,body,.site,.app{color-scheme:light}
-html body,html body .site,html body .appshell{background:radial-gradient(700px 500px at 80% 0,#e3f2fc,transparent),#f3f4f6!important;background-attachment:fixed!important}
-:is(.panel,.card,.tk2-card,.fold,.kpi,.w-head,.w-chart,.x-start,.x-live){background:linear-gradient(145deg,#ffffffee,#ffffff99)!important;border:1px solid #fff!important;border-radius:22px!important;box-shadow:0 8px 28px #15253412!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+html body,html body .site,html body .appshell{background:#f5f8fa!important;background-attachment:fixed!important}
+:is(.panel,.card,.tk2-card,.fold,.kpi,.w-head,.w-chart,.x-start,.x-live){background:#fff!important;border:1px solid #fff!important;border-radius:22px!important;box-shadow:0 8px 28px #15253412!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .w-head b{color:var(--ink)}
 .w-chart i{width:8px;margin-inline:auto;padding:0;border-radius:9px;background:#15253433;font-size:0}.w-chart p:last-child i{background:var(--ink)}
 .x-ring{background:conic-gradient(var(--ink) calc(var(--p)*1%),#15253414 0)}
@@ -112,7 +112,7 @@ svg[viewBox="0 0 448 512"],svg[viewBox="0 0 448 512"] path{color:#fff!important;
 .wk-split img.wk-after{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;clip-path:none!important}
 .wk-split img.wk-before{position:absolute;inset:8px 8px auto auto;width:36%!important;height:auto!important;aspect-ratio:1;object-fit:cover;clip-path:none!important;border-radius:50%;border:3px solid #fff;z-index:1}
 .wk-split::before,.wk-split::after{content:none!important}
-.wk-grid .wk-name{position:absolute;inset:auto 0 0;padding:30px 12px 10px!important;background:linear-gradient(#0000,#000d)!important;color:#fff!important;font-size:.86rem;z-index:2}
+.wk-grid .wk-name{position:absolute;inset:auto 0 0;padding:30px 12px 10px!important;background:#000a!important;color:#fff!important;font-size:.86rem;z-index:2}
 /* inside a work: tight */
 .wv-body{padding:8px 10px!important}.wv-in{gap:8px!important;padding:0!important}
 .wv :is(section,.wv-head){padding:10px 12px!important;margin:0!important;border-radius:14px!important}
@@ -134,7 +134,7 @@ svg[viewBox="0 0 448 512"],svg[viewBox="0 0 448 512"] path{color:#fff!important;
 /* WhatsApp is green */
 :is(a,button):has(svg[viewBox="0 0 448 512"]){background:#1a9e4b!important;border-color:#1a9e4b!important}
 /* dark cards get depth: dot grid plus a blue light */
-.site .phero,.w-head{background:radial-gradient(260px 160px at 0 0,#1b8fd166,transparent 70%),radial-gradient(#ffffff17 1px,transparent 1.5px) 0 0/14px 14px,linear-gradient(135deg,#23262c,#0e0f11)!important}
+.site .phero,.w-head{background:#e6f3fc!important}
 /* settings fields: normal height */
 :is(.panel,.card,.fold) label :is(select,input:not([type=checkbox]):not([type=radio])){flex:none!important;height:48px!important;min-height:0!important;width:100%}
 .site .topbar .tabs,.appshell .topbar .tabs{padding-inline:22px!important}

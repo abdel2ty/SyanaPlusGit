@@ -16,11 +16,11 @@ export function ReviewStrip() {
 }
 
 export default function ReviewForm() {
-  const [stars, setStars] = useState(5), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false);
+  const [stars, setStars] = useState(0), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false);
   const send = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); const form = e.currentTarget, f = new FormData(form); setBusy(true);
+    e.preventDefault(); if (!stars) return setMsg('اختار عدد النجوم الأول.'); const form = e.currentTarget, f = new FormData(form); setBusy(true);
     const { error } = await db.rpc('add_review', { p_name: f.get('name'), p_stars: stars, p_body: f.get('body') });
-    setBusy(false); if (!error) form.reset(); setMsg(error ? 'التقييم متبعتش، جرّب تاني.' : 'شكرًا، تقييمك هيظهر بعد المراجعة.');
+    setBusy(false); if (!error) { form.reset(); setStars(0); } setMsg(error ? 'التقييم متبعتش، جرّب تاني.' : 'شكرًا، تقييمك هيظهر بعد المراجعة.');
   };
   return <section><form onSubmit={send} className="stack"><Stars n={stars} onPick={setStars}/>
     <input name="name" placeholder="اسمك" aria-label="اسمك" required minLength={2} maxLength={40}/>

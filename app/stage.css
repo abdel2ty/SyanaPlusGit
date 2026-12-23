@@ -6,7 +6,7 @@ html.in-phone{scrollbar-width:none}
 html.in-phone::-webkit-scrollbar{display:none}
 html.in-phone body{overscroll-behavior:none}
 
-.ps{position:fixed;inset:0;z-index:20;overflow:hidden;background:radial-gradient(1100px 760px at 50% 38%,#fff 0,#eaf4fa 55%,#d3e6f1 100%);color:#111214;font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;-webkit-user-select:none;user-select:none}
+.ps{position:fixed;inset:0;z-index:20;overflow:hidden;background:#eaf4fa;color:#111214;font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;-webkit-user-select:none;user-select:none}
 .ps-fit{position:absolute;left:50%;top:calc(50% - 26px);width:456px;height:958px;margin:-479px 0 0 -228px;transform:scale(var(--s,1))}
 .ps-cam{position:absolute;inset:0;perspective:2400px;cursor:grab;touch-action:none}
 .ps-cam:active{cursor:grabbing}

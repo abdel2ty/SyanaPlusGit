@@ -13,7 +13,7 @@ export function LiveStatus() {
   const [b, set] = useState<{ present: boolean; working: number } | null>(null);
   useEffect(() => { db.rpc('booking_board').then(({ data }) => data && set(data as any)); }, []);
   if (!b) return null;
-  return <span className="live"><i className={b.present ? '' : 'off'}/>{!b.present ? 'مش في المحل دلوقتي' : b.working ? `في المحل وشغالين على ${b.working}` : 'في المحل ومتاحين'}</span>;
+  return <span className="live">{!b.present ? 'مش في المحل دلوقتي' : b.working ? `في المحل وشغالين على ${b.working}` : 'في المحل ومتاحين'}</span>;
 }
 
 export default function Services() {

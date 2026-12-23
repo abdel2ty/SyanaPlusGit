@@ -981,13 +981,13 @@ section.tk2{background:none;border:0;box-shadow:none;border-radius:0}
 .ba-done{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .ba-done li{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--deep);font-size:13px;font-weight:600;line-height:1.6}.ba-done svg{flex:none;width:15px;height:15px;color:var(--accent)}
 .pl-card2 .ba-done{margin:6px 0 4px}.pl-card2 .ba-done li{background:#fff;border:1px solid var(--line)}
-.ba-vstage{background:radial-gradient(120% 90% at 50% 0,var(--mat-2),var(--mat) 70%)}
+.ba-vstage{background:var(--mat)}
 .ba-vwrap{position:absolute;inset:calc(64px + env(safe-area-inset-top)) 12px 40px;display:grid}
 
 /* fade-out of the caption when the voice is done */
 @keyframes plOut{to{opacity:0;transform:translateY(6px)}}
 /* final touch on a job card: a mat-colour edge on top, a soft divider before the report */
-.ba-stage::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--accent),var(--mat-2));z-index:5}
+.ba-stage::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--accent);z-index:5}
 .ba-stage{padding-top:14px}
 .ba-frame{box-shadow:inset 0 0 0 1px var(--line)}
 .ba-rep{margin-top:4px;border-top:1px dashed var(--line);padding-top:12px}
