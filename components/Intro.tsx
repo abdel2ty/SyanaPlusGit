@@ -12,7 +12,7 @@ export default function Intro() {
     if (top && Math.min(screen.width, screen.height) >= 600) { setStep(2); return; }
     // With reduced motion there is nothing to watch, so the intro leaves almost at once.
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const a = setTimeout(lift, calm ? 150 : 2200), b = setTimeout(() => setStep(2), calm ? 450 : 3300);
+    const a = setTimeout(lift, calm ? 150 : 700), b = setTimeout(() => setStep(2), calm ? 450 : 1100);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, []);
   if (start !== '/' || step === 2) return null;

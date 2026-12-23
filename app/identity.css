@@ -1,0 +1,44 @@
+/* Job-ticket identity: flat work surfaces, a numbered stub per device, a status lamp (colour + shape + text). */
+html body,html body .site,html body .app{
+ --ink:#17191c!important;--mute:#545b64!important;--line:#cfd4da!important;--bg:#eceef0!important;--surface:#fff;
+ --accent:#17191c!important;--accent-text:#17191c!important;--soft:#e4e7ea!important;--ring:#1f5fbf!important;
+ --r-row:6px;--r-panel:10px}
+html body{background:var(--bg)!important;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif!important}
+html body :is(h1,h2,h3,.num,button,input,select,textarea){font-family:'IBM Plex Sans Arabic',system-ui,sans-serif!important}
+html body :is(bdi,.num,b){font-variant-numeric:tabular-nums}
+
+/* panels: one hairline, no shadow, no blur */
+html body :is(.card,.panel,.kpi,.fold,.next,.net,.grp,.tk2-card,.auth-card,.mg article,.ga-card,.ad-kpis>div,.lossbox){
+ background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r-panel)!important;box-shadow:none!important;backdrop-filter:none!important}
+/* the one thing to do now carries the heavy rule */
+html body .next{border:2px solid var(--ink)!important}
+html body .fold>summary{min-height:44px}
+
+/* device rows: a ticket stub torn along a perforation */
+html body :is(.trow,.ad-item){background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r-row)!important;
+ box-shadow:none!important;backdrop-filter:none!important;min-height:64px;gap:12px;transition:transform .1s}
+html body :is(.trow,.ad-item):active{transform:scale(.99)}
+html body :is(.trow,.ad-item)>.num{align-self:stretch;display:grid;place-content:center;min-width:52px;border-radius:0!important;
+ background:transparent!important;border-inline-end:2px dashed var(--line);font-size:1.3rem;font-weight:600;color:var(--ink)}
+html body .appshell :is(.list-page,.open-list){gap:6px}
+
+/* status lamps: shape differs per stage, so colour is never the only cue */
+[data-g]{--lamp:#5d6673}[data-g=check]{--lamp:#a45f00}[data-g=work]{--lamp:#1f5fbf}[data-g=ready]{--lamp:#137a45}[data-g=cancelled]{--lamp:#b3261e}
+html body [data-g] .chip{border:0!important;background:transparent!important;font-weight:600;color:var(--ink)}
+html body [data-g] .chip i{width:11px;height:11px;background:var(--lamp)!important;border-radius:50%}
+html body [data-g=wait] .chip i{background:transparent!important;border:2px solid var(--lamp)}
+html body [data-g=work] .chip i{border-radius:2px}
+html body [data-g=ready] .chip i{border-radius:2px;transform:rotate(45deg)}
+html body [data-g] .ad-item em,html body .ad-item[data-g] em{background:transparent!important;border-inline-start:4px solid var(--lamp);padding-inline-start:8px;border-radius:0;font-style:normal;font-weight:600}
+html body .tk-head[data-g]{border-inline-start:6px solid var(--lamp);padding-inline-start:12px}
+
+/* controls: square-shouldered, 44px, visible focus */
+html body :is(.appshell,.tk2,.auth) :is(button,.btn,input:not([type=checkbox],[type=radio],[type=range]),select){min-height:44px;border-radius:var(--r-row)!important}
+html body .appshell .topbar .tabs .tab{border-radius:var(--r-row)!important}
+html body :is(input,select,textarea):not([type=checkbox],[type=radio],[type=range]){background:var(--surface)!important;border:1px solid #868e97!important}
+html body :is(button:not(.ghost,.link,.tab),.btn,.intake-go):disabled{opacity:.45;cursor:not-allowed}
+html body .appshell :is(.seg,.seg3,.ad-chips) button[aria-pressed=true],html body .appshell .seg3 button[aria-selected=true]{background:var(--ink)!important;color:#fff!important}
+html body .site .x-live header button{width:44px!important;height:44px!important;min-width:44px;min-height:44px!important}
+html body .site .phero,html body .w-head{border-radius:var(--r-panel)!important}
+
+@media (prefers-reduced-motion:reduce){html body :is(.trow,.ad-item){transition:none}}

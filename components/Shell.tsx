@@ -62,7 +62,7 @@ export default function Shell({children}:{children:React.ReactNode}) {
       const s = document.documentElement.style; s.setProperty('--vx', e.clientX + 'px'); s.setProperty('--vy', e.clientY + 'px');
       const show = () => svt.call(document, () => new Promise<void>(res => { pend.current = res; router.push(u.pathname + u.search + u.hash); setTimeout(res, 900); }));
       if (!a.closest('.tiles')) return show();
-      router.prefetch(u.pathname); a.classList.add('tapped'); setTimeout(() => { a.classList.remove('tapped'); show(); }, 420);
+      router.prefetch(u.pathname); a.classList.add('tapped'); setTimeout(() => { a.classList.remove('tapped'); show(); }, 90);
     };
     document.addEventListener('click', go, true); return () => document.removeEventListener('click', go, true);
   }, [router, open]);

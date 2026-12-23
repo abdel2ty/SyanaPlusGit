@@ -25,7 +25,7 @@ export default function Tickets() {
     <input className="search" type="search" enterKeyHint="search" aria-label="بحث في الأجهزة" placeholder="ابحث بالرقم أو الاسم أو الموديل" value={q} onChange={e=>setQ(e.target.value)}/>
     <div className="seg" role="group" aria-label="التصفية" ref={seg}>{TABS.map(([k,n]) => <button key={k} type="button" aria-pressed={g===k} onClick={()=>setG(k)}>{n}</button>)}</div>
     {list.map((r:any) => { const c = groupOf(r.status)?.color;
-      return <Link className="trow" key={r.id} href={'/tickets/'+r.id}><span className="num" style={{ background: c ? c+'26' : undefined }}>{num(r)}</span>
+      return <Link className="trow" data-g={groupOf(r.status)?.key ?? r.status} key={r.id} href={'/tickets/'+r.id}><span className="num" style={{ background: c ? c+'26' : undefined }}>{num(r)}</span>
         <span><b><bdi>{r.brand} {r.model}</bdi></b><small><bdi>{r.customers.full_name}</bdi></small><WarrantyBadge t={r} soon={soon} claim={claimed.has(r.id)}/></span>
         <span className="st"><span className="chip" style={{ borderColor: c }}><i style={{ background: c }}/>{AR[r.status]}</span>{isOpen(r.status) && <small>{NEXT[r.status]}</small>}</span></Link>; })}
     {!list.length && <Empty icon={LuWrench} title={q.trim() ? 'مفيش جهاز بالبحث ده' : 'مفيش أجهزة هنا'} sub={q.trim() ? undefined : g==='open' ? 'استلم أول جهاز من زرار «استلام جهاز».' : 'جرّب تغيّر التصفية.'}>

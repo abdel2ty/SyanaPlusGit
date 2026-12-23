@@ -81,7 +81,7 @@ export default function Ticket() {
 
     <div className="tk cq">
       <Link href="/tickets" className="back"><span aria-hidden="true">→ </span>كل الأجهزة</Link>
-      <div className="tk-head"><div><h1><bdi>{t.brand} {t.model}</bdi></h1><p>إيصال {num(t)} · <bdi>{t.customers.full_name}</bdi> · <a href={'tel:'+t.customers.phone}><bdi dir="ltr">{t.customers.phone}</bdi></a></p><p className="cmp">{t.complaint}</p><p className="px-badges"><WarrantyBadge t={t} soon={shop.warranty_soon_days}/></p></div>
+      <div className="tk-head" data-g={g?.key ?? s}><div><h1><bdi>{t.brand} {t.model}</bdi></h1><p>إيصال {num(t)} · <bdi>{t.customers.full_name}</bdi> · <a href={'tel:'+t.customers.phone}><bdi dir="ltr">{t.customers.phone}</bdi></a></p><p className="cmp">{t.complaint}</p><p className="px-badges"><WarrantyBadge t={t} soon={shop.warranty_soon_days}/></p></div>
         <span className="chip" style={{ borderColor: g?.color }}><i style={{ background: g?.color }}/>{AR[s]}</span></div>
       <Steps status={s}/>
 
