@@ -3,13 +3,13 @@ import Link from 'next/link';
 import Services, { LiveStatus, openWidget } from './Services';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { LuChevronLeft } from 'react-icons/lu';
-import { useShop } from '@/lib/shop';
+import { useShop, usePhoto } from '@/lib/shop';
 import s from './Home.module.css';
 
 export default function Home({ count, faults, go, ask, children }: { count: number | null; faults: [string, string, string][]; go: (t: 'faults' | 'queue' | 'work' | 'help') => void; ask: string; children: React.ReactNode }) {
-  const shop = useShop();
+  const shop = useShop(), photo = usePhoto(shop.desk_url);
   return <div className={s.home}>
-    <header className={'hero' + (shop.desk_url ? ' photo' : '')} data-tour="services" style={shop.desk_url ? { '--photo': `url("${shop.desk_url}")` } as React.CSSProperties : undefined}><LiveStatus/>
+    <header className={'hero' + (shop.desk_url ? ' photo' : '')} data-tour="services" style={photo ? { '--photo': `url("${photo}")` } as React.CSSProperties : undefined}><LiveStatus/>
       <h1>صيانة موبايلك،<br/>وانت شايف كل خطوة</h1><p>احجز ميعادك، تابع جهازك، وافحصه بنفسك.</p>
       <div><button type="button" className="hero-main" onClick={() => openWidget(0)}>احجز ميعاد</button><button type="button" onClick={() => openWidget(1)}>افحص موبايلك</button></div>
       <button type="button" className="hero-tour" onClick={() => dispatchEvent(new Event('tour'))}>أول مرة هنا؟ خد جولة</button></header>

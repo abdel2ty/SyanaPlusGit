@@ -82,8 +82,6 @@ dialog.scr>button{display:block;width:100%;height:100%;border:0;border-radius:0}
 .bk-cal button[aria-pressed=true],.bk-hours button[aria-pressed=true]{background:#1b7cb0;border-color:#1b7cb0;color:#fff}.bk-hours button[aria-pressed=true] small{color:#fff}
 
 /* reviews */
-.stars{display:inline-flex;gap:3px}.stars svg{width:15px;height:15px;color:#dbe2e8}.stars svg.on{color:#f5a623}.stars svg,.stars svg *{fill:currentColor!important;stroke:none!important}
-.stars.pick{display:flex;justify-content:center;gap:6px}.stars.pick button{padding:4px;border:0;background:none}.stars.pick svg{width:36px;height:36px}
 .rv h2{display:flex;align-items:center;gap:8px;margin:6px 0 8px;font-size:1rem}
 .rv-win{overflow:hidden;direction:ltr}
 .rv-track{display:flex;width:max-content;animation:rv-run linear infinite}.rv-win:hover .rv-track,.rv-win:active .rv-track,.rv-win:focus .rv-track{animation-play-state:paused}@keyframes rv-run{to{transform:translateX(-50%)}}
@@ -122,7 +120,7 @@ html body .site .so a svg path{color:inherit!important;fill:currentColor!importa
 /* photo headers: the picture starts at the very top of the screen and fades into the page.
    No ancestor is positioned, so top/left/right refer to the page itself. */
 html body .site header.hero.photo,html body .site header.hero.top.photo{background:none!important;box-shadow:none!important;border-radius:0!important;margin:0;min-height:0;padding:270px 4px 4px!important;color:#111214!important}
-html body .site header.hero.photo::before{content:"";position:absolute;top:0;left:0;right:0;height:390px;z-index:0;background:var(--photo) center/cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);pointer-events:none}
+html body .site header.hero.photo::before{content:"";position:absolute;top:0;left:0;right:0;height:390px;z-index:0;background:var(--photo,none) center/cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);pointer-events:none}
 html body .site header.hero.photo>*{position:relative;z-index:1}
 html body .site header.hero.photo h1{color:#111214!important}
 html body .site header.hero.photo p{color:#3d4955!important}
@@ -131,15 +129,11 @@ html body .site header.hero.photo .hero-main{background:#111214;border-color:#11
 html body .site header.hero.photo .hero-tour{background:none;border:0;color:#14628c}
 html body .site header.hero.photo .live{background:#fff;color:#111214}
 html body:has(header.hero.photo) .site .topbar :is(.brandmark,.inst){position:relative;z-index:2}
-html body:has(header.hero.photo) .site .topbar .brandmark{background:#fff!important;border-radius:14px!important;padding:6px 10px!important}
+html body:has(header.hero.photo) .site .topbar .brandmark{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px #fff)}
 html body .site header.hero.top{margin:0;min-height:170px;align-content:end}
-.where{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px}.where p{margin:0;font-size:.88rem;color:#4a5663}
-html body .site .where a{flex:none;color:#14628c!important;font-weight:700;white-space:nowrap;padding:10px 0}
 .so{justify-content:center}
 
 /* stars: nothing moves except the one you tap */
-.stars.pick button,.stars.pick svg{transition:none!important;scale:none!important}
-.stars.pick button:active{scale:none!important}.stars.pick button:active svg{scale:1.18!important}
 
 /* original work cards, refined */
 .site .wk-grid .wk-tile .wk-split{box-shadow:0 1px 0 1px #e1e7ed;border-radius:20px!important}
@@ -158,3 +152,38 @@ html body .site .where a{flex:none;color:#14628c!important;font-weight:700;white
 .mg-acts .danger{flex:1;background:#b3261e;border-color:#b3261e;color:#fff}
 .mg-retry{min-height:44px;padding:0 22px;border:0;border-radius:12px;background:#111214;color:#fff}
 html body .site .stars,html body .site .stars.pick,html body .site dialog.wg .stars{background:none!important;box-shadow:none!important;border:0!important}
+
+html body .site .hero .where{justify-self:end;direction:rtl;display:flex;align-items:center;gap:6px;min-height:36px;color:inherit!important;font-size:.82rem;text-decoration:none}
+.where b{padding-inline-start:8px;border-inline-start:1px solid currentColor;text-decoration:underline;text-underline-offset:3px}
+
+/* stars: no transitions, no scaling */
+.stars,.stars *,html body .site .stars button,html body .site .stars button:active{transition:none!important;animation:none!important;scale:none!important;transform:none!important}
+.stars{display:inline-flex;gap:3px}.stars svg{width:15px;height:15px;color:#cbb892}.stars svg.on{color:#b08a3e}.stars svg,.stars svg *{fill:currentColor!important;stroke:none!important}
+.rate-pick{display:grid;justify-items:center;gap:4px}.rate-pick small{color:#8a6d32;font-weight:600}
+.stars.pick{display:flex;gap:10px}html body .site .stars.pick button{padding:4px;border:0;background:none;box-shadow:none;min-height:0;width:auto}.stars.pick svg{width:32px;height:32px}
+.imei{display:grid;gap:4px;margin:10px 0;font-size:.82rem;font-weight:600}.imei small{font-weight:400;color:#5f7180;min-height:1.2em}
+
+/* work cards: editorial before | after */
+html body .site .wk-grid{gap:18px 10px!important}
+html body .site .wk-grid .wk-tile .wk-split{aspect-ratio:3/4!important;border-radius:6px!important;box-shadow:none;animation:none;background:#111214}
+html body .site .wk-split img.wk-before{inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;box-shadow:none;clip-path:inset(0 50% 0 0)!important}
+html body .site .wk-split img.wk-after{clip-path:none!important}
+html body .site .wk-grid .wk-tile .wk-split::before{content:""!important;position:absolute;inset:0 auto 0 50%;width:1px;background:#fff;z-index:2}
+html body .site .wk-grid .wk-tile .wk-split::after{content:"قبل          بعد"!important;white-space:pre;position:absolute;inset:auto 0 0;z-index:2;direction:ltr;text-align:center;padding:8px 0;background:#000a;color:#fff;font-size:.68rem;letter-spacing:0}
+html body .site .wk-grid .wk-name{text-align:start!important;padding:8px 0 0!important;font-weight:700;font-size:.84rem;border-top:0}
+.pl-card2 h4{margin-top:14px}.pl-card2 p{line-height:1.9}
+
+/* admin before/after: fits any width */
+html body .site .gal-admin{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%}
+html body .site .gal-admin .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;overflow:visible;background:none;border:0;padding:0}
+html body .site .gal-admin .seg button{display:flex;align-items:center;justify-content:space-between;width:100%;min-width:0;margin:0;padding:0 12px;min-height:44px;border:1px solid var(--line);border-radius:12px}
+html body .site .gal-admin .search{max-width:none;width:100%}
+html body .site .gal-admin .ga-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;align-items:stretch}
+html body .site .gal-admin .ga-card{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;margin:0;padding:12px;width:auto}
+html body .site .gal-admin .ga-thumbs{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;height:auto;margin:0;padding:0;border:0;background:none}
+html body .site .gal-admin .ga-thumbs span{position:relative;display:grid;place-items:center;width:100%;height:auto;aspect-ratio:4/3;overflow:hidden;border-radius:12px}
+html body .site .gal-admin .ga-thumbs img{width:100%;height:100%;object-fit:cover}
+html body .site .gal-admin .ga-meta{min-width:0;text-align:start}
+html body .site .gal-admin .ga-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+html body .site .gal-admin .ga-act button{width:100%;margin:0;justify-content:center}
+@media(min-width:700px){html body .site .gal-admin .seg{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -7,6 +7,7 @@ import { LuX, LuRotateCw, LuRefreshCw, LuPlay, LuPause, LuEye, LuEyeOff, LuHand,
 import { PhoneScene, hasWebGL, FIRST_EXPLODE } from './phone3d/scene';
 import { PARTS, LAYERS } from './phone3d/model';
 import { INFO } from './phone3d/info';
+import { DEEP } from './phone3d/deep';
 import { partMsg } from '@/lib/msgs';
 import type { Diag } from '@/lib/diagnosis';
 import FaultBody from './FaultBody';
@@ -114,6 +115,7 @@ export function Widget({ ask, device, origin, onClose, fault }: { ask: Ask; devi
         {fault && sel === fault.part ? <FaultBody key={sel} d={fault} ask={ask} device={device} /> :
         <div key={sel} className="pl-card2 pl-scroll" aria-live="polite">
           <h3>{part.name}</h3><p>{info.what}</p>
+          {DEEP[sel!] && <><h4>بتشتغل إزاي؟</h4><p>{DEEP[sel!][0]}</p><h4>امتى تقلق؟</h4><p>{DEEP[sel!][1]}</p></>}
           <h4>أعطال شائعة</h4><p>{info.faults}</p>
           <h4>هنعمل إيه في الورشة؟</h4><ol>{info.how.map(x => <li key={x}>{x}</li>)}</ol>
           <h4>نصيحة</h4><p>{info.tip}</p>

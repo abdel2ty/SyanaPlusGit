@@ -18,6 +18,22 @@ const FAQ: [string, string][] = [
   ['الموبايل وقع في المية، أعمل إيه؟', 'اقفله فورًا ومتشحنوش، ومتحطوش على حرارة. وديه للصيانة في أسرع وقت.'],
   ['البطارية بتخلص بسرعة', 'شوف أكتر التطبيقات استهلاكًا من الإعدادات. لو البطارية منفوخة أو الموبايل بيسخن جامد، بطّل تستخدمه واعرضه على فني.'],
   ['مش بيشحن', 'جرّب شاحن وكابل تانيين، وبص على فتحة الشحن لو فيها تراب. متدخلش حاجة معدن جواها.'],
+  ['الموبايل سخن جدًا', 'شيله من الشاحن والشمس وشيل الجراب، واقفل التطبيقات التقيلة. لو بيسخن وهو مش مستخدم، لازم يتكشف.'],
+  ['الشاشة اتكسرت وشغالة، ينفع أستنى؟', 'الزجاج المكسور ممكن يدخّل تراب ورطوبة ويعورك. غطيه بلزقة حماية وصلّحه قريب.'],
+  ['الشاشة سودا بس الموبايل بيرن', 'غالبًا العطل في الشاشة أو وصلتها، مش في الجهاز كله. متضغطش عليها وهاته.'],
+  ['اللمس بيشتغل لوحده', 'امسح الشاشة وشيل اللزقة والشاحن وأعد التشغيل. لو لسه، الشاشة أو البوردة محتاجة كشف.'],
+  ['الموبايل بيقفل لوحده', 'ممكن بطارية ضعيفة أو سوفتوير. خد نسخة احتياطية وابعدها للكشف.'],
+  ['معلق على اللوجو', 'جرّب إعادة تشغيل إجباري. متعملش فورمات قبل ما تسأل، عشان صورك.'],
+  ['الشبكة بتقطع', 'جرّب وضع الطيران وارجع، وغيّر مكان الشريحة، وجرّب خط تاني.'],
+  ['الواي فاي أو البلوتوث مش بيفتح', 'أعد ضبط إعدادات الشبكة. لو الزرار رمادي أو مش بيفتح، ممكن يكون عطل في البوردة.'],
+  ['السماعة صوتها واطي', 'نضّف الفتحة بفرشاة ناعمة جافة، وجرّب من غير جراب وبلوتوث.'],
+  ['الكاميرا مغبشة', 'امسح العدسة وشيل لزقة الحماية. لو فيه بخار أو نقطة من جوه، محتاجة فتح.'],
+  ['البصمة أو الوش مش شغالين', 'امسحها وسجلها من الأول. لو الخيار نفسه اختفى بعد وقعة أو مية، محتاج كشف.'],
+  ['هل بياناتي هتتمسح في التصليح؟', 'تغيير القطع غالبًا مش بيمسح حاجة، بس السوفتوير ممكن. خد نسخة احتياطية دايمًا.'],
+  ['أسيب الباسورد؟', 'محتاجينه بس لو هنختبر بعد التصليح. اتفق مع الفني، أو افتح الجهاز بنفسك وقت التسليم.'],
+  ['التصليح هياخد قد إيه؟', 'على حسب العطل وتوفر القطعة. بعد الاستلام تقدر تتابع جهازك برقم الإيصال.'],
+  ['التصليح هيتكلف كام؟', 'جرّب حاسبة السعر في الموقع للتقدير، والسعر النهائي بعد الكشف.'],
+  ['أشحن طول الليل؟', 'الأجهزة الحديثة بتتحكم في الشحن، بس متسيبهاش تحت المخدة أو في حر.'],
   ['قبل ما أسلم الموبايل للصيانة', 'خد نسخة احتياطية من صورك وأرقامك، وشيل الخط والميموري.'],
   ['الموبايل بطيء', 'فضّي مساحة، وامسح التطبيقات اللي مش بتستخدمها، وحدّث النظام، وأعد التشغيل.'],
 ];
@@ -28,7 +44,7 @@ export default function Checkup() {
   const shop = useShop();
   const [tab, setTab] = useState(0), [open, setOpen] = useState<number | null>(null), [result, setResult] = useState<Record<string, boolean>>({});
   const [full, setFull] = useState<'screen' | 'touch' | null>(null), [color, setColor] = useState(0), [touch, setTouch] = useState<Set<number>>(new Set());
-  const [note, setNote] = useState(''), [level, setLevel] = useState(0), [cam, setCam] = useState<MediaStream | null>(null), [imei, setImei] = useState(''), [q, setQ] = useState('');
+  const [note, setNote] = useState(''), [level, setLevel] = useState(0), [cam, setCam] = useState<MediaStream | null>(null), [imeis, setImeis] = useState(['', '']), [q, setQ] = useState('');
   const video = useRef<HTMLVideoElement>(null), screen = useRef<HTMLDialogElement>(null), stop = useRef<() => void>(() => {}), run = useRef(0);
   useEffect(() => () => { run.current++; stop.current(); }, []);
   useEffect(() => { if (video.current) video.current.srcObject = cam; }, [cam]);
@@ -87,9 +103,10 @@ export default function Checkup() {
       {cam && <video className="ck-cam" ref={video} autoPlay playsInline muted/>}
       <p aria-live="polite">{note}</p>
       <div className="ck-answer"><button type="button" className="ok" onClick={() => answer(true)}>شغال سليم</button><button type="button" className="bad" onClick={() => answer(false)}>فيه مشكلة</button></div></div>}
-    {tab === 1 && <div className="wg-card"><p>اطلب ‎*#06#‎ واكتب الـ 15 رقم. الرقم مش بيتبعت لأي حد.</p>
-      <input inputMode="numeric" dir="ltr" maxLength={15} value={imei} aria-label="رقم IMEI" onChange={e => setImei(e.target.value.replace(/\D/g, ''))}/>
-      <p role="status">{imei.length < 15 ? `${imei.length} من 15` : luhn(imei) ? 'صيغة الرقم سليمة. ده مش معناه إن الجهاز أصلي أو مش مسروق.' : 'الرقم فيه غلطة، راجعه تاني.'}</p></div>}
+    {tab === 1 && <div className="wg-card"><p>اطلب ‎*#06#‎. الأجهزة اللي بتشيل شريحتين ليها رقمين: IMEI1 وIMEI2. اكتب اللي ظاهر عندك، ومفيش حاجة بتتبعت.</p>
+      {imeis.map((v, i) => <label key={i} className="imei">IMEI {i + 1}{i === 1 && ' (لو موجود)'}<input inputMode="numeric" dir="ltr" maxLength={15} value={v} onChange={e => setImeis(imeis.map((x, j) => j === i ? e.target.value.replace(/\D/g, '') : x))}/>
+        <small role="status">{!v ? '' : v.length < 15 ? `${v.length} من 15` : !luhn(v) ? 'فيه رقم غلط، راجعه.' : i === 1 && v === imeis[0] ? 'نفس الرقم الأول، اكتب التاني.' : 'صيغة الرقم سليمة.'}</small></label>)}
+      <p>صحة الصيغة مش معناها إن الجهاز أصلي أو مش مسروق.</p></div>}
     {tab === 2 && <div className="wg-card"><input value={q} onChange={e => setQ(e.target.value)} placeholder="دوّر، مثال: شحن" aria-label="دوّر في الأسئلة"/>
       {found.map(([a, b]) => <details key={a}><summary>{a}</summary><p>{b}</p></details>)}{!found.length && <p>ملقيناش حاجة، جرّب كلمة تانية.</p>}</div>}
     {full && <dialog ref={screen} className="scr" onClose={e => { e.stopPropagation(); exit(); }}>
