@@ -208,3 +208,4 @@ details::details-content{transition:block-size .35s ease,content-visibility .35s
 @supports (animation-timeline:view()){.wk-grid .wk-tile,.rv,.place{animation:m-rise linear both!important;animation-timeline:view()!important;animation-range:entry 0% entry 60%!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 html body .site .cpage{animation:m-fade .35s ease backwards}
+html body:has(header.hero.photo) .site .topbar .brandmark{filter:drop-shadow(0 0 4px #ffffff73)!important}
