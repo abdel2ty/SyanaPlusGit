@@ -241,7 +241,7 @@ html body .site section.px-est{padding:6px 12px 24px!important}.px-est>div:first
 html body .site .iss button[aria-pressed=true]{background:#111214;border-color:#111214;color:#fff}.iss-none{margin:0;font-size:.82rem;color:#6b7884}
 
 /* glass lives on cards and buttons; the page itself stays one flat colour */
-html,html body{background:#e9eef3!important}
+html,html body{background:#f7f9fb!important}
 html body .site,html body .appshell{background:transparent!important}
 /* admin: one calm system across every staff screen */
 html body .appshell :is(.panel,.kpi,.net,.ga-card){background:#fff!important;border:1px solid #e5eaf0!important;border-radius:20px!important;box-shadow:0 1px 2px #0d16210d!important}
@@ -262,16 +262,12 @@ html body .site .ad-item{display:grid;grid-template-columns:auto minmax(0,1fr) a
 .ad-item .num{min-width:42px;padding:8px 4px;border-radius:12px;background:#f1f5f8;text-align:center;font-weight:700;font-size:.8rem}.ad-item small{display:block;font-size:.72rem;color:#6b7884}.ad-item small.late{color:#b3261e}
 .ad-item>span:last-child{text-align:end}.ad-item em{font-style:normal;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px}
 @media(min-width:900px){.ad-kpis{grid-template-columns:2fr 1fr 1fr 1fr}.ad-kpis .main{grid-column:auto}.ad-work{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
-.fart{width:100%;height:auto;display:block;border-radius:22px}
 html body .appshell .ad-links,html body .site .ad-links{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important}
-html body svg.fart text.fa-t{fill:#fff!important;stroke:none!important}html body svg.fart text.fa-on{fill:#4fc3ff!important;stroke:none!important}html body svg.fart text.fa-dim{fill:#8496a8!important;stroke:none!important}html body svg.fart text.fa-n{fill:#0d1621!important;stroke:none!important}
 
 /* deck: one style for all three, plus a finger that shows the swipe */
 html body .site .dc{background:#ffffffb8!important;color:#111214!important}
 html body .site .dc :is(a,button){background:#111214e0!important;color:#fff!important}
-.deck-hand{position:absolute;z-index:5;left:50%;bottom:44px;display:grid;justify-items:center;gap:2px;pointer-events:none;color:#111214;animation:hand 2.2s cubic-bezier(.45,0,.2,1) infinite}
 .deck-hand svg{width:34px;height:34px;rotate:-12deg}.deck-hand small{font-size:.66rem;font-weight:700;white-space:nowrap}
-@keyframes hand{0%{translate:-90px 0;opacity:0}20%{opacity:1}75%{opacity:1}100%{translate:40px 0;opacity:0}}
 
 /* glass cards */
 html body :is(.site,.appshell) :is(.card,.panel,.kpi,.ga-card,.rv li,.ck-list,.wg-card,.mg article,.mg-stats div,.ad-kpis>div:not(.main),.dc,.qg button,[class*="Home_tile"],[class*="Home_box"],[class*="Home_track"],[class*="Home_lab"]),html body .site .cpage section,html body .site dialog.wg section{
@@ -290,5 +286,35 @@ html body .appshell .ad-links a,html body .site .ad-links a{display:flex!importa
 .ad-links span{white-space:nowrap}
 @media(min-width:700px){.ad-links{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1000px){.ad-links{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .dc>*{transition:opacity .3s}.dc:not([data-pos="0"])>*{opacity:0}
-.deck-hand{bottom:78px;left:38%}
 html body .site [class*="Home_feature"]{background:#ffffff8c!important;border:1px solid #fff!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 #fff,0 10px 30px #0d16211a!important}
+
+/* swipe hint sits under the card; only the fingertip touches its edge */
+.deck-stage{height:262px}.dc{inset:0 0 58px!important}
+.deck-hand{position:absolute;z-index:5;left:14%;bottom:0;display:flex;align-items:center;gap:6px;pointer-events:none;color:#111214;animation:hand 2.2s cubic-bezier(.45,0,.2,1) infinite}
+.deck-hand svg{width:30px;height:30px;rotate:-12deg}.deck-hand small{font-size:.7rem;font-weight:700;white-space:nowrap}
+@keyframes hand{0%{translate:-24px 0;opacity:0}20%{opacity:1}75%{opacity:1}100%{translate:60px 0;opacity:0}}
+
+/* slightly smaller headings */
+html body .site .dc h2{font-size:1.28rem}
+html body :is(.site,.appshell) :is(.phero h1,.phero h2,.cpage h1,header.hero h1,.ad-head h1,.mg h1){font-size:1.3rem!important}
+html body .site [class*="estimate_panel"] h2{font-size:1.12rem!important}
+html body .site [class*="estimate_ticket"] h1{font-size:1rem!important}
+
+/* reviews float free: no box around them */
+html body .site .services,html body .site .services .rv,html body .site .cpage .services section.rv{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important}
+html body .site .rv-win{padding:6px 0 18px}
+
+/* quote card: dark glass with receipt notches in the page colour */
+html body .site [class*="estimate_ticket"]{background:#111317e6!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html body .site [class*="estimate_total"]::before,html body .site [class*="estimate_total"]::after{background:#f7f9fb!important;box-shadow:none!important;border:0!important}
+/* the dark summary card stays dark glass */
+html body .site .ad-kpis>div.main{background:#0d1621e0!important;color:#fff!important;border-color:#ffffff30!important}.ad-kpis>div.main :is(small,b,bdi){color:#fff!important}
+/* receipt: the notches are cut out of the paper, not painted on it */
+html body .site [class*="estimate_ticket"]{background:none!important;padding:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
+html body .site [class*="estimate_ticket"]>:is(h1,div){background-color:#111317!important;margin:0!important}
+html body .site [class*="estimate_ticket"]>h1{padding:18px 16px 12px!important;border-radius:22px 22px 0 0}
+html body .site [class*="estimate_ticket"]>[class*="estimate_rows"]{padding:0 16px 8px!important;--y:100%}
+html body .site [class*="estimate_ticket"]>[class*="estimate_total"]{padding:10px 16px 14px!important;border-radius:0 0 22px 22px;--y:0%}
+html body .site [class*="estimate_ticket"]>:is([class*="estimate_rows"],[class*="estimate_total"]){-webkit-mask:radial-gradient(circle at 0 var(--y),#0000 12px,#000 12.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% var(--y),#0000 12px,#000 12.5px) right/51% 100% no-repeat;mask:radial-gradient(circle at 0 var(--y),#0000 12px,#000 12.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% var(--y),#0000 12px,#000 12.5px) right/51% 100% no-repeat}
+html body .site [class*="estimate_total"]::before,html body .site [class*="estimate_total"]::after{display:none!important}
+.deck-stage{height:252px}.deck-hand{bottom:32px}

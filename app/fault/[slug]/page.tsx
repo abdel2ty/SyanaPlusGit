@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { LuHouse } from 'react-icons/lu';
 import FaultArt from '@/components/phone/scenes';
+import Compare from '@/components/phone/Compare';
 import { FAULTS } from '@/lib/faults';
 import { useShop } from '@/lib/shop';
 import { wa } from '@/lib/db';
@@ -25,6 +26,7 @@ export default function FaultPage() {
     <div className="f-head"><h1>{f.title}</h1><p className="lead">{f.lead}</p></div>
     <div className="f-art">
     <FaultArt kind={f.scene} />
+    <Compare kind={f.scene} />
     <ol className="legend">{f.legend.map((t, i) => <li key={t}><b>{i + 1}</b>{t}</li>)}</ol>
     </div>
     </div>
