@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { LuBatteryLow, LuArrowRight, LuCamera, LuPencil, LuSearch, LuDroplet, LuMic, LuPlugZap, LuPower, LuSettings2, LuSignal, LuSmartphone, LuVibrate, LuVolume2 } from 'react-icons/lu';
 import s from './estimate.module.css';
+import Spin from '@/components/Spin';
+import { ISSUES } from '@/lib/issues';
 import Link from 'next/link';
 import { Logo } from '@/components/ui';
 import { db, wa } from '@/lib/db';
@@ -29,10 +31,12 @@ export default function Estimate() {
     setBusy(false); if (error || !data?.ok) return setErr(true);
     setRes({ ...data, brand: brand.trim(), model: model.trim(), fault }); setTimeout(() => out.current?.focus(), 50);
   };
-  const device = res ? `${res.brand} ${res.model}` : '', ft = res ? diagOf(res.fault)?.title ?? '' : '';
+  const [q, setQ] = useState(''), [issue, setIssue] = useState('');
+  const device = res ? `${res.brand} ${res.model}` : '', ft = res ? [diagOf(res.fault)?.title, issue].filter(Boolean).join(': ') : '';
   const line = res?.found ? res.tiers.map((t: any) => `${tierName(t.tier)} ${num(t.min)}–${num(t.max)} جنيه`).join('، ') : '';
   const wlink = res ? wa(shop.whatsapp, estimateMsg(device, ft, line)) : '';
   const [step, setStep] = useState(0), [soft, setSoft] = useState(false);
+  const hits = q.trim() ? ISSUES.filter(x => x.name.includes(q.trim())).slice(0, 12) : ISSUES.filter(x => x.slug === fault);
   const goto = (n: number) => { setRes(null); setErr(false); setStep(n); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const picked = diagOf(fault), matches = names.map(n => String(n.model)).filter(m => m.toLowerCase().includes(model.trim().toLowerCase())).slice(0, 8);
   const done = !!res || err;
@@ -41,7 +45,7 @@ export default function Estimate() {
   return <section className={'px-est ' + s.page}>
     <div className={s.bar}><Link href="/" aria-label="رجوع للرئيسية" className={s.back}><LuArrowRight aria-hidden="true"/></Link></div>
 
-    <div className={s.ticket}>
+    <Spin><div className={s.ticket}>
       <h1>اعرف السعر قبل ما تيجي</h1>
       <div className={s.rows}>{row(0, 'الجهاز', brand)}{row(1, 'الموديل', model.trim())}{row(2, 'العطل', picked?.label.replace('سوفتوير: ', '') ?? '')}</div>
       <div ref={out} tabIndex={-1} aria-live="polite" className={s.total}>
@@ -50,13 +54,13 @@ export default function Estimate() {
           : err ? <p><span>مقدرناش نجيب السعر. اتأكد إن النت شغال.</span></p>
           : <p><span>السعر التقريبي</span><b className={busy ? s.pulse : s.empty}>؟<small>ج.م</small></b></p>}
       </div>
-    </div>
+    </div></Spin>
 
     {done ? <div className={s.panel} key="res">
       <p className={s.note}>سعر تقريبي بدون التزام. السعر النهائي بعد الفحص.</p>
-      <a className={s.cta} href={res ? wlink : wa(shop.whatsapp, estimateMsg(`${brand} ${model}`.trim(), picked?.title ?? ''))} target="_blank" rel="noreferrer"
+      <a className={s.cta} href={res ? wlink : wa(shop.whatsapp, estimateMsg(`${brand} ${model}`.trim(), [picked?.title, issue].filter(Boolean).join(': ')))} target="_blank" rel="noreferrer"
         onClick={() => { if (res) db.rpc('estimate_wa', { p_brand: res.brand, p_model: res.model, p_fault: res.fault }).then(() => {}, () => {}); }}><FaWhatsapp aria-hidden="true"/>{res?.found ? 'احجز على واتساب' : 'اسألنا على واتساب'}</a>
-      <button type="button" className={s.ghost} onClick={() => { setBrand(''); setModel(''); setFault(''); goto(0); }}>احسب لجهاز تاني</button>
+      <button type="button" className={s.ghost} onClick={() => { setBrand(''); setModel(''); setFault(''); setIssue(''); setQ(''); goto(0); }}>احسب لجهاز تاني</button>
     </div>
     : <form className={s.panel} key={step} onSubmit={e => { e.preventDefault(); if (step === 1 && model.trim()) goto(2); else if (step === 2) go(); else if (step === 0 && brand.trim()) goto(1); }}>
       <header><small>خطوة {step + 1} من 3</small><h2>{['موبايلك نوعه إيه؟', 'أنهي موديل؟', 'إيه اللي حصل؟'][step]}</h2></header>
@@ -69,9 +73,12 @@ export default function Estimate() {
         {matches.length > 0 && <div className={s.models}>{matches.map(m => <button type="button" key={m} onClick={() => { setModel(m); goto(2); }}><bdi>{m}</bdi></button>)}</div>}
         <button type="submit" className={s.cta} disabled={!model.trim()}>التالي</button></>}
       {step === 2 && <>
+        <label className={s.field}><LuSearch aria-hidden="true"/><input aria-label="دوّر على العطل" value={q} onChange={e => setQ(e.target.value)} placeholder={`دوّر في ${ISSUES.length} عطل، مثال: خطوط`}/></label>
+        {q.trim() && !hits.length && <p className="iss-none">مش لاقيه؟ اختار أقرب تصنيف من تحت.</p>}
+        {hits.length > 0 && <div className="iss">{hits.map(x => <button type="button" key={x.slug + x.name} aria-pressed={issue === x.name} onClick={() => { setFault(x.slug); setIssue(x.name); setSoft(diagOf(x.slug)?.group === 'sw'); }}>{x.name}</button>)}</div>}
         <div className={s.seg}>{['هاردوير', 'سوفتوير'].map((l, i) => <button type="button" key={l} aria-pressed={soft === !!i} onClick={() => setSoft(!!i)}>{l}</button>)}</div>
         <div className={s.list}>{DIAGS.filter(d => (d.group === 'sw') === soft).map(d => { const Ic = ICONS[d.slug] ?? LuSettings2;
-          return <button type="button" key={d.slug} aria-pressed={fault === d.slug} onClick={() => setFault(d.slug)}><i><Ic aria-hidden="true"/></i><span>{d.label.replace('سوفتوير: ', '')}</span></button>; })}</div>
+          return <button type="button" key={d.slug} aria-pressed={fault === d.slug} onClick={() => { setFault(d.slug); setIssue(''); setQ(''); }}><i><Ic aria-hidden="true"/></i><span>{d.label.replace('سوفتوير: ', '')}</span></button>; })}</div>
         <div className={s.dock}><button type="submit" className={s.cta} disabled={!ready || busy}>{busy ? 'بنحسب…' : 'اعرف السعر'}</button></div></>}
     </form>}
   </section>;
