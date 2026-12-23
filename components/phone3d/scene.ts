@@ -1,4 +1,3 @@
-import { buildSolid } from './solids';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
@@ -103,7 +102,6 @@ export class PhoneScene {
           new THREE.MeshBasicMaterial({ color: 0x1f99d1, transparent: true, opacity: 0, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
         m.position.set(b.c[0], b.c[1], b.c[2]); m.renderOrder = 1; m.userData.part = def.id; layer.add(m); rt.fills.push(m);
       }
-      layer.add(buildSolid(def));
       this.parts.set(def.id, rt);
     }
     // Depth-only skins: while the phone is closed they hide the lines behind the glass and the back, like a real solid object.
@@ -308,9 +306,9 @@ export class PhoneScene {
     this.parts.forEach(p => {
       const on = this.selected === p.def.id, dim = !!this.selected && !on;
       p.k += ((on ? 1 : 0) - p.k) * (1 - Math.exp(-dt * 10));
-      if (p.main) { p.main.linewidth = (stand ? 1.5 : 1.25) + 1.7 * p.k + this.level * 0.9; p.main.opacity = 0.95 * p.k; }
-      if (p.faint) p.faint.opacity = 0.25 * p.k;
-      p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = (p.def.id === this.alertId ? 0 : p.k) * 0.28));
+      if (p.main) { p.main.linewidth = (stand ? 1.5 : 1.25) + 1.7 * p.k + this.level * 0.9; p.main.opacity = (dim ? 0.32 : 0.92) + (1 - (dim ? 0.32 : 0.92)) * p.k; }
+      if (p.faint) p.faint.opacity = (dim ? 0.1 : 0.32) + 0.4 * p.k;
+      p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = (p.def.id === this.alertId ? 0 : p.k) * 0.65));
       if (p.def.id !== this.alertId) p.main?.color.set(0xffffff).lerp(new THREE.Color(0xffffff), p.k);
     });
     const pulse = this.opts.reduced ? 1 : 1 + 0.25 * Math.sin(this.time * 3);

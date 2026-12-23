@@ -120,7 +120,8 @@ html body .site .so a svg path{color:inherit!important;fill:currentColor!importa
 /* photo headers: the picture starts at the very top of the screen and fades into the page.
    No ancestor is positioned, so top/left/right refer to the page itself. */
 html body .site header.hero.photo,html body .site header.hero.top.photo{background:none!important;box-shadow:none!important;border-radius:0!important;margin:0;min-height:0;padding:270px 4px 4px!important;color:#111214!important}
-html body .site header.hero.photo::before{content:"";position:absolute;top:0;left:0;right:0;height:390px;z-index:0;background:var(--photo,none) center/cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);pointer-events:none}
+html body .site header.hero.photo{position:relative}
+html body .site header.hero.photo::before{content:"";position:absolute;z-index:0;left:calc(50% - 50vw);width:100vw;top:calc(-100px - env(safe-area-inset-top,0px));height:calc(390px + env(safe-area-inset-top,0px));background:var(--photo,none) center/cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);pointer-events:none}
 html body .site header.hero.photo>*{position:relative;z-index:1}
 html body .site header.hero.photo h1{color:#111214!important}
 html body .site header.hero.photo p{color:#3d4955!important}
@@ -129,7 +130,8 @@ html body .site header.hero.photo .hero-main{background:#111214;border-color:#11
 html body .site header.hero.photo .hero-tour{background:none;border:0;color:#14628c}
 html body .site header.hero.photo .live{background:#fff;color:#111214}
 html body:has(header.hero.photo) .site .topbar :is(.brandmark,.inst){position:relative;z-index:2}
-html body:has(header.hero.photo) .site .topbar .brandmark{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px #fff)}
+html body .site .topbar .brandmark,html body .site .topbar .brandmark *{filter:none!important;box-shadow:none!important;text-shadow:none!important;background-color:transparent!important}
+html body .site .topbar .brandmark .plus-shine{display:none}
 html body .site header.hero.top{margin:0;min-height:170px;align-content:end}
 .so{justify-content:center}
 
@@ -187,3 +189,22 @@ html body .site .gal-admin .ga-meta{min-width:0;text-align:start}
 html body .site .gal-admin .ga-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
 html body .site .gal-admin .ga-act button{width:100%;margin:0;justify-content:center}
 @media(min-width:700px){html body .site .gal-admin .seg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* motion. The photo header only fades: it never moves, so it can't jump. */
+@keyframes m-rise{from{opacity:0;translate:0 18px}}
+:is(.home,.cpage)>:not(header),:is(.home>div)>*{animation:m-rise .6s cubic-bezier(.2,.8,.2,1) backwards}
+:is(.home,.cpage)>:nth-child(2){animation-delay:.05s}:is(.home,.cpage)>:nth-child(3){animation-delay:.1s}:is(.home,.cpage)>:nth-child(4){animation-delay:.15s}:is(.home,.cpage)>:nth-child(n+5){animation-delay:.2s}
+header.hero>:not(.where){animation:m-rise .7s cubic-bezier(.2,.8,.2,1) backwards}header.hero h1{animation-delay:.06s}header.hero p{animation-delay:.12s}header.hero>div{animation-delay:.18s}
+header.hero.photo::before{animation:m-fade .5s ease}
+.ck-list li,.wg section,.ck-top,.ck-test>*,.mg article{animation:m-rise .45s cubic-bezier(.2,.8,.2,1) backwards}
+.ck-list li:nth-child(2){animation-delay:.04s}.ck-list li:nth-child(3){animation-delay:.08s}.ck-list li:nth-child(4){animation-delay:.12s}.ck-list li:nth-child(n+5){animation-delay:.16s}
+.bk-cal button,.bk-hours button{transition:background-color .25s,color .25s,scale .2s}.bk-cal button:active,.bk-hours button:active{scale:.92}
+.ck-ring{transition:--p .6s}
+html body .site :is(.wa-cta,.hero button,.rate,.wg-go,.wg-soft,.ck-answer button){transition:scale .25s cubic-bezier(.3,1.5,.5,1),background-color .25s}
+html body .site :is(.wa-cta,.hero button,.rate,.wg-go,.wg-soft,.ck-answer button):active{scale:.96}
+dialog.wg{transition:translate .35s ease,opacity .35s ease,overlay .35s allow-discrete,display .35s allow-discrete}
+details::details-content{transition:block-size .35s ease,content-visibility .35s allow-discrete;block-size:0;overflow:clip}details[open]::details-content{block-size:auto}
+:root{interpolate-size:allow-keywords}
+@supports (animation-timeline:view()){.wk-grid .wk-tile,.rv,.place{animation:m-rise linear both!important;animation-timeline:view()!important;animation-range:entry 0% entry 60%!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+html body .site .cpage{animation:m-fade .35s ease backwards}
