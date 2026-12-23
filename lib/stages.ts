@@ -1,9 +1,9 @@
 // One vocabulary for the public queue board and the admin charts.
 export const GROUPS = [
-  { key: 'check', label: 'الفحص والموافقة', statuses: ['received','diagnosing','awaiting_approval'], color: '#38a3dc' },
-  { key: 'wait',  label: 'في الطابور',       statuses: ['queued','awaiting_parts'],                 color: '#7b97a8' },
-  { key: 'work',  label: 'الإصلاح والاختبار', statuses: ['in_progress','testing'],                   color: '#1a76ac' },
-  { key: 'ready', label: 'جاهز للتسليم',     statuses: ['ready'],                                   color: '#0d4f73' },
+  { key: 'check', label: 'الفحص والموافقة', statuses: ['received','diagnosing','awaiting_approval'], color: '#a45f00' },
+  { key: 'wait',  label: 'في الطابور',       statuses: ['queued','awaiting_parts'],                 color: '#5d6673' },
+  { key: 'work',  label: 'الإصلاح والاختبار', statuses: ['in_progress','testing'],                   color: '#1f5fbf' },
+  { key: 'ready', label: 'جاهز للتسليم',     statuses: ['ready'],                                   color: '#137a45' },
 ] as const;
 export const groupOf = (status: string) => GROUPS.find(g => (g.statuses as readonly string[]).includes(status));
 

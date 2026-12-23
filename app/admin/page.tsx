@@ -104,7 +104,7 @@ export default function Dashboard() {
         <div className="ad-chips">{['الكل', ...GROUPS.map(g => g.label)].map((n, i) => <button type="button" key={n} aria-pressed={stage === i - 1} onClick={() => setStage(i - 1)}>{n}</button>)}</div>
         {!shown.length && <p>مفيش أجهزة هنا.</p>}
         <div className="open-list">{shown.map((x: any) => { const g = groupOf(x.status), isLate = x.expected_at && Date.parse(x.expected_at) < Date.now(), age = Math.floor((Date.now() - Date.parse(x.received_at)) / 864e5);
-          return <Link className="ad-item" key={x.id} href={'/tickets/' + x.id}><span className="num">{num(x)}</span>
+          return <Link className="ad-item" data-g={g?.key} key={x.id} href={'/tickets/' + x.id}><span className="num">{num(x)}</span>
             <span><b><bdi>{x.brand} {x.model}</bdi></b><small className={isLate ? 'late' : ''}>{isLate ? 'متأخر عن الموعد' : NEXT[x.status]}</small></span>
             <span><em style={{ background: g?.color + '26' }}>{AR[x.status]}</em><small>{age ? `من ${age} يوم` : 'النهارده'}</small></span></Link>; })}</div></section></div>}
 
