@@ -1,5 +1,6 @@
 'use client';
 import Deck from './Deck';
+import Figure from './Figure';
 import Link from 'next/link';
 import Services, { LiveStatus } from './Services';
 import { FaWhatsapp } from 'react-icons/fa6';
@@ -20,6 +21,7 @@ export default function Home({ count, faults, go, ask, children }: { count: numb
         </div>
         <button type="button" className="lead-tour" onClick={() => dispatchEvent(new Event('tour'))}>أول مرة هنا؟ خد جولة سريعة</button>
       </div>
+      <div className="home-hero-art" aria-hidden="true"><Figure pose={3} /></div>
       <div className="home-hero-deck"><Deck /></div>
     </section>
 
