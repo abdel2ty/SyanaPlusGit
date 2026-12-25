@@ -70,7 +70,7 @@ input, select, textarea {
   -webkit-appearance: none;
 }
 input::placeholder, textarea::placeholder { color: var(--faint); opacity: 1; }
-input:hover, select:hover, textarea:hover { border-color: #a9b8c9; }
+input:hover, select:hover, textarea:hover { border-color: #aeaeae; }
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--brand);
@@ -119,15 +119,15 @@ code, kbd, pre { font-family: inherit; font-variant-numeric: tabular-nums; }
 .faint { color: var(--faint); }
 
 /* ---- Reveal on scroll (elements stay visible without JS; animation is additive) ---- */
-@keyframes rvIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes rvIn { from { opacity: 0; } to { opacity: 1; } }
 [data-rv].in { animation: rvIn .38s var(--ease-out) both; }
 
 /* ---- Page transition ---- */
-@keyframes routeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes routeIn { from { opacity: 0; } to { opacity: 1; } }
 .route-in { animation: routeIn .22s var(--ease-out) both; }
 
 ::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: vtReveal .34s var(--ease-out) both; }
+::view-transition-new(root) { animation: none; }
 @keyframes vtReveal {
   from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 50%)); }
   to { clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 50%)); }
@@ -153,13 +153,13 @@ code, kbd, pre { font-family: inherit; font-variant-numeric: tabular-nums; }
   transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
   white-space: nowrap;
 }
-.btn:hover, button.btn:hover, a.btn:hover { background: var(--surface-2); border-color: #a9b8c9; color: var(--text); }
+.btn:hover, button.btn:hover, a.btn:hover { background: var(--surface-2); border-color: #aeaeae; color: var(--text); }
 .btn:active, button.btn:active, a.btn:active { transform: scale(.98); }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .btn-primary, button.btn-primary, a.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
 .btn-primary:hover, button.btn-primary:hover, a.btn-primary:hover { background: var(--brand-strong); border-color: var(--brand-strong); color: #fff; }
 .btn-soft { background: var(--brand-soft); border-color: var(--brand-line); color: var(--brand); font-weight: 600; }
-.btn-soft:hover { background: #dfe8ff; border-color: var(--brand-line); color: var(--brand-strong); }
+.btn-soft:hover { background: #e3e3e3; border-color: var(--brand-line); color: var(--brand-strong); }
 .btn-ghost, .ghost { background: transparent; border-color: var(--line); color: var(--muted); }
 .btn-ghost:hover, .ghost:hover { background: var(--surface-2); color: var(--text); }
 .btn-danger { background: var(--danger-bg); border-color: var(--danger-line); color: var(--danger); font-weight: 600; }
@@ -211,8 +211,7 @@ button.link { background: none; border: 0; padding: 0; min-height: 0; }
 .brandmark .plus-shine { display: none; }
 
 /* ---- Loading blocks ---- */
-.skl { background: linear-gradient(90deg, var(--surface-3) 25%, #f6f8fb 37%, var(--surface-3) 63%); background-size: 400% 100%; animation: skl 1.4s ease infinite; border-radius: var(--r-sm); }
-@keyframes skl { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.skl { background: var(--surface-3); animation: pulse 1.4s ease infinite; border-radius: var(--r-sm); }
 
 /* ---- Print: only the receipt ---- */
 .receipt { display: none; }

@@ -9,7 +9,7 @@
 .side-nav { display: flex; flex-direction: column; gap: 2px; }
 .side-nav button, .side-nav a {
   position: relative; display: flex; align-items: center; gap: 11px;
-  width: 100%; min-height: 42px; padding: 0 12px; border-radius: 10px;
+  width: 100%; min-height: 42px; padding: 0 12px; border-radius: var(--r-sm);
   color: var(--muted); font-size: var(--text-base); font-weight: 500; text-align: start;
   transition: background var(--t-fast), color var(--t-fast);
 }
@@ -32,7 +32,7 @@
   font-size: var(--text-sm); font-weight: 500; white-space: nowrap;
   transition: background var(--t-fast), border-color var(--t-fast);
 }
-.inst:hover { background: var(--surface-2); border-color: #a9b8c9; }
+.inst:hover { background: var(--surface-2); border-color: #aeaeae; }
 .inst svg { width: 16px; height: 16px; }
 .inst-row { display: flex; justify-content: flex-end; padding: 10px 16px 0; }
 
@@ -43,7 +43,7 @@
   padding-bottom: var(--safe-b);
   background: var(--surface);
   border-top: 1px solid var(--line);
-  box-shadow: 0 -6px 20px -16px rgba(14, 38, 56, .35);
+  box-shadow: 0 -6px 20px -16px rgba(0, 0, 0, .35);
 }
 .cust-bottom button, .pub-bottom a, .adm-bottom a, .adm-bottom button {
   position: relative; flex: 1 1 0; min-width: 0;
@@ -175,7 +175,7 @@
   background: var(--surface);
   transition: opacity .28s ease, visibility .28s ease;
 }
-.ix > i { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 42%, var(--brand-softer), transparent 72%); }
+.ix > i { display: none; }
 .ix > div { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .ix .brandmark img { width: 168px; }
 .ix::after { content: ''; position: absolute; bottom: 22%; width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--brand-soft); border-top-color: var(--brand); animation: spin .8s linear infinite; }
@@ -224,7 +224,7 @@
   .auth { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
   .auth-brand {
     display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 64px;
-    background: linear-gradient(160deg, #0b2a55 0%, #0132ac 62%, #1246c9 100%); color: #fff;
+    background: #1a1a1a; color: #fff;
   }
   .auth-brand .brandmark img { width: 190px; filter: brightness(0) invert(1); }
   .auth-brand p { max-width: 360px; font-size: var(--text-lg); line-height: 1.7; color: rgba(255, 255, 255, .86); }
@@ -274,7 +274,7 @@
 .tour { position: fixed; inset: 0; z-index: 160; }
 .tour .shade { position: fixed; background: rgba(8, 18, 30, .62); pointer-events: none; }
 .tour .shade.side { width: 100vw; height: 100px; transform-origin: 0 0; transform: none; }
-.tour > i { position: fixed; border-radius: 12px; box-shadow: 0 0 0 2px var(--brand-bright), 0 0 0 6px rgba(22, 125, 253, .18); pointer-events: none; }
+.tour > i { position: fixed; border-radius: var(--r-sm); box-shadow: 0 0 0 2px var(--brand-bright), 0 0 0 6px rgba(22, 125, 253, .18); pointer-events: none; }
 .tour-card {
   position: fixed; z-index: 2; inset-inline: 14px; bottom: 14px; margin-inline: auto;
   width: min(420px, calc(100vw - 28px)); padding: 16px;
@@ -283,7 +283,7 @@
 }
 .tour-card header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .tour-card header small { color: var(--brand); font-weight: 600; font-size: var(--text-xs); }
-.t-skip { color: var(--muted); font-size: var(--text-sm); padding: 4px 6px; border-radius: 6px; }
+.t-skip { color: var(--muted); font-size: var(--text-sm); padding: 4px 6px; border-radius: var(--r-sm); }
 .t-skip:hover { color: var(--navy); background: var(--surface-3); }
 .tour-text b { display: block; font-size: var(--text-md); color: var(--navy); margin-bottom: 4px; }
 .tour-text p { color: var(--muted); font-size: var(--text-sm); line-height: 1.7; }
@@ -296,7 +296,7 @@
 .t-next:hover { background: var(--brand-strong); }
 .t-prev { background: var(--surface); border: 1px solid var(--line-strong); color: var(--navy); }
 .tour.ask { display: grid; place-items: center; background: var(--overlay); padding: 16px; }
-.tour-badge { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--brand-soft); color: var(--brand); margin-bottom: 10px; }
+.tour-badge { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: var(--r-sm); background: var(--brand-soft); color: var(--brand); margin-bottom: 10px; }
 .tour-badge svg { width: 19px; height: 19px; }
 .tour.ask .tour-card { position: static; width: min(380px, 100%); }
 .tour.ask .tour-card > b { display: block; font-size: var(--text-md); color: var(--navy); margin-bottom: 6px; }

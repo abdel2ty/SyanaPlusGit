@@ -7,9 +7,9 @@ export const Defs = () => <defs>
   <linearGradient id="pa-metal" x1="0" y1="0" x2="1" y2="1">{stops([[0, '#c4e0f0'], [1, '#c4e0f0']])}</linearGradient>
   <linearGradient id="pa-board" x1="0" y1="0" x2="1" y2="1">{stops([[0, '#2a82b5'], [1, '#2a82b5']])}</linearGradient>
   <linearGradient id="pa-cell" x1="0" y1="0" x2="1" y2="1">{stops([[0, '#cfe9f8'], [1, '#cfe9f8']])}</linearGradient>
-  <linearGradient id="pa-screen" x1="0" y1="0" x2="0" y2="1">{stops([[0, '#1a5a84'], [1, '#0a2b40']])}</linearGradient>
-  <radialGradient id="pa-lens" cx=".35" cy=".3" r=".9">{stops([[0, '#6fc0ee'], [.45, '#135e86'], [1, '#06202f']])}</radialGradient>
-  <radialGradient id="pa-bulge" cx=".4" cy=".35" r=".8">{stops([[0, '#fff'], [.6, '#a9d3ea'], [1, '#4f94bd']])}</radialGradient>
+  <linearGradient id="pa-screen" x1="0" y1="0" x2="0" y2="1">{stops([[0, '#14486a'], [1, '#14486a']])}</linearGradient>
+  <radialGradient id="pa-lens" cx=".35" cy=".3" r=".9">{stops([[0, '#135e86'], [1, '#135e86']])}</radialGradient>
+  <radialGradient id="pa-bulge" cx=".4" cy=".35" r=".8">{stops([[0, '#a9d3ea'], [1, '#a9d3ea']])}</radialGradient>
   <pattern id="pa-px" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="1" height="3" fill="#fff" opacity=".07" /><rect x="1" width="1" height="3" fill="#2fa5e1" opacity=".12" /></pattern>
   <clipPath id="pa-clip"><rect x="6" y="6" width="138" height="298" rx="19" /></clipPath>
   <filter id="pa-sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="3.5" floodColor="#0a3c66" floodOpacity=".32" /></filter>

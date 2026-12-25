@@ -11,8 +11,6 @@ export const POSES: Pose[] = [
   { head: [52, 27], limbs: [['M51 56L49 88', 24], ['M42 54L34 74L40 88', 10], ['M61 55L68 73L66 93', 10], ['M45 92L38 137', 11], ['M54 92L58 114L58 137', 11]] },
   // mid-step
   { head: [47, 26], limbs: [['M49 55L51 88', 24], ['M42 55L31 70L24 86', 10], ['M57 55L66 72L74 84', 10], ['M48 91L36 114L30 136', 11], ['M54 91L63 113L72 135', 11]] },
-  // running: the customer's own figure
-  { head: [64, 27], limbs: [['M57 54L47 86', 23], ['M50 54L32 61L25 48', 10], ['M63 58L70 76L86 75', 10], ['M46 90L34 112L14 118', 11], ['M52 90L69 108L63 137', 11]] },
 ];
 
 export function Body({ pose, ink = '#0b0d12', paper = '#fff' }: { pose: number; ink?: string; paper?: string }) {

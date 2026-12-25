@@ -21,11 +21,10 @@ type Wall = { w: number; t: string; bg: string };
 function buildWalls(): Wall[] {
   const out: Wall[] = [];
   const shade = (a: number) => { const lit = 0.5 + 0.5 * Math.cos(((a + 135) * Math.PI) / 180); return WALL(208, 30 + 30 * lit); };
-  const gloss = 'linear-gradient(#0006,#fff5 24%,#0000 50%,#fff5 76%,#0006)';
   const put = (cx: number, cy: number, out_a: number, len: number) => out.push({
     w: len + 1.4,
     t: `translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,${-D / 2}px) rotateZ(${out_a + 90}deg) rotateX(90deg)`,
-    bg: `${gloss}, ${shade(out_a)}`,
+    bg: shade(out_a),
   });
   put(0, -H / 2, 270, W - 2 * R); put(0, H / 2, 90, W - 2 * R);
   put(-W / 2, 0, 180, H - 2 * R); put(W / 2, 0, 0, H - 2 * R);
