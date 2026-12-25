@@ -3,12 +3,12 @@
   color-scheme: light;
 
   /* Brand (sampled from the official logo) */
-  --brand: #1a1a1a;
-  --brand-strong: #000000;
-  --brand-bright: #005bd3;
-  --brand-soft: #ebebeb;
-  --brand-softer: #f7f7f7;
-  --brand-line: #c9c9c9;
+  --brand: #1478b4;
+  --brand-strong: #0f5f91;
+  --brand-bright: #1b8fd1;
+  --brand-soft: #e6f3fb;
+  --brand-softer: #f4f9fd;
+  --brand-line: #b9dcf0;
 
   /* Neutrals */
   --navy: #1a1a1a;

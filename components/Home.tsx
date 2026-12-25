@@ -11,7 +11,7 @@ export default function Home({ count, faults, go, ask, children }: { count: numb
     <section className="home-hero">
       <div className="home-hero-tx">
         <LiveStatus />
-        <h1>جهازك في إيد أمينة، وأنت مطمّن.</h1>
+        <h1>جهازك في إيد أمينة، <em>وأنت مطمّن.</em></h1>
         <p>اعرف جهازك وصل لفين، دورك إمتى، وتكلفة الصيانة قبل ما تيجي.</p>
         <div className="home-cta">
           <button type="button" className="btn btn-primary" onClick={() => go('queue')}><LuTimer aria-hidden="true" />اعرف دورك</button>

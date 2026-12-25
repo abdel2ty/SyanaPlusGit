@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuX, LuRotateCw, LuRefreshCw, LuPlay, LuPause, LuEye, LuEyeOff, LuHand, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
-import { PhoneScene, hasWebGL, FIRST_EXPLODE } from './phone3d/scene';
+import { LuX, LuRotateCw, LuRefreshCw, LuPlay, LuPause, LuEye, LuEyeOff, LuHand, LuChevronLeft, LuChevronRight, LuRuler, LuHash, LuFocus } from 'react-icons/lu';
+import { PhoneScene, hasWebGL, FIRST_EXPLODE, LAYER_COLORS, type ViewName, type Shading } from './phone3d/scene';
 import { PARTS, LAYERS } from './phone3d/model';
 import { INFO } from './phone3d/info';
 import { DEEP } from './phone3d/deep';
@@ -15,6 +15,8 @@ import { LuTriangleAlert } from 'react-icons/lu';
 
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 type Ask = (text: string) => string;
+const VIEW_LIST: [ViewName, string][] = [['iso', 'أيزو'], ['front', 'أمام'], ['back', 'خلف'], ['side', 'جنب'], ['top', 'فوق']];
+const SHADINGS: [Shading, string][] = [['solid', 'مجسّم'], ['xray', 'أشعة'], ['wire', 'سلكي']];
 
 // The card on the page: a blue repair mat in 3D with a phone lying on it, drawn in white lines. Tap it to open the widget.
 // `fault`: the diagnosed fault of the visitor's device. Its part is painted red on the card, and the widget opens on it.
@@ -63,15 +65,19 @@ export function Widget({ ask, device, origin, onClose, fault }: { ask: Ask; devi
   const cvs = useRef<HTMLCanvasElement>(null), sc = useRef<PhoneScene | null>(null), dots = useRef<Record<string, HTMLButtonElement | null>>({}), pt = useRef({ x: 0, y: 0, show: false });
   const [sel, setSel] = useState<string | null>(fault?.part ?? null), [ex, setEx] = useState(FIRST_EXPLODE), [layers, setLayers] = useState([true, true, true, true, true]);
   const [auto, setAuto] = useState(false), [tip, setTip] = useState(true), [out, setOut] = useState(false), [closing, setClosing] = useState(false);
+  const [shading, setShading] = useState<Shading>('solid'), [view, setView] = useState<ViewName>('iso'), [dims, setDims] = useState(false), [nums, setNums] = useState(true), [iso, setIso] = useState(false);
+  const dimW = useRef<HTMLSpanElement>(null), dimH = useRef<HTMLSpanElement>(null);
   const choose = useRef<(id: string | null) => void>(() => {}); choose.current = id => setSel(id);
 
   useEffect(() => {
     const c = cvs.current; if (!c) return;
     const s = new PhoneScene(c, {
-      mode: 'stand', reduced: reducedMotion(), onSelect: id => choose.current(id), onAuto: on => { setAuto(on); if (!on) setTip(false); },
+      mode: 'stand', reduced: reducedMotion(), onSelect: id => choose.current(id), onAuto: on => setAuto(on),
       onClosed: () => { setOut(true); setTimeout(onClose, 380); },
       onFrame: () => { for (const p of PARTS) { const el = dots.current[p.id]; if (!el) continue; s.project(p.id, pt.current); const o = pt.current;
-        el.style.transform = `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px)`; el.style.opacity = o.show ? '1' : '0'; el.style.pointerEvents = o.show ? 'auto' : 'none'; } },
+        el.style.transform = `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px)`; el.style.opacity = o.show ? '1' : '0'; el.style.pointerEvents = o.show ? 'auto' : 'none'; }
+        for (const [k, el] of [['w', dimW.current], ['h', dimH.current]] as const) { if (!el) continue; s.projectDim(k, pt.current); const o = pt.current;
+          el.style.transform = `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) translate(-50%,-50%)`; el.style.opacity = o.show ? '1' : '0'; } },
     });
     sc.current = s; s.resize(); s.start(); if (fault) s.setAlert(fault.part);
     const ro = new ResizeObserver(() => s.resize()); ro.observe(c);
@@ -86,22 +92,42 @@ export function Widget({ ask, device, origin, onClose, fault }: { ask: Ask; devi
     if (sel) { const l = PARTS.find(p => p.id === sel)!.layer; if (l >= 1 && l <= 3 && ex < 0.3) setEx(0.7); }
   }, [sel]);
   useEffect(() => { sc.current?.setExplode(ex); }, [ex]);
+  useEffect(() => { sc.current?.setShading(shading); }, [shading]);
+  useEffect(() => { sc.current?.setDims(dims); }, [dims]);
+  useEffect(() => { sc.current?.setIsolate(iso); }, [iso]);
+  useEffect(() => { if (!sel) setIso(false); }, [sel]);
+  useEffect(() => { const t = setTimeout(() => setTip(false), 7000); return () => clearTimeout(t); }, []);
+  const look = (v: ViewName) => { setView(v); sc.current?.setView(v); };
 
   const close = () => { if (closing) return; setClosing(true); sc.current ? sc.current.close() : onClose(); };
   const toggleLayer = (i: number) => setLayers(l => { const n = l.slice(); n[i] = !n[i]; sc.current?.setLayer(i, n[i]); return n; });
   const part = PARTS.find(p => p.id === sel), info = sel ? INFO[sel] : null, idx = PARTS.findIndex(p => p.id === sel);
 
   return <div className={'pl-modal' + (out ? ' out' : '') + (closing ? ' closing' : '')} style={{ ['--ox' as any]: origin.x, ['--oy' as any]: origin.y }} role="dialog" aria-modal="true" aria-label="الموبايل من جوه">
-    <div className="pl-stage">
+    <div className="pl-stage" onPointerDown={() => setTip(false)}>
       <canvas ref={cvs} className="pl-canvas" aria-label="موبايل ثري دي، لُفّه بصباعك" />
-      <div className="pl-dots">{PARTS.map(p => <button key={p.id} type="button" ref={el => { dots.current[p.id] = el; }} className={'pl-dot' + (sel === p.id ? ' on' : '') + (fault?.part === p.id ? ' alert' : '')} aria-label={p.name} aria-pressed={sel === p.id}
-        onClick={() => setSel(sel === p.id ? null : p.id)}>{sel === p.id && <span className="pl-dl">{p.name}</span>}</button>)}</div>
-      <div className="pl-top"><button type="button" className="pl-x" onClick={close} aria-label="إغلاق"><LuX aria-hidden="true" /></button><b>{fault ? 'العطل في جهازك' : 'الموبايل من جوه'}</b><span style={{ width: 40 }}/></div>
-      <div className="pl-tools">
-        <button type="button" className="pl-x" onClick={() => { sc.current?.goHome(); setSel(null); }} aria-label="ارجع للمنظر الأول" title="ارجع للمنظر الأول"><LuRefreshCw aria-hidden="true" /></button>
-        <button type="button" className="pl-x" onClick={() => { sc.current?.setAuto(!auto); setAuto(!auto); }} aria-label={auto ? 'وقّف الدوران' : 'لفّه لوحده'} aria-pressed={auto} title={auto ? 'وقّف الدوران' : 'لفّه لوحده'}>{auto ? <LuPause aria-hidden="true" /> : <LuRotateCw aria-hidden="true" />}</button>
+      <div className={'pl-dots' + (nums ? '' : ' off')}>{PARTS.map((p, i) => <button key={p.id} type="button" ref={el => { dots.current[p.id] = el; }} style={{ ['--c' as any]: LAYER_COLORS[p.layer] }} className={'pl-dot' + (sel === p.id ? ' on' : '') + (fault?.part === p.id ? ' alert' : '')} aria-label={p.name} aria-pressed={sel === p.id}
+        onClick={() => setSel(sel === p.id ? null : p.id)}>{i + 1}{sel === p.id && <span className="pl-dl">{p.name}</span>}</button>)}</div>
+      <span ref={dimW} className="pl-dim" aria-hidden="true">≈ 72 mm</span><span ref={dimH} className="pl-dim" aria-hidden="true">≈ 148 mm</span>
+      <div className="pl-top">
+        <button type="button" className="pl-x" onClick={close} aria-label="إغلاق"><LuX aria-hidden="true" /></button>
+        <b>{fault ? 'العطل في جهازك' : 'الموبايل من جوه'}</b>
+        <div className="pl-seg" role="group" aria-label="طريقة العرض">{SHADINGS.map(([k, n]) => <button key={k} type="button" aria-pressed={shading === k} onClick={() => setShading(k)}>{n}</button>)}</div>
       </div>
-      {tip && <p className="pl-tip">لُفّه بصباعك. قرّب بإصبعين. دوس على أي نقطة بيضا.</p>}
+      <div className="pl-tools" role="group" aria-label="أدوات">
+        <button type="button" className="pl-x" onClick={() => { sc.current?.goHome(); setView('iso'); setSel(null); }} aria-label="ارجع للمنظر الأول" title="ارجع للمنظر الأول"><LuRefreshCw aria-hidden="true" /></button>
+        <button type="button" className="pl-x" onClick={() => { sc.current?.setAuto(!auto); setAuto(!auto); }} aria-label={auto ? 'وقّف الدوران' : 'لفّه لوحده'} aria-pressed={auto} title={auto ? 'وقّف الدوران' : 'لفّه لوحده'}>{auto ? <LuPause aria-hidden="true" /> : <LuRotateCw aria-hidden="true" />}</button>
+        <button type="button" className="pl-x" onClick={() => setDims(d => !d)} aria-label="المقاسات" aria-pressed={dims} title="المقاسات"><LuRuler aria-hidden="true" /></button>
+        <button type="button" className="pl-x" onClick={() => setNums(n => !n)} aria-label="أرقام القطع" aria-pressed={nums} title="أرقام القطع"><LuHash aria-hidden="true" /></button>
+        {sel && <button type="button" className="pl-x" onClick={() => setIso(v => !v)} aria-label="اعزل القطعة" aria-pressed={iso} title="اعزل القطعة"><LuFocus aria-hidden="true" /></button>}
+      </div>
+      <div className="pl-bar">
+        <div className="pl-seg" role="group" aria-label="زاوية النظر">{VIEW_LIST.map(([k, n]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => look(k)}>{n}</button>)}</div>
+        <label className="pl-explode"><span>فكّ الجهاز</span>
+          <input type="range" min="0" max="1" step="0.01" value={ex} onChange={e => setEx(Number(e.target.value))} aria-label="فكّ الجهاز" />
+          <small dir="ltr">{Math.round(ex * 100)}%</small></label>
+      </div>
+      {tip && <p className="pl-tip">لُفّه بصباعك، وقرّب بإصبعين، ودوس على أي رقم.</p>}
     </div>
 
     <div className={'pl-panel' + (part ? ' focus' : '')}>
@@ -124,14 +150,12 @@ export function Widget({ ask, device, origin, onClose, fault }: { ask: Ask; devi
         </div>}
       </> : <>
         {fault && <button type="button" className="pl-alert" onClick={() => setSel(fault.part)}><LuTriangleAlert aria-hidden="true" /><span><small>العطل في جهازك</small><b>{fault.title}</b></span><LuChevronLeft aria-hidden="true" /></button>}
-        <label className="pl-row"><span>فكّ الجهاز</span>
-          <input type="range" min="0" max="1" step="0.01" value={ex} onChange={e => setEx(Number(e.target.value))} aria-label="فكّ الجهاز" />
-          <small>{ex < 0.05 ? 'مركّب' : ex > 0.95 ? 'مفكوك' : Math.round(ex * 100) + '٪'}</small></label>
+        <h3 className="pl-h">الطبقات</h3>
         <div className="pl-chips" role="group" aria-label="طبقات الجهاز">{LAYERS.map((n, i) => <button key={n} type="button" className="pl-chip pl-lay" aria-pressed={layers[i]} onClick={() => toggleLayer(i)}>
-          {layers[i] ? <LuEye aria-hidden="true" /> : <LuEyeOff aria-hidden="true" />}{n}</button>)}</div>
-        <div className="pl-chips pl-parts" role="group" aria-label="أجزاء الجهاز">{PARTS.map(p => <button key={p.id} type="button" className="pl-chip" aria-pressed={false} onClick={() => setSel(p.id)}>{p.name}</button>)}</div>
-        <div className="pl-card2 pl-help"><h3>إزاي تستخدمه؟</h3>
-          <ul><li>لُفّ الموبايل بصباعك 360 درجة وشوفه من كل ناحية.</li><li>اسحب شريط «فكّ الجهاز» عشان الطبقات تتفرد.</li><li>دوس على أي نقطة بيضا أو على اسم جزء عشان تعرف بيعمل إيه.</li></ul></div>
+          <i style={{ background: LAYER_COLORS[i] }} aria-hidden="true" />{n}{layers[i] ? <LuEye aria-hidden="true" /> : <LuEyeOff aria-hidden="true" />}</button>)}</div>
+        <h3 className="pl-h">قايمة القطع <small>({PARTS.length})</small></h3>
+        <ol className="pl-bom">{PARTS.map((p, i) => <li key={p.id}><button type="button" onClick={() => setSel(p.id)}>
+          <span className="pl-no">{i + 1}</span><b>{p.name}</b><small>{LAYERS[p.layer]}</small><i style={{ background: LAYER_COLORS[p.layer] }} aria-hidden="true" /></button></li>)}</ol>
       </>}
     </div>
   </div>;
