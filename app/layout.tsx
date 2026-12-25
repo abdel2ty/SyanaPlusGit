@@ -5,6 +5,7 @@ import './design/chrome.css';
 import './design/ui.css';
 import './design/customer.css';
 import './design/admin.css';
+import './design/pulse.css';
 import Intro from '@/components/Intro';
 import Shell from '@/components/Shell';
 
@@ -25,7 +26,7 @@ export const metadata = {
   },
   appleWebApp: { capable: true, title: 'صيانة بلس', statusBarStyle: 'default' as const },
 };
-export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f3f5f9' };
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#e9eef8' };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <html lang="ar" dir="rtl">

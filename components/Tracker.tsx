@@ -44,7 +44,12 @@ export default function Tracker({ me, stage, miss, find, stop, clearMiss, ask, t
       <span className="status-badge" data-status={me.status}><i aria-hidden="true" />{AR[me.status]}</span>
       <span className="trk-count">المرحلة {done} من 5</span>
     </div>
-    <div className="trk-bar" aria-hidden="true"><i style={{ width: done * 20 + '%' }} /></div>
+    <div className="gauge" aria-hidden="true">
+      <svg viewBox="0 0 220 118">
+        {Array.from({ length: 41 }, (_, i) => <line key={i} x1="12" y1="110" x2="34" y2="110" className={i <= done * 8 ? 'on' : ''} transform={`rotate(${i * 4.5} 110 110)`} />)}
+      </svg>
+      <p><b>{done * 20}%</b><span>من رحلة التصليح</span></p>
+    </div>
     <ol className="trk-steps">{labels.map((n, i) => <li key={i} className={i < done ? 'on' : ''} aria-current={i === done - 1 ? 'step' : undefined}>{n}</li>)}</ol>
 
     <dl className="trk-facts">
