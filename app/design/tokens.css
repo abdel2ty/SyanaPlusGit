@@ -1,0 +1,125 @@
+/* صيانة بلس — design tokens. One source of truth for colour, type, space, shape and motion. */
+:root {
+  color-scheme: light;
+
+  /* Brand (sampled from the official logo) */
+  --brand: #0132ac;
+  --brand-strong: #06278a;
+  --brand-bright: #167dfd;
+  --brand-soft: #eaf0ff;
+  --brand-softer: #f4f7ff;
+  --brand-line: #c7d6ff;
+
+  /* Neutrals */
+  --navy: #0e2638;
+  --text: #13202e;
+  --muted: #5c6b7c;
+  --faint: #8b98a8;
+  --canvas: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #eef2f7;
+  --line: #e3e8f0;
+  --line-strong: #cbd5e1;
+  --overlay: rgba(10, 22, 36, .46);
+
+  /* Semantic */
+  --ok: #15803d;
+  --ok-bg: #e7f6ec;
+  --ok-line: #b9e3c7;
+  --warn: #b45309;
+  --warn-bg: #fef3e2;
+  --warn-line: #f3d5a7;
+  --danger: #b91c1c;
+  --danger-bg: #fdecec;
+  --danger-line: #f3c1c1;
+  --info: #0e7490;
+  --info-bg: #e4f6fa;
+  --violet: #6d28d9;
+  --violet-bg: #f1ebff;
+
+  /* Repair status colours (point, soft background/line) */
+  --st-received: var(--warn);        --st-received-bg: var(--warn-bg);     --st-received-line: var(--warn-line);
+  --st-diagnosing: var(--warn);      --st-diagnosing-bg: var(--warn-bg);   --st-diagnosing-line: var(--warn-line);
+  --st-awaiting_approval: var(--violet); --st-awaiting_approval-bg: var(--violet-bg); --st-awaiting_approval-line: #d9c8ff;
+  --st-queued: #475569;              --st-queued-bg: #eef2f6;              --st-queued-line: #d5dde6;
+  --st-awaiting_parts: #c2410c;      --st-awaiting_parts-bg: #ffefe5;      --st-awaiting_parts-line: #f8cbb0;
+  --st-in_progress: var(--brand);    --st-in_progress-bg: #e9efff;        --st-in_progress-line: #bccdff;
+  --st-testing: #0e7490;             --st-testing-bg: #e4f6fa;             --st-testing-line: #b6e1ec;
+  --st-ready: var(--ok);             --st-ready-bg: var(--ok-bg);          --st-ready-line: var(--ok-line);
+  --st-delivered: #334155;           --st-delivered-bg: #edf1f5;           --st-delivered-line: #d3dbe4;
+  --st-cancelled: var(--danger);     --st-cancelled-bg: var(--danger-bg);  --st-cancelled-line: var(--danger-line);
+
+  /* Group colours used by charts / chips (mirrors lib/stages.ts groups) */
+  --grp-check: var(--warn);
+  --grp-wait: #475569;
+  --grp-work: var(--brand);
+  --grp-ready: var(--ok);
+
+  /* Typography */
+  --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, -apple-system, sans-serif;
+  --text-2xs: .6875rem;   /* 11 */
+  --text-xs: .75rem;      /* 12 */
+  --text-sm: .8125rem;    /* 13 */
+  --text-base: .9375rem;  /* 15 */
+  --text-md: 1.0625rem;   /* 17 */
+  --text-lg: 1.25rem;     /* 20 */
+  --text-xl: 1.5rem;      /* 24 */
+  --text-2xl: 1.875rem;   /* 30 */
+  --text-3xl: 2.25rem;    /* 36 */
+
+  /* Space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  /* Shape */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-full: 999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(14, 38, 56, .06);
+  --shadow-sm: 0 1px 2px rgba(14, 38, 56, .05), 0 8px 22px -14px rgba(14, 38, 56, .22);
+  --shadow-md: 0 2px 4px rgba(14, 38, 56, .05), 0 18px 40px -22px rgba(14, 38, 56, .28);
+  --shadow-lg: 0 24px 60px -28px rgba(14, 38, 56, .38);
+
+  /* Layout */
+  --sidebar-w: 256px;
+  --topbar-h: 60px;
+  --bottomnav-h: 64px;
+  --content-max: 1320px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+
+  /* Motion */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --t-fast: 120ms;
+  --t-med: 200ms;
+  --t-slow: 320ms;
+}
+
+/* Status helpers: any element with data-status gets matching semantic colour. */
+[data-status="received"] { --st: var(--st-received); --st-bg: var(--st-received-bg); --st-line: var(--st-received-line); }
+[data-status="diagnosing"] { --st: var(--st-diagnosing); --st-bg: var(--st-diagnosing-bg); --st-line: var(--st-diagnosing-line); }
+[data-status="awaiting_approval"] { --st: var(--st-awaiting_approval); --st-bg: var(--st-awaiting_approval-bg); --st-line: var(--st-awaiting_approval-line); }
+[data-status="queued"] { --st: var(--st-queued); --st-bg: var(--st-queued-bg); --st-line: var(--st-queued-line); }
+[data-status="awaiting_parts"] { --st: var(--st-awaiting_parts); --st-bg: var(--st-awaiting_parts-bg); --st-line: var(--st-awaiting_parts-line); }
+[data-status="in_progress"] { --st: var(--st-in_progress); --st-bg: var(--st-in_progress-bg); --st-line: var(--st-in_progress-line); }
+[data-status="testing"] { --st: var(--st-testing); --st-bg: var(--st-testing-bg); --st-line: var(--st-testing-line); }
+[data-status="ready"] { --st: var(--st-ready); --st-bg: var(--st-ready-bg); --st-line: var(--st-ready-line); }
+[data-status="delivered"] { --st: var(--st-delivered); --st-bg: var(--st-delivered-bg); --st-line: var(--st-delivered-line); }
+[data-status="cancelled"] { --st: var(--st-cancelled); --st-bg: var(--st-cancelled-bg); --st-line: var(--st-cancelled-line); }
+[data-g="check"] { --grp: var(--grp-check); }
+[data-g="wait"] { --grp: var(--grp-wait); }
+[data-g="work"] { --grp: var(--grp-work); }
+[data-g="ready"] { --grp: var(--grp-ready); }

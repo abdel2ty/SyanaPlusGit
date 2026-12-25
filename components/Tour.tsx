@@ -18,9 +18,9 @@ const STEPS: [number, string, string, string, string][] = [
   [3, 'أعمالنا', '.wk-grid|.wk-head', 'قبل وبعد', 'دوس على أي جهاز وقارن حالته قبل التصليح وبعده.'],
   [4, 'التواصل', '.wa-cta', 'كلمنا على طول', 'دوسة واحدة تفتح محادثة واتساب مع المحل.'],
   [4, 'التواصل', '.card.quick', 'رسايل جاهزة', 'اختار رسالة جاهزة بدل ما تكتب من الأول.'],
-  [0, 'الرئيسية', '.site .topbar .tabs', 'التنقل', 'من الشريط ده تروح لأي قسم في أي وقت. كده خلصنا.'],
+  [0, 'الرئيسية', '.cust-side|.cust-bottom', 'التنقل', 'من هنا تروح لأي قسم في أي وقت: الرئيسية، دورك، الصيانة، أعمالنا، والتواصل. كده خلصنا.'],
 ];
-const tabBtn = (i: number) => document.querySelectorAll<HTMLButtonElement>('.site .topbar .tabs button')[i];
+const tabBtn = (i: number) => document.querySelector<HTMLButtonElement>(`[data-tabnav="${['home', 'queue', 'faults', 'work', 'help'][i]}"]`);
 
 // A guided walk through every section: runs once for a new visitor, and again from the button on the home page.
 // It lives outside the tabs, so it stays mounted while it switches between them.
@@ -32,6 +32,7 @@ export default function Tour() {
   const end = () => { if (leaving) return; setLeaving(true); setTimeout(close, 320); };
   const close = () => { setLeaving(false); setAt(null); setBox(null); try { localStorage.setItem('tourDone', '1'); } catch {} tabBtn(0)?.click(); scrollTo(0, 0); };
   // pauses the 3D render loop while the tour is on screen
+  useEffect(() => { document.documentElement.style.overflow = at !== null ? 'hidden' : ''; return () => { document.documentElement.style.overflow = ''; }; }, [at]);
   useEffect(() => { document.documentElement.classList.toggle('touring', at !== null); return () => document.documentElement.classList.remove('touring'); }, [at]);
   useEffect(() => {
     let id: any;
@@ -44,7 +45,7 @@ export default function Tour() {
   useEffect(() => {
     if (at === null || at < 0) return;
     const [tab, , targets] = STEPS[at];
-    if (tabBtn(tab)?.getAttribute('aria-current') !== 'true') tabBtn(tab)?.click();
+    if (tabBtn(tab)?.getAttribute('aria-current') !== 'page') tabBtn(tab)?.click();
     // the previous spotlight stays up until the next target is found, so it glides instead of blinking
     let tries = 0, scrolled = false, settled = 0, finalTop = 0;
     const measure = () => {
@@ -53,7 +54,7 @@ export default function Tour() {
       // give a lazy section a moment; if it never shows (offline, say), point at its tab instead
       if (!el) { if (++tries < 15) return; el = tabBtn(tab) ?? null; }
       if (!el) return;
-      const nav = !!el.closest('.tabs');
+      const nav = !!el.closest('.cust-bottom, .cust-side, .tabs');
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!scrolled) { scrolled = true;
         const now = el.getBoundingClientRect().top, max = document.documentElement.scrollHeight - innerHeight;

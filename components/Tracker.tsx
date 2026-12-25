@@ -1,22 +1,60 @@
 'use client';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuX, LuSearch } from 'react-icons/lu';
+import { LuX, LuSearch, LuTimer } from 'react-icons/lu';
 import { AR, money, num, iso } from '@/lib/db';
 
-// The customer's whole tracking journey: ask for the receipt number, then follow the device.
-export default function Tracker({ me, stage, miss, find, stop, clearMiss, ask }: { me: any; stage: number; miss: string; find: (e: React.FormEvent<HTMLFormElement>) => void; stop: () => void; clearMiss: () => void; ask: (t: string) => string }) {
-  if (!me) return <section className="x-start">
-    <h2>جهازك وصل لفين؟</h2>
-    <form onSubmit={find}><input name="n" inputMode="numeric" autoComplete="off" required placeholder="رقم الإيصال" aria-label="رقم الإيصال" onChange={clearMiss}/><button aria-label="اعرض الحالة"><LuSearch aria-hidden="true"/></button></form>
-    {miss && <p role="alert">مفيش جهاز برقم <bdi>{miss}</bdi> في الدور. راجع الإيصال أو كلمنا.</p>}
+type Props = {
+  me: any; stage: number; miss: string; find: (e: React.FormEvent<HTMLFormElement>) => void;
+  stop: () => void; clearMiss: () => void; ask: (t: string) => string; toQueue?: () => void;
+};
+
+// The customer's quick tracking card on the home tab: receipt lookup first, then a live summary of the device.
+export default function Tracker({ me, stage, miss, find, stop, clearMiss, ask, toQueue }: Props) {
+  if (!me) return <section className="trk trk-ask" aria-labelledby="trk-title">
+    <div className="trk-ask-tx">
+      <small className="eyebrow">متابعة الجهاز</small>
+      <h2 id="trk-title">جهازك وصل لفين؟</h2>
+      <p>اكتب رقم الإيصال اللي استلمته من المحل، وهنقولك المرحلة والدور والتكلفة.</p>
+    </div>
+    <form className="trk-find" onSubmit={find} role="search">
+      <label className="sr-only" htmlFor="trk-n">رقم الإيصال</label>
+      <div className="trk-input">
+        <LuSearch aria-hidden="true" />
+        <input id="trk-n" name="n" inputMode="numeric" autoComplete="off" required placeholder="اكتب رقم الإيصال" onChange={clearMiss} />
+      </div>
+      <button type="submit" className="btn btn-primary">اعرض الحالة</button>
+    </form>
+    {miss && <p role="alert" className="trk-miss">مفيش جهاز برقم <bdi>{miss}</bdi> في الدور. راجع الإيصال أو <a href={ask('عايز أتأكد من رقم إيصال جهازي.')} target="_blank" rel="noreferrer">كلمنا على واتساب</a>.</p>}
   </section>;
+
   const waiting = me.status === 'awaiting_approval', ready = me.status === 'ready';
   const done = ready ? 5 : Math.max(0, stage) + 1;
-  return <section className="x-live" aria-live="polite">
-    <header><div><b><bdi>{me.device}</bdi></b><small>إيصال {num(me)}</small></div><button type="button" onClick={stop} aria-label="إلغاء متابعة الجهاز"><LuX aria-hidden="true"/></button></header>
-    <div className="x-ring" style={{ '--p': done * 20 } as React.CSSProperties}><div><small>{done} من 5</small><h1>{AR[me.status]}</h1></div></div>
-    <ol className="x-steps">{['استلام', waiting ? 'موافقة' : 'الدور', 'تصليح', 'تجربة', 'جاهز'].map((n, i) => <li key={i} className={i < done ? 'on' : ''} aria-current={i === done - 1 ? 'step' : undefined}>{n}</li>)}</ol>
-    <dl><div><dt>دورك</dt><dd>{me.turn ?? 'جاهز'}</dd></div><div><dt>{waiting ? 'السعر المطلوب' : 'التكلفة'}</dt><dd>{me.price == null ? 'بعد الفحص' : <bdi>{money(me.price)}</bdi>}</dd></div></dl>
-    {(waiting || ready) && <a href={ask(`بخصوص جهازي ${iso(me.device)} إيصال ${num(me)}: ${waiting ? 'عايز أرد على السعر.' : 'جاي أستلمه.'}`)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/>{waiting ? 'رد على السعر' : 'بلّغنا إنك جاي'}</a>}
+  const labels = ['استلام', waiting ? 'موافقة' : 'الدور', 'تصليح', 'تجربة', 'جاهز'];
+
+  return <section className="trk trk-live" aria-live="polite" data-status={me.status}>
+    <header className="trk-head">
+      <div>
+        <small className="eyebrow">إيصال رقم <bdi>{num(me)}</bdi></small>
+        <h2><bdi>{me.device}</bdi></h2>
+      </div>
+      <button type="button" className="trk-stop" onClick={stop} aria-label="إلغاء متابعة الجهاز"><LuX aria-hidden="true" /></button>
+    </header>
+
+    <div className="trk-status">
+      <span className="status-badge" data-status={me.status}><i aria-hidden="true" />{AR[me.status]}</span>
+      <span className="trk-count">المرحلة {done} من 5</span>
+    </div>
+    <div className="trk-bar" aria-hidden="true"><i style={{ width: done * 20 + '%' }} /></div>
+    <ol className="trk-steps">{labels.map((n, i) => <li key={i} className={i < done ? 'on' : ''} aria-current={i === done - 1 ? 'step' : undefined}>{n}</li>)}</ol>
+
+    <dl className="trk-facts">
+      <div><dt>دورك</dt><dd>{me.turn ?? 'جاهز'}</dd></div>
+      <div><dt>{waiting ? 'السعر المطلوب' : 'التكلفة'}</dt><dd>{me.price == null ? 'بعد الفحص' : <bdi>{money(me.price)}</bdi>}</dd></div>
+    </dl>
+
+    <div className="trk-actions">
+      {toQueue && <button type="button" className="btn" onClick={toQueue}><LuTimer aria-hidden="true" />اعرف دورك في الطابور</button>}
+      {(waiting || ready) && <a className="btn btn-primary" href={ask(`بخصوص جهازي ${iso(me.device)} إيصال ${num(me)}: ${waiting ? 'عايز أرد على السعر.' : 'جاي أستلمه.'}`)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" />{waiting ? 'رد على السعر' : 'بلّغنا إنك جاي'}</a>}
+    </div>
   </section>;
 }

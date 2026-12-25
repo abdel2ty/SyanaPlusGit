@@ -2,7 +2,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { toast } from './fx';
 import { useCallback, useEffect, useState } from 'react';
-export const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+import { makePreview } from './preview';
+
+// Preview mode is isolated: only chosen when explicitly asked for, or when no Supabase project is configured at all.
+// With real env vars present the app always talks to Supabase.
+const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL, SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+export const isPreview = process.env.NEXT_PUBLIC_PREVIEW === '1' || !SB_URL || !SB_KEY;
+export const db: any = isPreview ? makePreview() : createClient(SB_URL!, SB_KEY!);
 export const AR: Record<string,string> = {received:'استلمناه',diagnosing:'بيتفحص',awaiting_approval:'مستني الموافقة',queued:'في الطابور',awaiting_parts:'مستني قطعة غيار',in_progress:'بيتصلح',testing:'بنجربه',ready:'جاهز للتسليم',delivered:'اتسلّم',cancelled:'اتلغى',pending:'مستنية',approved:'موافق عليه',rejected:'مرفوض'};
 // Wrap free text (device names, IMEI, phones) so Arabic/English/digits never reorder the sentence around them.
 export const iso = (s:any) => '\u2068' + s + '\u2069';
