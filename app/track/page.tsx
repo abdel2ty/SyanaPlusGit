@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { LuCircleCheck, LuCircleX, LuChevronLeft } from 'react-icons/lu';
-import { Loader, Logo, Steps } from '@/components/ui';
+import { Loader, SubTop, Steps } from '@/components/ui';
 import { db, run, money, when, AR, num, wa } from '@/lib/db';
 import { useShop } from '@/lib/shop';
 import SeeFault from '@/components/SeeFault';
@@ -33,7 +33,7 @@ export default function Track() {
   };
   useEffect(() => { load(true); const id = setInterval(() => { if (!document.hidden) load(); }, 20000); const back = () => { if (!document.hidden) load(); }; document.addEventListener('visibilitychange',back); return () => { clearInterval(id); document.removeEventListener('visibilitychange',back); }; }, []);
   if (t===undefined) return <Loader/>;
-  if (!t) return <section className="tk2"><Logo/><div className="tk2-card tk2-lost"><h1>مش قادرين نفتح صفحة جهازك</h1>
+  if (!t) return <section className="tk2"><SubTop/><div className="tk2-card tk2-lost"><h1>مش قادرين نفتح صفحة جهازك</h1>
     <p>اتأكد إن اللينك اتفتح كامل زي ما وصلك، أو إن النت شغال، وجرّب تاني.</p>
     <button type="button" onClick={() => { set(undefined); load(true); }}>جرّب تاني</button>
     <a className="tk2-wa" href={wa(shop.whatsapp, 'مش عارف أفتح صفحة متابعة جهازي، ممكن تساعدوني؟')} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/>كلّمنا على واتساب</a>
@@ -42,7 +42,7 @@ export default function Track() {
   const decide = async (a:boolean) => { setSending(true); if (await run(db.rpc('decide_quote',{p_quote:q.id,p_approve:a,p_token:args().get('token')}))) await load(); setSending(false); setSure(false); };
 
   return <section className="tk2">
-    <Logo/>
+    <SubTop/>
     <div className="tk2-card tk2-head">
       <p className="tk2-dev"><bdi>{t.device}</bdi><span>إيصال {num(t)}</span></p>
       <h1>{ask ? 'مستنيين ردك على السعر' : SAY[t.status]}</h1>

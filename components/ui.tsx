@@ -1,11 +1,25 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { LuHouse } from 'react-icons/lu';
 import LogoMark from './Logo';
+import Install from './Install';
 import { money } from '@/lib/db';
 
 export const Loader = () => <div className="loader" role="status" aria-live="polite"><LogoMark className="loader-logo" /><p>ثانية واحدة…</p></div>;
 
 export const Logo = () => <LogoMark className="brand" />;
+
+/** Compact top row for public sub-pages (track, passport): logo on the start side, home + install on the end side. */
+export function SubTop() {
+  return <div className="sub-top">
+    <Link href="/" aria-label="صيانة بلس — الرئيسية"><Logo /></Link>
+    <div className="sub-top-end">
+      <Install />
+      <Link href="/" className="fx-back"><LuHouse aria-hidden="true" />الرئيسية</Link>
+    </div>
+  </div>;
+}
 
 export function Count({ to }: { to: number }) {
   return <>{money(to)}</>;

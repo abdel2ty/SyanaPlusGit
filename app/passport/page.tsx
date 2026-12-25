@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { LuBadgeCheck, LuEye, LuEyeOff, LuShieldCheck, LuShieldX, LuWrench } from 'react-icons/lu';
-import { Loader, Logo } from '@/components/ui';
+import { Loader, SubTop } from '@/components/ui';
 import { Thumb, Lightbox } from '@/components/Photo';
 import { db, when, wa } from '@/lib/db';
 import { useShop } from '@/lib/shop';
@@ -23,13 +23,13 @@ export default function Passport() {
     if (error) { setFail(true); return; } setFail(false); setP(data);
   };
   useEffect(() => { load(); }, []);
-  if (fail) return <section className="px-pp"><Logo/><div className="tk2-card tk2-lost"><h1>مقدرناش نفتح الجواز</h1><p>اتأكد إن النت شغال وجرّب تاني.</p><button type="button" onClick={() => { setFail(false); setP(undefined); load(); }}>جرّب تاني</button></div></section>;
+  if (fail) return <section className="px-pp"><SubTop/><div className="tk2-card tk2-lost"><h1>مقدرناش نفتح الجواز</h1><p>اتأكد إن النت شغال وجرّب تاني.</p><button type="button" onClick={() => { setFail(false); setP(undefined); load(); }}>جرّب تاني</button></div></section>;
   if (p === undefined) return <Loader/>;
-  if (!p.ok) return <section className="px-pp"><Logo/><div className="tk2-card tk2-lost"><h1>الجواز ده مش متاح</h1><p>اللينك ممكن يكون غلط أو صاحب الجهاز قفل الجواز. اطلب منه لينك جديد.</p></div></section>;
+  if (!p.ok) return <section className="px-pp"><SubTop/><div className="tk2-card tk2-lost"><h1>الجواز ده مش متاح</h1><p>اللينك ممكن يكون غلط أو صاحب الجهاز قفل الجواز. اطلب منه لينك جديد.</p></div></section>;
   const d = p.device, name = `${d.brand} ${d.model}`, reps: any[] = p.repairs, soon = shop.warranty_soon_days || 14;
   const live = reps.find(r => ['active', 'soon'].includes(r.warranty?.state));
   return <section className={'px-pp' + (buyer ? ' buyer' : '')}>
-    <Logo/>
+    <SubTop/>
     <div className="tk2-card px-pp-head">
       <p className="px-ver"><LuBadgeCheck aria-hidden="true"/>اتصلّح وموثّق عند صيانة بلس</p>
       <h1><bdi>{name}</bdi></h1>

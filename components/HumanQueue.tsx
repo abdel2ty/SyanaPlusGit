@@ -115,7 +115,8 @@ export default function HumanQueue({ waiting, mine, onPick }: { waiting: QRow[];
   } else {
     slots = waiting.slice(0, MAX).map((r, i) => ({ r, d: i }));
   }
-  const pos = (d: number) => ({ l: 25 + d * 9.2, s: 1 - d * 0.075, b: 10 + d * 11 });
+  // RTL line: the first device in the queue stands next to the counter (right), the rest recede left.
+  const pos = (d: number) => ({ l: 70 - d * 8.2, s: 1 - d * 0.075, b: 10 + d * 11 });
   const mySlot = slots.find(x => myIdx < MAX ? x.r.ref === mine : x.d === MAX);
   const mePos = mySlot ? pos(mySlot.d) : null;
   const ahead = myIdx >= 0 ? myIdx : 0;

@@ -41,15 +41,15 @@ const PUB: [string, string, React.ComponentType<any>][] = [
 
 const nested = (p: string) => p === '/tickets/new' || (p.startsWith('/tickets/') && p !== '/tickets/new');
 
-function PublicChrome({ children }: { children: React.ReactNode }) {
+function PublicChrome({ children, sub }: { children: React.ReactNode; sub?: boolean }) {
   return <div className="pub">
-    <header className="pub-top">
+    {!sub && <header className="pub-top">
       <Link href="/" aria-label="صيانة بلس — الرئيسية"><Logo /></Link>
       <nav className="pub-nav" aria-label="أقسام صيانة بلس">
         {PUB.map(([h, n]) => <Link key={h} href={h}>{n}</Link>)}
       </nav>
       <div className="pub-top-end"><Install /></div>
-    </header>
+    </header>}
     <main key="pub" id="main" tabIndex={-1} className="pub-main">{children}</main>
     <nav className="pub-bottom" aria-label="التنقل الرئيسي">
       {PUB.map(([h, n, Ic]) => <Link key={h} href={h}><Ic aria-hidden="true" /><span>{n}</span></Link>)}
@@ -123,7 +123,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   if (path === '/') return <>{children}</>;
   if (path === '/login') return <main id="main" tabIndex={-1}>{children}</main>;
-  if (open) return <PublicChrome>{children}</PublicChrome>;
+  if (open) return <PublicChrome sub>{children}</PublicChrome>;
   if (!ok) return <Loader />;
 
   const isOn = (h: string) => h === '/tickets'
