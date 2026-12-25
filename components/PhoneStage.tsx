@@ -219,13 +219,7 @@ export default function PhoneStage({ src: first }: { src: string }) {
     </div>}
     </div>
     {rect && <svg className={'ps3-beam' + (twin ? ' on' : '')} aria-hidden="true" style={{ width: vp.w, height: vp.h }} viewBox={`0 0 ${vp.w} ${vp.h}`}>
-      <defs>
-        <linearGradient id="beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#1f9ad3" stopOpacity=".75"/><stop offset="1" stopColor="#1f9ad3" stopOpacity=".16"/></linearGradient>
-        <linearGradient id="beamShine" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0"/><stop offset=".5" stopColor="#fff" stopOpacity=".55"/><stop offset="1" stopColor="#fff" stopOpacity="0"/>
-          <animateTransform attributeName="gradientTransform" type="translate" from="-1 0" to="1 0" dur="2.6s" repeatCount="indefinite"/></linearGradient>
-      </defs>
-      <polygon points={`${L.sx - 2},${beamY - 62} ${bx},${beamTop} ${bx},${beamBot} ${L.sx - 2},${beamY + 62}`} fill="url(#beam)"/>
-      <polygon points={`${L.sx - 2},${beamY - 62} ${bx},${beamTop} ${bx},${beamBot} ${L.sx - 2},${beamY + 62}`} fill="url(#beamShine)"/>
+      <polygon points={`${L.sx - 2},${beamY - 62} ${bx},${beamTop} ${bx},${beamBot} ${L.sx - 2},${beamY + 62}`} fill="#1f9ad3" fillOpacity=".18"/>
       <path d={`M${L.sx - 2} ${beamY - 62}L${bx} ${beamTop}M${L.sx - 2} ${beamY + 62}L${bx} ${beamBot}`} stroke="#1f9ad3" strokeOpacity=".8" strokeWidth="2" fill="none"/>
     </svg>}
     {open && <div className={'ps3-pane' + (twin ? ' on' : '')} aria-hidden={!twin} style={{ left: L.left, top: L.top, width: L.w, height: L.h }}>

@@ -76,6 +76,8 @@ function Crowd({ side }: { side: 'back' | 'front' }) {
 /* -------------------------------------------------------------------- scene */
 
 const MAX = 7;
+// The stance belongs to the device, so it stays the same when selected and as the queue moves.
+const poseOf = (ref: string) => [...ref].reduce((n, c) => n + c.charCodeAt(0), 0) % 3;
 
 export default function HumanQueue({ waiting, mine, onPick }: { waiting: QRow[]; mine: string; onPick: (ref: string) => void }) {
   const [now, setNow] = useState(() => Date.now());
@@ -117,7 +119,7 @@ export default function HumanQueue({ waiting, mine, onPick }: { waiting: QRow[];
             aria-label={`${isMine ? 'جهازك' : 'جهاز في الدور'} — دور ${r.turn ?? k + 1} — ${AR[r.status] ?? r.status}`}
             onClick={() => onPick(r.ref)}>
             {isMine && <i className="hq-halo" aria-hidden="true" />}
-            <span className="hq-body"><Figure pose={isMine ? 3 : d % 3} ink={isMine ? 'var(--brand)' : undefined} shadow={isMine ? 'var(--brand)' : undefined} /></span>
+            <span className="hq-body"><Figure pose={poseOf(r.ref)} ink={isMine ? 'var(--brand-bright)' : undefined} shadow={isMine ? 'var(--brand-bright)' : undefined} /></span>
             {isMine && !line && <span className="hq-tag" aria-hidden="true">دورك</span>}
           </button>
           {gapAfter ? <span className="hq-gap" style={{ ['--l' as any]: (pos(d).l + 4.6) + '%' }} aria-hidden="true">+{gapAfter}</span> : null}

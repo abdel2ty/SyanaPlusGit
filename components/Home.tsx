@@ -1,19 +1,17 @@
 'use client';
-import Deck from './Deck';
-import Figure from './Figure';
 import Link from 'next/link';
-import Services, { LiveStatus } from './Services';
+import Services, { LiveStatus, openWidget } from './Services';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuChevronLeft, LuCpu, LuTimer, LuCalculator, LuBadgeCheck, LuMapPin } from 'react-icons/lu';
+import { LuChevronLeft, LuCpu, LuTimer, LuCalculator, LuCalendarCheck, LuStethoscope, LuImages, LuMapPin } from 'react-icons/lu';
 
-// Home tab: a calm hero with the live shop status and quick booking/checkup/price cards,
-// followed by the tracking card, the maintenance lab shortcut, services and the shop shortcuts.
+// Home tab: headline beside the tracking card, then the three services, the other sections,
+// common faults, reviews and the WhatsApp banner. Every block sits on the same grid.
 export default function Home({ count, faults, go, ask, children }: { count: number | null; faults: [string, string, string][]; go: (t: 'faults' | 'queue' | 'work' | 'help') => void; ask: string; children: React.ReactNode }) {
   return <div className="home">
-    <section className="home-hero" data-tour="services">
+    <section className="home-hero">
       <div className="home-hero-tx">
         <LiveStatus />
-        <h1>جهازك في إيد أمينة،<br /><span>وأنت مطمّن.</span></h1>
+        <h1>جهازك في إيد أمينة، وأنت مطمّن.</h1>
         <p>اعرف جهازك وصل لفين، دورك إمتى، وتكلفة الصيانة قبل ما تيجي.</p>
         <div className="home-cta">
           <button type="button" className="btn btn-primary" onClick={() => go('queue')}><LuTimer aria-hidden="true" />اعرف دورك</button>
@@ -21,39 +19,39 @@ export default function Home({ count, faults, go, ask, children }: { count: numb
         </div>
         <button type="button" className="lead-tour" onClick={() => dispatchEvent(new Event('tour'))}>أول مرة هنا؟ خد جولة سريعة</button>
       </div>
-      <div className="home-hero-art" aria-hidden="true"><Figure pose={3} /></div>
-      <div className="home-hero-deck"><Deck /></div>
+      <div className="home-track" data-tour="track">{children}</div>
     </section>
 
-    <div className="home-grid">
-      <div className="home-main">
-        <div data-tour="track">{children}</div>
-        <button type="button" data-tour="lab" className="home-lab" onClick={() => go('faults')}>
-          <span className="home-lab-ic"><LuCpu aria-hidden="true" /></span>
-          <span className="home-lab-tx"><b>شوف موبايلك من جوه</b><small>اعرف كل قطعة وظيفتها إيه وإيه اللي بيبوظها.</small></span>
-          <LuChevronLeft aria-hidden="true" />
-        </button>
-        <Services />
+    <section className="home-sec" data-tour="services">
+      <h2>خدماتنا</h2>
+      <div className="home-cards three">
+        <button type="button" className="home-card" onClick={() => openWidget(0)}><LuCalendarCheck aria-hidden="true" /><b>احجز ميعاد</b><small>اختار اليوم والساعة اللي يناسبوك.</small></button>
+        <button type="button" className="home-card" onClick={() => openWidget(1)}><LuStethoscope aria-hidden="true" /><b>افحص موبايلك</b><small>اطمن على جهازك بنفسك في دقايق.</small></button>
+        <Link className="home-card" href="/estimate"><LuCalculator aria-hidden="true" /><b>احسب التكلفة</b><small>اعرف سعر تقريبي قبل ما تيجي.</small></Link>
       </div>
+    </section>
 
-      <aside className="home-side">
-        <div data-tour="more" className="home-tiles">
-          <button type="button" className="home-tile" onClick={() => go('queue')}><small>في الدور دلوقتي</small><b>{count ?? '…'}</b><span>أجهزة في الطابور <LuChevronLeft aria-hidden="true" /></span></button>
-          <Link className="home-tile" href="/estimate"><small>التكلفة</small><b>السعر</b><span>احسب تكلفة التصليح <LuChevronLeft aria-hidden="true" /></span></Link>
-          <button type="button" className="home-tile" onClick={() => go('work')}><small>من الورشة</small><b>أعمالنا</b><span>قبل وبعد <LuChevronLeft aria-hidden="true" /></span></button>
-          <button type="button" className="home-tile" onClick={() => go('help')}><small>العنوان والتواصل</small><b>زورنا</b><span>طريقة الوصول <LuChevronLeft aria-hidden="true" /></span></button>
-        </div>
+    <section className="home-sec">
+      <h2>من المحل</h2>
+      <div className="home-cards four" data-tour="more">
+        <button type="button" className="home-card" onClick={() => go('queue')}><LuTimer aria-hidden="true" /><b>الطابور <em>{count ?? '…'}</em></b><small>أجهزة في المحل دلوقتي.</small></button>
+        <button type="button" className="home-card" data-tour="lab" onClick={() => go('faults')}><LuCpu aria-hidden="true" /><b>موبايلك من جوه</b><small>كل قطعة وظيفتها إيه.</small></button>
+        <button type="button" className="home-card" onClick={() => go('work')}><LuImages aria-hidden="true" /><b>أعمالنا</b><small>صور قبل وبعد التصليح.</small></button>
+        <button type="button" className="home-card" onClick={() => go('help')}><LuMapPin aria-hidden="true" /><b>زورنا</b><small>العنوان وطريقة الوصول.</small></button>
+      </div>
+    </section>
 
-        <section className="card home-faults" data-tour="chips">
-          <h2>موبايلك فيه إيه؟</h2>
-          <div className="chips">{faults.map(([n, , slug]) => <Link key={slug} href={'/fault/' + slug}>{n}</Link>)}</div>
-        </section>
+    <section className="home-sec" data-tour="chips">
+      <h2>موبايلك فيه إيه؟</h2>
+      <div className="home-faults">{faults.map(([n, , slug]) => <Link key={slug} href={'/fault/' + slug}>{n}<LuChevronLeft aria-hidden="true" /></Link>)}</div>
+    </section>
 
-        <a className="home-wa" href={ask} target="_blank" rel="noreferrer">
-          <FaWhatsapp aria-hidden="true" />
-          <span><b>كلمنا على واتساب</b><small>رد سريع من المحل</small></span>
-        </a>
-      </aside>
-    </div>
+    <Services />
+
+    <a className="home-wa" href={ask} target="_blank" rel="noreferrer">
+      <FaWhatsapp aria-hidden="true" />
+      <span><b>كلمنا على واتساب</b><small>رد سريع من المحل</small></span>
+      <LuChevronLeft aria-hidden="true" />
+    </a>
   </div>;
 }
