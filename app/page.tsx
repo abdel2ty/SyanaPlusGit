@@ -47,7 +47,9 @@ export default function Page() {
   const { rows, failed, at, busy, refresh } = useQueue(), [mine,setMine] = useState('');
   const [tab,setTab] = useState<'home'|'queue'|'faults'|'work'|'help'>('home');
   // cross-fade between tabs where the browser supports it; the tour switches instantly so it can measure
-  const goTab = (k: typeof tab) => { const run = () => { setTab(k); scrollTo(0,0); }, d = document as any;
+  const goTab = (k: typeof tab) => { const at = (x: string) => TABS.findIndex(t => t[0] === x); document.documentElement.dataset.dir = at(k) > at(tab) ? 'next' : 'prev';
+    if (k === tab) return scrollTo({ top: 0, behavior: 'smooth' });
+    const run = () => { setTab(k); scrollTo(0,0); }, d = document as any;
     if (!d.startViewTransition || document.documentElement.classList.contains('touring') || matchMedia('(prefers-reduced-motion: reduce)').matches) run(); else d.startViewTransition(() => flushSync(run)); };
   const before = useRef('');
   const [miss,setMiss] = useState('');
@@ -75,6 +77,7 @@ export default function Page() {
   useEffect(() => { const t = setTimeout(() => { import('@/components/PhoneLab').catch(() => {}); }, 1200); return () => clearTimeout(t); }, []);
 
   const nav = (cls: string, aria: string) => <nav className={cls} aria-label={aria}>
+    <i className="nav-ink" aria-hidden="true" style={{ ['--i' as any]: TABS.findIndex(t => t[0] === tab) }} />
     {TABS.map(([k,n,Ic]) => <button key={k} type="button" data-tabnav={k} aria-current={tab===k ? 'page' : undefined} onClick={() => goTab(k)}><Ic aria-hidden="true"/><span>{n}</span></button>)}
   </nav>;
 

@@ -10,13 +10,19 @@ ALL.forEach(addDetail);
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildMat, SEAT, MAT_W, MAT_D, MAT_TOP } from './matModel';
 
-export const BG_LIGHT = '#ffffff', BG_DEEP = '#000000', FIRST_EXPLODE = 0.55;
+export const BG_LIGHT = '#ffffff', BG_DEEP = '#1b2330', FIRST_EXPLODE = 0.55;
 const C_LIGHT = new THREE.Color(BG_LIGHT), C_DEEP = new THREE.Color(BG_DEEP);
 // z of every layer when the phone is closed, and when it is fully pulled apart.
 const ASM = [0.15, 0.04, -0.03, -0.17, -0.15];
 const EXP = [2.7, 1.35, 0, -1.35, -2.7];
 const LYING = 0.72;   // the phone is drawn smaller while it lies in the mat seat, and grows to full size as it stands up
 const MAT_CY = (MAT_TOP - MAT_D / 2) / 2;   // the mat plus its flaps is not centred on the body: aim the camera at the middle of both
+
+// CAD layer colours, front to back (screen, battery, board, camera, back). The side panel uses the same list.
+export const LAYER_COLORS = ['#4cc9f0', '#63d98b', '#ffc14d', '#ff7eb6', '#b8c4d6'];
+export type ViewName = 'iso' | 'front' | 'back' | 'side' | 'top';
+export type Shading = 'solid' | 'xray' | 'wire';
+const VIEWS: Record<ViewName, [number, number]> = { iso: [0.75, 0.42], front: [0, 0], back: [Math.PI, 0], side: [Math.PI / 2, 0], top: [0, 1.5] };
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -79,7 +85,7 @@ export class PhoneScene {
     this.fog = new THREE.Fog(this.bg, 20, 60); this.scene.fog = this.fog;
     this.scene.add(this.spin); this.spin.add(this.pivot); this.pivot.add(this.phone); this.phone.position.set(0, H / 2, 0);
     this.buildPhone(); this.buildMat(); this.buildFloor();
-    if (opts.mode === 'stand') this.buildControls();
+    if (opts.mode === 'stand') { this.camera.fov = 22; this.buildSolids(); this.buildDims(); this.buildControls(); }
     this.resize();
     this.applyFrame(0);
   }
@@ -115,6 +121,51 @@ export class PhoneScene {
     skin(0, -0.045); skin(4, -0.04);
   }
 
+  private cad = 0; private shading: Shading = 'solid'; private isolate = false;
+  private faces: { part: string; layer: number; wall: boolean; mat: THREE.MeshBasicMaterial; mesh: THREE.Mesh }[] = [];
+  private axisMats: LineMaterial[] = []; private dims = new THREE.Group();
+  // Every part gets real faces, so the model reads as solid geometry and not only as a line drawing.
+  private buildSolids() {
+    for (const [id, p] of this.parts) {
+      let solid = SOLIDS[id]; if (!solid) continue;
+      if (id === 'back') solid = { ...solid, z1: -0.06 };                      // only the rear plate, so it does not swallow the coil
+      else if (solid.z1 - solid.z0 > 0.06) solid = { ...solid, z1: solid.z1 - 0.025 };   // keep the surface details on top of the face
+      const add = (geo: THREE.BufferGeometry, z: number, wall: boolean) => {
+        const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+        const mesh = new THREE.Mesh(geo, mat); mesh.position.z = z; mesh.renderOrder = 1; mesh.visible = false; p.layer.add(mesh);
+        this.faces.push({ part: id, layer: p.def.layer, wall, mat, mesh });
+      };
+      for (const { shape, walls } of this.solidShapes(solid)) { add(new THREE.ShapeGeometry(shape, 24), solid.z1, false); add(new THREE.ShapeGeometry(shape, 24), solid.z0, false); walls.forEach(g => add(g, 0, true)); }
+    }
+  }
+  // Overall width and height, drawn like drafting dimensions.
+  private buildDims() {
+    const l = new Lines(), y = -H / 2 - 0.55, x = W / 2 + 0.6;
+    l.seg([-W / 2, y, 0], [W / 2, y, 0]); l.seg([x, -H / 2, 0], [x, H / 2, 0]);
+    for (const s of [-1, 1]) {
+      l.seg([s * W / 2, -H / 2 - 0.1, 0], [s * W / 2, y - 0.18, 0]); l.seg([W / 2 + 0.1, s * H / 2, 0], [x + 0.18, s * H / 2, 0]);
+      l.seg([s * W / 2, y, 0], [s * (W / 2 - 0.22), y + 0.09, 0]); l.seg([s * W / 2, y, 0], [s * (W / 2 - 0.22), y - 0.09, 0]);
+      l.seg([x, s * H / 2, 0], [x + 0.09, s * (H / 2 - 0.22), 0]); l.seg([x, s * H / 2, 0], [x - 0.09, s * (H / 2 - 0.22), 0]);
+    }
+    const { ls, mat } = this.lines(l.a, 1.2, 0.9, 6, false); mat.color.set(0x8ea6c4); mat.fog = false;
+    this.dims.add(ls); this.dims.visible = false; this.phone.add(this.dims);
+  }
+  private dimsOn = false;
+  setDims(on: boolean) { this.dimsOn = on; }
+  setShading(v: Shading) { this.shading = v; }
+  setIsolate(on: boolean) { this.isolate = on; }
+  setView(name: ViewName) {
+    if (!this.controls || !this.opened || this.closing) return;
+    const [az, el] = VIEWS[name];
+    this.interacted = true; this.pendingFocus = null; this.controls.autoRotate = false; this.opts.onAuto?.(false);
+    this.tw = { from: this.getPose(), to: { ...this.homePose(), az, el }, t: 0, dur: this.opts.reduced ? 0.01 : 0.7 };
+  }
+  /** Screen position of a dimension label. */
+  projectDim(which: 'w' | 'h', out: { x: number; y: number; show: boolean }) {
+    this.tmp.set(which === 'w' ? 0 : W / 2 + 0.6, which === 'w' ? -H / 2 - 0.55 : 0, 0); this.phone.localToWorld(this.tmp); this.tmp.project(this.camera);
+    out.x = (this.tmp.x * 0.5 + 0.5) * this.w; out.y = (-this.tmp.y * 0.5 + 0.5) * this.h; out.show = this.dimsOn && this.opened && !this.closing && this.tmp.z < 1;
+  }
+
   private buildMat() {
     const { group, mats } = buildMat();
     this.matMats = mats; this.matG = group; group.rotation.x = -Math.PI / 2; this.scene.add(group);
@@ -129,8 +180,6 @@ export class PhoneScene {
     const pmrem = new THREE.PMREMGenerator(this.renderer), env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; pmrem.dispose();
     this.scene.environment = env;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.05;
-    // graphite repair mat instead of the bright one
-    mats.forEach(m => { const c = (m as THREE.MeshStandardMaterial).color; if (!c) return; const k = { h: 0, s: 0, l: 0 }; c.getHSL(k); if (k.h > 0.5 && k.h < 0.68) c.setHSL(k.h, k.s * 0.18, k.l * 0.55); });
     mats.forEach(m => { const x = m as THREE.MeshStandardMaterial; x.envMap = env; x.envMapIntensity = x.metalness > 0.3 ? 0.9 : 0.18; });
     // A ring that pulses around the phone as a hint that it can be tapped.
     const r = new Lines(); r.circle(0, 0, 3.4, 0, 48);
@@ -139,18 +188,19 @@ export class PhoneScene {
   }
 
   private buildFloor() {
-    // A turntable scale on the floor under the standing phone, so rotation reads as a full 360.
-    const l = new Lines();
-    l.circle(0, 0, 3.6, 0, 72); l.circle(0, 0, 4.5, 0, 72);
-    for (let i = 0; i < 72; i++) { const a = (i / 72) * Math.PI * 2, r1 = 4.5, r2 = i % 6 === 0 ? 5.0 : 4.75; l.seg([Math.cos(a) * r1, Math.sin(a) * r1, 0], [Math.cos(a) * r2, Math.sin(a) * r2, 0]); }
-    const { ls, mat } = this.lines(l.a, 1.1, 0, 0); this.floorMat = mat; this.floor.add(ls);
+    // A drafting grid under the standing phone, with the X / Y / Z axes in one corner.
+    const l = new Lines(), n = 8;
+    for (let i = -n; i <= n; i++) { l.seg([i, -n, 0], [i, n, 0]); l.seg([-n, i, 0], [n, i, 0]); }
+    const { ls, mat } = this.lines(l.a, 1, 0, 0); this.floorMat = mat; mat.color.set(0x3b4a61); this.floor.add(ls);
+    const axis = (to: [number, number, number], color: number) => { const a = new Lines(); a.seg([-5, -5, 0.02], to); const r = this.lines(a.a, 2.4, 0, 1); r.mat.color.set(color); this.axisMats.push(r.mat); this.floor.add(r.ls); };
+    axis([-3.6, -5, 0.02], 0xff5a5a); axis([-5, -3.6, 0.02], 0x53d769); axis([-5, -5, 1.42], 0x4c9dff);
     this.floor.rotation.x = -Math.PI / 2; this.floor.position.y = 0.01; this.floor.visible = false; this.scene.add(this.floor);
   }
 
   private buildControls() {
     const c = new OrbitControls(this.camera, this.canvas);
     c.enableDamping = true; c.dampingFactor = 0.09; c.enablePan = true; c.screenSpacePanning = true;
-    c.minDistance = 3.2; c.maxDistance = 48; c.rotateSpeed = 0.9; c.zoomSpeed = 0.8; c.panSpeed = 0.7;
+    c.minDistance = 3.2; c.maxDistance = 90; c.rotateSpeed = 0.9; c.zoomSpeed = 0.8; c.panSpeed = 0.7;
     c.autoRotateSpeed = 1.6; c.enabled = false; this.controls = c; this.target = c.target;
     c.addEventListener('start', () => { this.interacted = true; this.tw = null; this.pendingFocus = null; c.autoRotate = false; this.opts.onAuto?.(false); });
     this.canvas.addEventListener('pointerdown', this.pd); this.canvas.addEventListener('pointerup', this.pu);
@@ -234,7 +284,7 @@ export class PhoneScene {
     this.w = w; this.h = h; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     this.lineMats.forEach(m => m.resolution.set(w, h));
     const th = Math.tan((this.camera.fov * Math.PI) / 360), fit = (ew: number, eh: number) => Math.max(eh / 2 / th, ew / 2 / (th * this.camera.aspect));
-    if (this.opts.mode === 'mat') this.matDist = fit(MAT_W + 0.8, MAT_TOP + MAT_D / 2 + 0.7); else { this.matDist = fit(7.4, 9.5); this.homeDist = fit(6.2, 11.2); }
+    if (this.opts.mode === 'mat') this.matDist = fit(MAT_W + 0.8, MAT_TOP + MAT_D / 2 + 0.7); else { this.matDist = fit(7.4, 9.5); this.homeDist = fit(6.4, h < 620 ? 14.6 : 11.8); }
     if (this.controls && this.opened && !this.interacted && !this.tw && !this.selected) this.setPose(this.homePose());
   }
   dispose() {
@@ -246,7 +296,7 @@ export class PhoneScene {
   }
 
   // ---------------------------------------------------------------- camera
-  private homePose(): Pose { return { tx: 0, ty: H / 2, tz: 0, az: 0.49, el: 0.24, dist: this.homeDist }; }
+  private homePose(): Pose { return { tx: 0, ty: H / 2, tz: 0, az: 0.75, el: 0.42, dist: this.homeDist }; }
   private matPose(sway = 0): Pose { return this.opts.mode === 'mat' ? { tx: 0, ty: 0, tz: -MAT_CY, az: sway, el: 1.0, dist: this.matDist } : { tx: SEAT.x, ty: 0, tz: -SEAT.y, az: sway, el: 1.0, dist: this.matDist }; }
   private setPose(p: Pose) {
     const ce = Math.cos(p.el);
@@ -278,7 +328,7 @@ export class PhoneScene {
     if (stand) {
       const dur = reduced ? 0.05 : 2.0;
       this.t = clamp01(this.t + (this.dir * dt) / dur);
-      if (this.dir > 0 && this.t >= 1 && !this.opened) { this.opened = true; this.interacted = false; if (this.controls) { this.setPose(this.homePose()); this.controls.enabled = true; this.controls.autoRotate = !reduced; this.opts.onAuto?.(!reduced); } this.explodeTarget = this.firstExplode; this.opts.onOpened?.(); }
+      if (this.dir > 0 && this.t >= 1 && !this.opened) { this.opened = true; this.interacted = false; if (this.controls) { this.setPose(this.homePose()); this.controls.enabled = true; this.controls.autoRotate = false; this.opts.onAuto?.(false); } this.explodeTarget = this.firstExplode; this.opts.onOpened?.(); }
       if (this.dir < 0 && this.t <= 0 && !this.closedFired) { this.closedFired = true; this.opts.onClosed?.(); }
     }
     const t = this.t, e1 = ease(clamp01((t - 0.08) / 0.62)), em = clamp01((t - 0.45) / 0.35), eb = ease(clamp01((t - 0.25) / 0.6)), ef = clamp01((t - 0.7) / 0.3);
@@ -293,7 +343,7 @@ export class PhoneScene {
 
     // --- the mat sinks away, the floor scale fades in, the background deepens
     this.matG.visible = em < 0.999; this.matG.position.y = -em * 2; this.matMats.forEach(m => { m.transparent = em > 0.001; m.opacity = 1 - em; });
-    this.floor.visible = ef > 0.01; if (this.floorMat) this.floorMat.opacity = ef * (0.55 + this.level * 0.45); this.floor.scale.setScalar(1 + this.level * 0.05);
+    this.floor.visible = ef > 0.01; if (this.floorMat) this.floorMat.opacity = ef * 0.8; this.axisMats.forEach(m => (m.opacity = ef)); this.cad = eb;
     this.bg.copy(C_LIGHT).lerp(C_DEEP, eb); this.renderer.setClearColor(this.bg); this.fog.color.copy(this.bg);
     if (this.ringMat) { const k = (this.time % 2.2) / 2.2, s = 1 + k * 0.55; this.ring.visible = false; this.ring.scale.set(s * 0.8, s * 0.8, 1); this.ringMat.opacity = (1 - k) * 0.65; this.ring.position.x = this.spin.position.x; this.ring.position.z = this.spin.position.z; }
 
@@ -309,11 +359,20 @@ export class PhoneScene {
     this.parts.forEach(p => {
       const on = this.selected === p.def.id, dim = !!this.selected && !on;
       p.k += ((on ? 1 : 0) - p.k) * (1 - Math.exp(-dt * 10));
-      if (p.main) { p.main.linewidth = (stand ? 1.5 : 1.25) + 1.7 * p.k + this.level * 0.9; p.main.opacity = (dim ? 0.32 : 0.92) + (1 - (dim ? 0.32 : 0.92)) * p.k; }
-      if (p.faint) p.faint.opacity = (dim ? 0.1 : 0.32) + 0.4 * p.k;
+      const off = this.isolate && !!this.selected && !on;
+      if (p.main) { p.main.linewidth = (stand ? 1.5 : 1.25) + 1.7 * p.k + this.level * 0.9; p.main.opacity = off ? 0.06 : (dim ? 0.32 : 0.92) + (1 - (dim ? 0.32 : 0.92)) * p.k; }
+      if (p.faint) p.faint.opacity = off ? 0.02 : (dim ? 0.1 : 0.32) + 0.4 * p.k;
       p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = (p.def.id === this.alertId ? 0 : p.k) * 0.65));
-      if (p.def.id !== this.alertId) p.main?.color.set(0xffffff).lerp(new THREE.Color(0xffffff), p.k);
+      if (p.def.id !== this.alertId) { const c = new THREE.Color(LAYER_COLORS[p.def.layer]); p.main?.color.set(0xffffff).lerp(c, this.cad * (1 - p.k * 0.6)); p.faint?.color.set(0xffffff).lerp(c, this.cad); }
     });
+    for (const f of this.faces) {
+      const on = this.selected === f.part, dim = !!this.selected && !on;
+      const base = this.shading === 'solid' ? 1 : this.shading === 'xray' ? 0.16 : 0;
+      const o = this.cad * (dim ? (this.isolate ? 0 : Math.min(base, 0.12)) : base);
+      f.mat.opacity = o; f.mat.depthWrite = o > 0.99; f.mesh.visible = o > 0.001;
+      f.mat.color.copy(C_DEEP).lerp(new THREE.Color(LAYER_COLORS[f.layer]), (f.wall ? 0.2 : 0.34) + (on ? 0.3 : 0));
+    }
+    this.dims.visible = this.dimsOn && this.opened && !this.closing;
     const pulse = this.opts.reduced ? 1 : 1 + 0.25 * Math.sin(this.time * 3);
     this.alertObjs.forEach((o: any) => { if (o.userData.base) o.material.opacity = o.userData.base * pulse; else if (o.userData.follow) o.material.linewidth = o.userData.follow.linewidth; });   // same stroke as the drawing
 
@@ -327,7 +386,7 @@ export class PhoneScene {
           this.tmp.set(p.def.anchor[0], p.def.anchor[1], p.def.anchor[2]); p.layer.localToWorld(this.tmp);
           const ax = this.tmp.x, ay = this.tmp.y, az = this.tmp.z;
           const size = Math.max(...p.def.boxes.map(b => Math.max(b.s[0], b.s[1])));
-          const from = this.getPose(); this.tw = { from, to: { ...from, tx: ax, ty: ay, tz: az, dist: Math.min(this.homeDist, Math.max(5.5, size * 2.6)) }, t: 0, dur: reduced ? 0.01 : 0.8 };
+          const from = this.getPose(); this.tw = { from, to: { ...from, tx: ax, ty: ay, tz: az, dist: Math.min(this.homeDist, Math.max(this.homeDist * 0.55, size * 4.5)) }, t: 0, dur: reduced ? 0.01 : 0.8 };
         }
       }
       if (this.tw) {

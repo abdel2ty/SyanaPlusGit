@@ -162,6 +162,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <Decisions />
       <main key={path} id="main" tabIndex={-1} className="adm-main"><div className="route-in">{children}</div></main>
       <nav className="adm-bottom" aria-label="التنقل الرئيسي">
+        {(MAIN.some(([h]) => isOn(h)) || moreOn) && <i className="nav-ink" aria-hidden="true" style={{ ['--i' as any]: moreOn ? MAIN.length : MAIN.findIndex(([h]) => isOn(h)) }} />}
         {MAIN.map(([h, t, Ic]) => <Link key={h} href={h} aria-current={isOn(h) ? 'page' : undefined}><Ic aria-hidden="true" /><span>{t}</span></Link>)}
         <button type="button" ref={moreRef} aria-haspopup="dialog" aria-expanded={sheet} aria-current={moreOn ? 'page' : undefined} onClick={() => setSheet(true)}><LuEllipsis aria-hidden="true" /><span>المزيد</span></button>
       </nav>

@@ -1,5 +1,4 @@
 'use client';
-import { useEffect, useState } from 'react';
 import { AR } from '@/lib/db';
 import Figure, { Body } from './Figure';
 
@@ -25,38 +24,6 @@ export function clock(ts: number) {
   catch { return ''; }
 }
 
-/**
- * Speech-bubble line for the customer's own character. Humour only when the queue is moving
- * normally; nothing for price decisions, missing parts, or anything that has been waiting too long.
- */
-export function bubbleFor(row: QRow, ahead: number, now: number): string | null {
-  const s = row.status;
-  if (['ready', 'delivered', 'cancelled', 'awaiting_approval', 'awaiting_parts'].includes(s)) return null;
-  const ms = Math.max(0, now - Date.parse(row.received_at));
-  const hours = ms / 36e5;
-  if (s === 'queued') {
-    if (hours > 8) return null;
-    if (ahead <= 0) return 'أنا اللي واقف على الشباك! هدخل في ثواني.';
-    if (ahead === 1) return 'قدامي واحد بس… فاضل نَفَس!';
-    if (ahead <= 3) return `قدامي ${ahead} بس، والدور قرّب أوي.`;
-    if (ahead <= 6) return `قدامي ${ahead}، واقفين في الدور بهدوء ومستنيين.`;
-    return 'الدور طويل شوية بس ماشي… خدلك كوباية شاي.';
-  }
-  if (s === 'received' || s === 'diagnosing') {
-    if (hours > 6) return null;
-    return 'بنبص على جهازك بعناية، هنقولك كل حاجة.';
-  }
-  if (s === 'in_progress') {
-    if (hours > 30) return null;
-    return 'جهازك دلوقتي على طاولة العمليات… شغل نضيف إن شاء الله.';
-  }
-  if (s === 'testing') {
-    if (hours > 30) return null;
-    return 'بنجرب الجهاز قبل التسليم… لحظة واحدة.';
-  }
-  return null;
-}
-
 /* ------------------------------------------------------------- characters */
 
 // A faded crowd frames the clearing. It is scenery only: the solid figures are the real queue.
@@ -80,9 +47,6 @@ const MAX = 7;
 const poseOf = (ref: string) => [...ref].reduce((n, c) => n + c.charCodeAt(0), 0) % 3;
 
 export default function HumanQueue({ waiting, mine, onPick }: { waiting: QRow[]; mine: string; onPick: (ref: string) => void }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(id); }, []);
-
   const myIdx = waiting.findIndex(r => r.ref === mine);
   type Slot = { r: QRow; d: number; gapAfter?: number };
   let slots: Slot[];
@@ -95,11 +59,6 @@ export default function HumanQueue({ waiting, mine, onPick }: { waiting: QRow[];
   }
   // RTL line: the first device in the queue stands next to the counter (right), the rest recede left.
   const pos = (d: number) => ({ l: 72 - d * 9, s: 1 - d * 0.075, b: 62 + d * 15 });
-  const mySlot = slots.find(x => myIdx < MAX ? x.r.ref === mine : x.d === MAX);
-  const mePos = mySlot ? pos(mySlot.d) : null;
-  const ahead = myIdx >= 0 ? myIdx : 0;
-  const line = mySlot ? bubbleFor(mySlot.r, ahead, now) : null;
-
   return <div className="hq" role="group" aria-label={`الطابور: ${waiting.length} جهاز. الأقرب للشباك هو الأول.`}>
     <div className="hq-stage">
       <Crowd side="back" />
@@ -118,18 +77,12 @@ export default function HumanQueue({ waiting, mine, onPick }: { waiting: QRow[];
             aria-pressed={isMine}
             aria-label={`${isMine ? 'جهازك' : 'جهاز في الدور'} — دور ${r.turn ?? k + 1} — ${AR[r.status] ?? r.status}`}
             onClick={() => onPick(r.ref)}>
-            {isMine && <i className="hq-halo" aria-hidden="true" />}
-            <span className="hq-body"><Figure pose={poseOf(r.ref)} ink={isMine ? 'var(--brand-bright)' : undefined} shadow={isMine ? 'var(--brand-bright)' : undefined} /></span>
-            {isMine && !line && <span className="hq-tag" aria-hidden="true">دورك</span>}
+            <span className="hq-body"><Figure pose={poseOf(r.ref)} ink={isMine ? '#0b4f7c' : undefined} paper={isMine ? '#1b8fd1' : undefined} /></span>
           </button>
           {gapAfter ? <span className="hq-gap" style={{ ['--l' as any]: (pos(d).l + 4.6) + '%' }} aria-hidden="true">+{gapAfter}</span> : null}
         </span>;
       })}
 
-      {mySlot && line && mePos && <div className="hq-bubble" role="status" aria-live="polite"
-        style={{ ['--l' as any]: `clamp(106px, ${mePos.l}%, calc(100% - 106px))`, bottom: `calc(${mePos.b + 10}px + var(--fig, 108px) * ${mePos.s})` }}>
-        <b>دورك</b><span>{line}</span>
-      </div>}
     </div>
     <div className="hq-key" aria-hidden="true">
       <span><i className="hq-dot me" />شخصيتك</span>

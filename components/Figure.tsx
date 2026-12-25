@@ -22,9 +22,9 @@ export function Body({ pose, ink = '#0b0d12', paper = '#fff' }: { pose: number; 
   </g>;
 }
 
-export default function Figure({ pose, ink, shadow = '#0b0d12' }: { pose: number; ink?: string; shadow?: string }) {
+export default function Figure({ pose, ink, paper, shadow = '#0b0d12' }: { pose: number; ink?: string; paper?: string; shadow?: string }) {
   return <svg viewBox="0 0 100 150" aria-hidden="true" focusable="false">
     <ellipse cx="57" cy="141" rx="29" ry="7.5" fill={shadow} transform="rotate(8 57 141)" />
-    <Body pose={pose} ink={ink} />
+    <Body pose={pose} ink={ink} paper={paper} />
   </svg>;
 }
