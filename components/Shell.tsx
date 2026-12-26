@@ -9,6 +9,7 @@ import {
 import { db, isPreview } from '@/lib/db';
 import Decisions from './Decisions';
 import Logo from './Logo';
+import AppMark from './AppMark';
 import Install from './Install';
 import { Loader } from './ui';
 
@@ -33,8 +34,8 @@ const MORE: [string, string, React.ComponentType<any>][] = [
 ];
 const PUB: [string, string, React.ComponentType<any>][] = [
   ['/', 'الرئيسية', LuHouse],
-  ['/?tab=queue', 'دورك', LuTimer],
   ['/?tab=faults', 'الصيانة', LuCpu],
+  ['/?tab=queue', 'دورك', LuTimer],
   ['/?tab=work', 'أعمالنا', LuBadgeCheck],
   ['/?tab=help', 'التواصل', LuPhone],
 ];
@@ -44,7 +45,7 @@ const nested = (p: string) => p === '/tickets/new' || (p.startsWith('/tickets/')
 function PublicChrome({ children, sub }: { children: React.ReactNode; sub?: boolean }) {
   return <div className="pub">
     {!sub && <header className="pub-top">
-      <Link href="/" aria-label="صيانة بلس — الرئيسية"><Logo /></Link>
+      <Link href="/" aria-label="صيانة بلس — الرئيسية"><span className="wide-only"><Logo /></span><span className="phone-only"><AppMark /></span></Link>
       <nav className="pub-nav" aria-label="أقسام صيانة بلس">
         {PUB.map(([h, n]) => <Link key={h} href={h}>{n}</Link>)}
       </nav>
@@ -156,7 +157,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     <div className="adm-body">
       <header className="adm-top">
         {back}
-        <Link href="/admin" aria-label="اللوحة"><Logo /></Link>
+        <Link href="/admin" aria-label="اللوحة"><AppMark /></Link>
         <Install />
       </header>
       <Decisions />
