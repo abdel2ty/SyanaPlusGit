@@ -6,6 +6,7 @@ import './design/ui.css';
 import './design/customer.css';
 import './design/admin.css';
 import './design/system.css';
+import './design/mobile.css';
 import Intro from '@/components/Intro';
 import Shell from '@/components/Shell';
 

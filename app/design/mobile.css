@@ -1,0 +1,66 @@
+/* Phone app layer: compact header, docked tab bar with a centre action, home as an app screen. */
+.appmark { display: inline-flex; align-items: center; gap: 10px; }
+.appmark img { width: 36px; height: 36px; border-radius: 11px; }
+.appmark b { font-size: 1.0625rem; color: var(--navy); white-space: nowrap; }
+.phone-only, .top-wa { display: none; }
+
+@media (max-width: 899px) {
+  .phone-only { display: inline; }
+  .wide-only { display: none; }
+  html body .pub-top { position: static; border: 0; }
+}
+
+@media (max-width: 1023px) {
+  html body { background: #f5f7f9; }
+  /* header scrolls with the page */
+  html body .cust-top { position: static; display: flex; align-items: center; justify-content: space-between; height: auto; min-height: calc(60px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 16px 0; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+  html body .cust-body { padding-top: 0; }
+  html body .cust-main { padding: 8px 16px calc(var(--bottomnav-h) + 36px + var(--safe-b)); }
+  .cust-title { font-size: 1.375rem; color: var(--navy); }
+  .cust .phero { display: none; }
+  .top-wa { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--brand); border: 1px solid var(--line); }
+  .top-wa svg { width: 20px; height: 20px; }
+
+  /* tab bar */
+  html body :is(.cust-bottom, .pub-bottom) { display: flex; border-radius: 0; box-shadow: none; border-top: 1px solid var(--line); background: #fff; overflow: visible; }
+  html body :is(.cust-bottom, .pub-bottom) .nav-ink { display: none; }
+  html body :is(.cust-bottom button, .pub-bottom a) { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: .6875rem; color: var(--muted); }
+  html body :is(.cust-bottom button, .pub-bottom a) svg { width: 24px; height: 24px; padding: 0; background: none; border-radius: 0; }
+  html body .cust-bottom button[aria-current="page"] { color: var(--brand); font-weight: 700; }
+  html body :is(.cust-bottom button, .pub-bottom a):nth-of-type(3) svg { width: 54px; height: 54px; padding: 14px; margin-top: -26px; border-radius: 50%; background: var(--brand); color: #fff; border: 4px solid #fff; }
+
+  /* home */
+  html body .home { gap: 24px; }
+  html body .home-hero { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+  html body .home-hero-tx { display: contents; }
+  html body .home-hero h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html body .home-hero-tx > p, html body .home-cta { display: none; }
+  html body .home .live { align-self: flex-start; }
+  html body .home-track { order: 1; }
+  html body .lead-tour { order: 2; align-self: center; }
+  html body .home-track .trk-ask { background: var(--brand); color: #fff; border: 0; border-radius: 22px; padding: 20px; }
+  html body .home-track .trk-ask :is(h2, h3, p, small, .eyebrow) { color: #fff; }
+  html body .home-track .trk-ask input { background: #fff; color: var(--navy); }
+  html body .home-track .trk-ask .btn-primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+  html body .home-sec > h2 { font-size: 1.0625rem; }
+  html body .home-sec > h2::before { display: none; }
+
+  /* services: app shortcuts */
+  html body .home .home-cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: #fff; border-radius: 20px; padding: 16px 8px; }
+  html body .home .home-cards.three .home-card { align-items: center; text-align: center; border: 0; box-shadow: none; padding: 0; gap: 8px; background: none; }
+  html body .home .home-cards.three .home-card > svg { width: 56px; height: 56px; padding: 15px; margin: 0; border-radius: 18px; background: var(--brand-soft); color: var(--brand); }
+  html body .home .home-cards.three b { font-size: .8125rem; justify-content: center; }
+  html body .home .home-cards.three small { display: none; }
+
+  /* shop: grouped list rows */
+  html body .home .home-cards.four { grid-template-columns: minmax(0, 1fr); gap: 0; background: #fff; border-radius: 20px; overflow: hidden; }
+  html body .home .home-cards.four .home-card { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; align-items: center; text-align: start; border: 0; border-radius: 0; box-shadow: none; padding: 14px 16px; }
+  html body .home .home-cards.four .home-card + .home-card { border-top: 1px solid var(--surface-3); }
+  html body .home .home-cards.four .home-card > svg { grid-row: span 2; width: 40px; height: 40px; padding: 9px; margin: 0; border-radius: 12px; background: var(--surface-2); color: var(--brand); }
+
+  /* faults: swipeable chips */
+  html body .home-faults { display: flex; overflow-x: auto; gap: 8px; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  html body .home-faults a { flex: none; border-radius: 999px; padding: 10px 16px; background: #fff; }
+  html body .home-faults a svg { display: none; }
+}

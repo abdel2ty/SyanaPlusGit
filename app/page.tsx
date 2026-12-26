@@ -13,6 +13,7 @@ import { useShop } from '@/lib/shop';
 import dynamic from 'next/dynamic';
 import Mat from '@/components/Mat';
 import Logo from '@/components/Logo';
+import AppMark from '@/components/AppMark';
 import Tracker from '@/components/Tracker';
 import Home from '@/components/Home';
 import Social from '@/components/Social';
@@ -36,7 +37,7 @@ const FAULTS: [string, string, string][] = [
   ['الصوت', 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 010 6', 'sound'],
   ['مش بيفتح', 'M12 3v9M7 6a8 8 0 1010 0', 'power'],
 ];
-const TABS = [['home','الرئيسية',LuHouse],['queue','دورك',LuTimer],['faults','الصيانة',LuCpu],['work','أعمالنا',LuBadgeCheck],['help','التواصل',LuPhone]] as const;
+const TABS = [['home','الرئيسية',LuHouse],['faults','الصيانة',LuCpu],['queue','دورك',LuTimer],['work','أعمالنا',LuBadgeCheck],['help','التواصل',LuPhone]] as const;
 const PhoneLab = dynamic(() => import('@/components/PhoneLab'), { ssr: false, loading: () => <div className="pl-card pl-wait" aria-hidden="true"/> });
 const T = ({children}:{children:React.ReactNode}) => <bdi>{children}</bdi>;
 const Icon = ({d}:{d:string}) => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={d} pathLength="1"/></svg>;
@@ -97,8 +98,8 @@ export default function Page() {
 
     <div className="cust-body">
       <header className="cust-top">
-        <Link href="/" aria-label="صيانة بلس — الرئيسية"><Logo/></Link>
-        <div className="cust-top-x"><Install/></div>
+        {tab==='home' ? <AppMark/> : <b className="cust-title">{TABS.find(t => t[0]===tab)![1]}</b>}
+        <div className="cust-top-x"><Install/><a className="top-wa" href={ask(hello)} target="_blank" rel="noreferrer" aria-label="كلمنا على واتساب"><FaWhatsapp aria-hidden="true"/></a></div>
       </header>
 
       {failed && !off && <p role="alert" className="fail">مقدرناش نحدّث، هنجرب تاني لوحدنا.</p>}
